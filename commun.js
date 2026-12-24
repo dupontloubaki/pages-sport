@@ -18,9 +18,9 @@ function matchRow(e,hl,chaine){const c=e.competitions[0],done=e.status.type.comp
   return `${esc(x.team.displayName)}${done||live?' <b class="'+cls+'">'+esc(x.score)+'</b>':''}`}).join(' – ');
  const when=done?'Terminé':(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
  const ch=chaine||channels(c);return `<div class="row" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
-async function refreshAll(jobs){const btn=$('maj');btn.disabled=true;btn.textContent='Mise à jour…';let ok=0;
+async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
  res.forEach(r=>{if(r.status==='fulfilled')ok++});
  if(ok>0){$('majdate').textContent='Mis à jour '+fmtFull(new Date())}
  $('msg').textContent=ok===jobs.length?'':(ok>0?'Certaines sections n\'ont pas répondu : leurs dernières données restent affichées.':'Récupération impossible pour le moment, réessaie avec « Mettre à jour ». Les dernières données restent affichées.');
- $('msg').className=ok===jobs.length?'muted':'err';btn.disabled=false;btn.textContent='↻ Mettre à jour'}
+ $('msg').className=ok===jobs.length?'muted':'err';if(!silencieux){btn.disabled=false;btn.textContent='↻ Mettre à jour'}}
