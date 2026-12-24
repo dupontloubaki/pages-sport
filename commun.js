@@ -23,7 +23,7 @@ function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.
  let badge='';if(done&&hl&&favNom){const idx=c.competitors.findIndex(x=>x.team.displayName.includes(favNom)||favNom.includes(x.team.displayName));
  if(idx>=0){const r=scores[idx]>scores[1-idx]?['GAGNÉ','win']:scores[idx]<scores[1-idx]?['PERDU','loss']:['NUL','draw'];
   badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}}
- const ch=chaine||channels(c);return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
+ const ch=chaine||channels(c);return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>${done||live?'<div class="compo"><button class="compobtn" onclick="toggleCompo(this,\''+e.id+'\')">👥 Compositions</button><div class="compozone" hidden></div></div>':''}`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
  res.forEach(r=>{if(r.status==='fulfilled')ok++});
@@ -54,3 +54,19 @@ function boutonSaison(idBouton,idZone,path,debut,joursGardes,estFav,chaine,favNo
   try{const ev=await tousResultats(path,debut,joursGardes,(f,t)=>{btn.textContent='Chargement… '+Math.round(f/t*100)+' %'});
    $(idZone).innerHTML='<p class="muted">'+ev.length+' matchs terminés depuis le début de la saison, du plus récent au plus ancien.</p>'+ev.map(e=>matchRow(e,estFav(e),chaine,true,favNom?favNom():null)).join('');
    btn.textContent='Résultats de la saison affichés'}catch(e){btn.disabled=false;btn.textContent='Réessayer le chargement de la saison';$(idZone).innerHTML='<p class="err">Chargement impossible pour le moment.</p>'}}}
+async function toggleCompo(btn,id){
+ const zone=btn.nextElementSibling;
+ if(!zone.hidden){zone.hidden=true;btn.textContent='👥 Compositions';return}
+ zone.hidden=false;btn.textContent='👥 Masquer les compositions';
+ if(zone.dataset.charge)return;
+ zone.innerHTML='<p class="muted">Chargement des compositions…</p>';
+ try{const s=await getJSON('https://site.api.espn.com/apis/site/v2/sports/'+window.SPORT_PATH+'/summary?event='+id);
+  let html='';
+  if(s.rosters&&s.rosters.length){
+   html=s.rosters.map(r=>'<h3>'+esc(r.team.displayName)+'</h3><ol>'+r.roster.map(p=>'<li>'+esc(p.athlete.displayName)+(p.position?' <span class="muted">('+esc(p.position.displayName||p.position.name||'')+')</span>':'')+(p.starter===false?' <span class="muted">remplaçant</span>':'')+'</li>').join('')+'</ol>').join('');
+  }else if(s.boxscore&&s.boxscore.players){
+   html=s.boxscore.players.map(t=>'<h3>'+esc(t.team.displayName)+'</h3><ol>'+t.statistics[0].athletes.map(a=>'<li>'+esc(a.athlete.displayName)+(a.starter?' <span class="muted">titulaire</span>':'')+'</li>').join('')+'</ol>').join('');
+  }
+  zone.innerHTML=html||'<p class="muted">Compositions non disponibles pour ce match.</p>';
+  zone.dataset.charge='1';
+ }catch(e){zone.innerHTML='<p class="err">Compositions impossibles à charger pour le moment.</p>'}}
