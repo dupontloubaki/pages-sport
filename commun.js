@@ -15,7 +15,7 @@ function matchRow(e,hl,chaine){const c=e.competitions[0],done=e.status.type.comp
  const t=c.competitors.map((x,i)=>{let cls='';
   if(done&&scores[0]!==scores[1])cls=scores[i]>scores[1-i]?'win':'loss';
   else if(done)cls='draw';
-  return `<span class="${cls}">${esc(x.team.displayName)}${done||live?' <b>'+esc(x.score)+'</b>':''}</span>`}).join(' – ');
+  return `${esc(x.team.displayName)}${done||live?' <b class="'+cls+'">'+esc(x.score)+'</b>':''}`}).join(' – ');
  const when=done?'Terminé':(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
  const ch=chaine||channels(c);return `<div class="row" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
 async function refreshAll(jobs){const btn=$('maj');btn.disabled=true;btn.textContent='Mise à jour…';let ok=0;
