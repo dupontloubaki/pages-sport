@@ -19,7 +19,7 @@ function matchRow(e,hl,chaine,entourer){const c=e.competitions[0],done=e.status.
   if(done&&scores[0]!==scores[1])cls=scores[i]>scores[1-i]?'win':'loss';
   else if(done)cls='draw';
   return `${esc(x.team.displayName)}${done||live?' <b class="'+cls+'">'+esc(x.score)+'</b>':''}`}).join(' – ');
- const when=done?'Terminé':(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
+ const when=done?fmtD(new Date(e.date)):(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
  const ch=chaine||channels(c);return `<div class="row${entourer&&hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
