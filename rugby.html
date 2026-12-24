@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="icon" href="icone-rugby.svg"><link rel="apple-touch-icon" href="icone-rugby.svg"><link rel="stylesheet" href="style.css?v=30"></head><body>
-<header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
+<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="icon" href="icone-rugby.svg"><link rel="apple-touch-icon" href="icone-rugby.svg"><link rel="stylesheet" href="style.css?v=31"></head><body>
+<header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet onglet-6nations" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet onglet-tourcoing" data-cible="bloc-tourcoing">⭐ ROC Tourquennois</button></div>
 <div id="bloc-top14"><section class="card fav"><div class="big" id="favtitre">⭐ Section Paloise (Pau)</div><p><label>Mon club favori : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="pau">Chargement…</div></section>
@@ -31,7 +31,7 @@
 <tr><td>8</td><td>Thiérache</td><td class="n">8</td><td class="n">2-0-6</td><td class="n">6</td></tr></table>
 <p class="muted">Classement après la 8e journée, données du 23 décembre 2026 : aucune source publique ne permet de récupérer le ROC automatiquement dans le navigateur, je mets cette partie à jour à la demande.</p></section>
 </div><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=30"></script><script>window.SPORT_PATH='rugby/270559';
+<script src="commun.js?v=31"></script><script>window.SPORT_PATH='rugby/270559';
 const clubsRugby=[['Pau','Section Paloise (Pau)'],['Stade Toulousain','Stade Toulousain'],['Lyon','LOU Rugby (Lyon)'],['Montpellier','Montpellier Hérault'],['Bordeaux','Union Bordeaux-Bègles'],['Toulon','RC Toulon'],['Bayonne','Aviron Bayonnais'],['Clermont','ASM Clermont'],['La Rochelle','Stade Rochelais'],['Stade Francais','Stade Français Paris'],['Racing 92','Racing 92'],['Castres','Castres Olympique'],['Perpignan','USA Perpignan'],['Vannes','RC Vannes']];
 let favRugby=getFav('fav-rugby','Pau');
 remplirChoix('choixfav',clubsRugby,favRugby,v=>{favRugby=v;setFav('fav-rugby',v);afficheClassement(classementSecours,'Classement après la 12e journée, vérifié le 24 décembre 2026.');refreshAll(jobs)});
