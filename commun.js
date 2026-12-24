@@ -70,3 +70,22 @@ async function toggleCompo(btn,id){
   zone.innerHTML=html||'<p class="muted">Compositions non disponibles pour ce match.</p>';
   zone.dataset.charge='1';
  }catch(e){zone.innerHTML='<p class="err">Compositions impossibles à charger pour le moment.</p>'}}
+const STATS_FR={gamesPlayed:'Matchs joués',avgMinutes:'Minutes par match',fieldGoalPct:'% tirs',threePointPct:'% tirs à 3 pts',freeThrowPct:'% lancers francs',avgRebounds:'Rebonds par match',avgAssists:'Passes décisives par match',avgBlocks:'Contres par match',avgSteals:'Interceptions par match',avgFouls:'Fautes par match',avgTurnovers:'Ballons perdus par match',avgPoints:'Points par match',starts:'Titularisations',foulsCommitted:'Fautes commises',foulsSuffered:'Fautes subies',yellowCards:'Cartons jaunes',redCards:'Cartons rouges',totalGoals:'Buts',goalAssists:'Passes décisives',totalShots:'Tirs',shotsOnTarget:'Tirs cadrés',offsides:'Hors-jeu',cleanSheet:'Matchs sans encaisser',saves:'Arrêts',goalsConceded:'Buts encaissés'};
+async function majJoueurs(path,equipe,cle){
+ const sel=$('choixjoueur');if(!sel)return;
+ const teams=await getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/teams?limit=100');
+ const t=teams.sports[0].leagues[0].teams.map(x=>x.team).find(x=>x.displayName===equipe||x.displayName.includes(equipe)||equipe.includes(x.displayName));
+ if(!t){$('statsjoueur').textContent='Équipe introuvable.';return}
+ const r=await getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/teams/'+t.id+'/roster');
+ const ath=(r.athletes||[]).slice().sort((a,b)=>a.displayName.localeCompare(b.displayName));
+ const actuel=getFav(cle,'');
+ remplirChoix('choixjoueur',ath.map(a=>[String(a.id),a.displayName]),actuel,v=>{setFav(cle,v);afficheStatsJoueur(path,v)});
+ const choisi=ath.find(a=>String(a.id)===actuel)||ath[0];
+ if(choisi){sel.value=String(choisi.id);afficheStatsJoueur(path,String(choisi.id))}}
+async function afficheStatsJoueur(path,id){
+ const zone=$('statsjoueur');zone.innerHTML='<p class="muted">Chargement des stats…</p>';
+ try{const o=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/'+path+'/athletes/'+id+'/overview');
+  const st=o.statistics;const split=(st.splits||[])[0];
+  if(!split){zone.textContent='Stats non disponibles.';return}
+  zone.innerHTML='<table>'+st.names.map((n,i)=>'<tr><td>'+esc(STATS_FR[n]||st.displayNames[i]||n)+'</td><td class="n"><b>'+esc(split.stats[i])+'</b></td></tr>').join('')+'</table><p class="muted">Saison en cours, source ESPN.</p>';
+ }catch(e){zone.innerHTML='<p class="err">Stats impossibles à charger.</p>'}}
