@@ -11,10 +11,10 @@
 const isLille=e=>/Lille/.test(e.name);
 async function scoreboard(){const ev=await scoreboardDays('soccer/fra.1',[-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
  const done=ev.filter(e=>e.status.type.completed).slice(-18),next=ev.filter(e=>!e.status.type.completed).slice(0,18);
- $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,isLille(e))).join(''):'Aucun résultat récent.';
- $('programme').innerHTML=next.length?next.map(e=>matchRow(e,isLille(e))).join(''):'Aucun match programmé.';
+ $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,isLille(e),'Ligue 1+')).join(''):'Aucun résultat récent.';
+ $('programme').innerHTML=next.length?next.map(e=>matchRow(e,isLille(e),'Ligue 1+')).join(''):'Aucun match programmé.';
  const lo=ev.filter(isLille);const last=lo.filter(e=>e.status.type.completed).slice(-1),up=lo.filter(e=>!e.status.type.completed).slice(0,1);
- $('losc').innerHTML=[...last,...up].map(e=>matchRow(e,true)).join('')||'Aucun match récent ou à venir dans la fenêtre.';}
+ $('losc').innerHTML=[...last,...up].map(e=>matchRow(e,true,'Ligue 1+')).join('')||'Aucun match récent ou à venir dans la fenêtre.';}
 async function standings(){const d=await getJSON('https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings');
  const entries=d.children[0].standings.entries;
  const rows=[...entries].sort((a,b)=>(a.stats.find(x=>x.name==='rank')?.value||99)-(b.stats.find(x=>x.name==='rank')?.value||99)).map(e=>{const s=Object.fromEntries(e.stats.map(x=>[x.name,x.displayValue]));

@@ -8,7 +8,7 @@
 <section class="card"><h2>Prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
-<p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
+<p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
 <script src="commun.js"></script><script>
 async function scoreboard(){const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
  $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,e.name.includes('Spurs'))).join(''):'Aucun résultat récent.';

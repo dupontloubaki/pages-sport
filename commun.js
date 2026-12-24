@@ -10,10 +10,14 @@ async function scoreboardDays(path,offsets){const all=[];let ok=0;
  for(const o of offsets){try{const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+ymd(new Date(Date.now()+o*864e5))+'&limit=100');ok++;all.push(...(d.events||[]))}catch(e){}}
  if(!ok)throw new Error('aucune source');const seen=new Set();return all.filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>a.date.localeCompare(b.date))}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
-function matchRow(e,hl){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
- const t=c.competitors.map(x=>esc(x.team.displayName)+(done||live?' <b>'+esc(x.score)+'</b>':'')).join(' – ');
+function matchRow(e,hl,chaine){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
+ const scores=c.competitors.map(x=>parseFloat(x.score));
+ const t=c.competitors.map((x,i)=>{let cls='';
+  if(done&&scores[0]!==scores[1])cls=scores[i]>scores[1-i]?'win':'loss';
+  else if(done)cls='draw';
+  return `<span class="${cls}">${esc(x.team.displayName)}${done||live?' <b>'+esc(x.score)+'</b>':''}</span>`}).join(' – ');
  const when=done?'Terminé':(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
- const ch=channels(c);return `<div class="row" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="muted">'+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
+ const ch=chaine||channels(c);return `<div class="row" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
 async function refreshAll(jobs){const btn=$('maj');btn.disabled=true;btn.textContent='Mise à jour…';let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
  res.forEach(r=>{if(r.status==='fulfilled')ok++});
