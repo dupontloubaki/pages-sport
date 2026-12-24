@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA · résultats, programme et classements</title><link rel="stylesheet" href="style.css?v=9"></head><body>
+<title>NBA · résultats, programme et classements</title><link rel="stylesheet" href="style.css?v=10"></head><body>
 <header><h1>NBA · résultats, programme et classements</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big">⭐ San Antonio Spurs</div><div id="spurs">Chargement…</div></section>
@@ -9,7 +9,7 @@
 <section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=9"></script><script>
+<script src="commun.js?v=10"></script><script>
 async function scoreboard(){const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
  $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,e.name.includes('Spurs'))).join(''):'Aucun résultat récent.';
  $('programme').innerHTML=next.length?next.map(e=>matchRow(e,e.name.includes('Spurs'))).join(''):'Aucun match programmé.';

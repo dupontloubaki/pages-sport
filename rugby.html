@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=9"></head><body>
+<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=10"></head><body>
 <header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet onglet-6nations" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet onglet-tourcoing" data-cible="bloc-tourcoing">⭐ ROC Tourquennois</button></div>
@@ -29,11 +29,11 @@
 <tr><td>8</td><td>Thiérache</td><td class="n">8</td><td class="n">2-0-6</td><td class="n">6</td></tr></table>
 <p class="muted">Classement après la 8e journée, données du 23 décembre 2026 : aucune source publique ne permet de récupérer le ROC automatiquement dans le navigateur, je mets cette partie à jour à la demande.</p></section>
 </div><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=9"></script><script>
+<script src="commun.js?v=10"></script><script>
 const classementSecours=[['Section Paloise',42],['Stade Toulousain',38],['LOU Rugby',36],['Montpellier Hérault',33],['Union Bordeaux-Bègles',32],['RC Toulon',31],['Aviron Bayonnais',30],['ASM Clermont',28],['Stade Rochelais',26],['Stade Français Paris',25],['Racing 92',23],['Castres Olympique',19],['USA Perpignan',16],['RC Vannes',16]];
 function afficheClassement(rows,note){$('classement').innerHTML='<table><tr><th>#</th><th>Club</th><th class="n">Pts</th></tr>'+
  rows.map((r,i)=>`<tr class="${r[0].includes('Paloise')||r[0]==='Pau'?'hl':''}"><td>${i+1}</td><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('')+'</table><p class="muted">'+note+'</p>'}
-afficheClassement(classementSecours,'Classement après la 12e journée, au 24 décembre 2026.');
+afficheClassement(classementSecours,'Classement après la 12e journée, vérifié le 24 décembre 2026. La source automatique renvoie une ancienne saison, je garde donc ce classement vérifié et je le mettrai à jour après chaque journée.');
 const chaines27={'Pau vs Clermont Auvergne':'Canal+','Perpignan vs Lyon':'Canal+ Sport','Vannes vs La Rochelle':'Canal+ Live','Castres Olympique vs Bordeaux Begles':'Canal+ Live','Montpellier Herault vs Bayonne':'Canal+ Live','Racing 92 vs Stade Francais Paris':'Canal+ Sport','Stade Toulousain vs Toulon':'Canal+'};
 async function top14(){const ev=(await scoreboardDays('rugby/270559',[-14,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,14])).map(e=>{const ch=chaines27[e.name];if(ch&&e.date.startsWith('2026-12-27'))e.competitions[0].broadcasts=[{names:[ch]}];return e});
  const done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
@@ -41,10 +41,6 @@ async function top14(){const ev=(await scoreboardDays('rugby/270559',[-14,-7,-6,
  $('programme').innerHTML=next.length?next.slice(0,14).map(e=>matchRow(e,e.name.includes('Pau'))).join(''):'Aucun match programmé.';
  const pau=ev.filter(e=>e.name.includes('Pau'));
  $('pau').innerHTML='<p>1er du Top 14, 42 points après la 12e journée.</p>'+pau.map(e=>matchRow(e,true)).join('');}
-async function classement(){const d=await getJSON('https://site.api.espn.com/apis/v2/sports/rugby/270559/standings');
- const ents=d.children?.[0]?.standings?.entries||[];
- if(ents.length){afficheClassement(ents.map(e=>[e.team.displayName,(e.stats.find(s=>s.name==='points')||{}).displayValue]),'Classement récupéré à l\'ouverture de la page.')}
- else throw new Error('classement vide');}
 const programme6N=[['1re journée','ven. 5 févr. 2027','21 h 10','Irlande – Angleterre'],['1re journée','sam. 6 févr. 2027','15 h 10','Écosse – Italie'],['1re journée','sam. 6 févr. 2027','17 h 40','France – pays de Galles'],['2e journée','sam. 13 févr. 2027','15 h 10','Italie – Irlande'],['2e journée','sam. 13 févr. 2027','17 h 40','Écosse – pays de Galles'],['2e journée','dim. 14 févr. 2027','16 h 10','Angleterre – France'],['3e journée','sam. 20 févr. 2027','15 h 10','pays de Galles – Irlande'],['3e journée','sam. 20 févr. 2027','17 h 40','Angleterre – Italie'],['3e journée','dim. 21 févr. 2027','16 h 10','France – Écosse'],['4e journée','ven. 5 mars 2027','21 h 10','Écosse – Irlande'],['4e journée','sam. 6 mars 2027','15 h 10','Italie – France'],['4e journée','sam. 6 mars 2027','17 h 40','pays de Galles – Angleterre'],['5e journée','sam. 13 mars 2027','15 h 10','Italie – pays de Galles'],['5e journée','sam. 13 mars 2027','17 h 40','Angleterre – Écosse'],['5e journée','sam. 13 mars 2027','21 h 10','Irlande – France']];
 async function sixNations(){let live='';
  try{const ev=await scoreboardDays('rugby/180659',[0,1,2,3,4,5,6,7]);
@@ -52,5 +48,5 @@ async function sixNations(){let live='';
   if(encours.length)live='<h3>En direct et résultats</h3>'+encours.map(e=>matchRow(e,e.name.includes('France'),'France 2 ou France 3')).join('')}catch(e){}
  $('sixnations').innerHTML=live+'<h3>Programme 2027 · heure de Paris</h3>'+programme6N.map(m=>`<div class="row" ${m[3].includes('France')?'style="font-weight:700"':''}><span>${esc(m[3])}<br><span class="chan">📺 France 2 ou France 3</span></span><span class="muted">${esc(m[0])}<br>${esc(m[1])} · ${esc(m[2])}</span></div>`).join('')+'<p class="muted">Classement final 2026 : 1. France 21 pts · 2. Irlande 19 · 3. Écosse 16 · 4. Italie 9 · 5. Angleterre 8 · 6. pays de Galles 6.</p>'}
 document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-top14','bloc-6nations','bloc-tourcoing'].forEach(id=>$(id).hidden=id!==b.dataset.cible)});
-const jobs=[top14,classement,sixNations];
+const jobs=[top14,sixNations];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
