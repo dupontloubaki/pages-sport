@@ -1,0 +1,22 @@
+const $=id=>document.getElementById(id);
+const fmtD=d=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'short'}).format(d);
+const fmtT=d=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'}).format(d);
+const fmtFull=d=>new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function getJSON(url){const hosts=[url,url.replace('site.api.espn.com','site.web.api.espn.com')];let last;
+ for(const h of [...new Set(hosts)]){try{const r=await fetch(h,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){last=e}}throw last}
+function ymd(d){return d.toISOString().slice(0,10).replaceAll('-','')}
+async function scoreboardDays(path,offsets){const all=[];let ok=0;
+ for(const o of offsets){try{const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+ymd(new Date(Date.now()+o*864e5))+'&limit=100');ok++;all.push(...(d.events||[]))}catch(e){}}
+ if(!ok)throw new Error('aucune source');const seen=new Set();return all.filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>a.date.localeCompare(b.date))}
+function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
+function matchRow(e,hl){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
+ const t=c.competitors.map(x=>esc(x.team.displayName)+(done||live?' <b>'+esc(x.score)+'</b>':'')).join(' – ');
+ const when=done?'Terminé':(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
+ const ch=channels(c);return `<div class="row" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="muted">'+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
+async function refreshAll(jobs){const btn=$('maj');btn.disabled=true;btn.textContent='Mise à jour…';let ok=0;
+ const res=await Promise.allSettled(jobs.map(j=>j()));
+ res.forEach(r=>{if(r.status==='fulfilled')ok++});
+ if(ok>0){$('majdate').textContent='Mis à jour '+fmtFull(new Date())}
+ $('msg').textContent=ok===jobs.length?'':(ok>0?'Certaines sections n\'ont pas répondu : leurs dernières données restent affichées.':'Récupération impossible pour le moment, réessaie avec « Mettre à jour ». Les dernières données restent affichées.');
+ $('msg').className=ok===jobs.length?'muted':'err';btn.disabled=false;btn.textContent='↻ Mettre à jour'}
