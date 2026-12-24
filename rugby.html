@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=11"></head><body>
+<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=12"></head><body>
 <header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet onglet-6nations" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet onglet-tourcoing" data-cible="bloc-tourcoing">⭐ ROC Tourquennois</button></div>
@@ -7,8 +7,8 @@
 <section class="card"><h2>Top 14 · résultats récents</h2><div id="resultats">Chargement…</div></section>
 <section class="card"><h2>Top 14 · prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Top 14 · classement</h2><div id="classement"></div></section>
-</div><div id="bloc-6nations" hidden><section class="card"><h2>Tournoi des 6 Nations · France</h2><div id="sixnations">Chargement…</div></section>
-</div><div id="bloc-tourcoing" hidden><section class="card fav"><div class="big">⭐ ROC Tourquennois</div><p>Régionale 2 Hauts-de-France · 6e, 14 points après la 8e journée.</p></section>
+</div><div id="bloc-6nations" hidden><section class="card"><h2 id="fav6titre">Tournoi des 6 Nations · France</h2><p><label>Ma nation favorite : <select id="choix6n"></select></label></p><div id="sixnations">Chargement…</div></section>
+</div><div id="bloc-tourcoing" hidden><section class="card fav"><div class="big" id="favroctitre">⭐ ROC Tourquennois</div><p><label>Mon club favori : <select id="choixroc"></select></label></p><p>Régionale 2 Hauts-de-France · 6e, 14 points après la 8e journée.</p></section>
 <section class="card"><h2>ROC Tourquennois · résultats récents</h2>
 <div class="row"><span>Saint-Omer/Millam <b class="draw">19</b> – <b class="draw">19</b> Marcq-en-Barœul</span><span class="muted">dim. 13 déc. 2026</span></div>
 <div class="row"><span>Thiérache <b class="win">28</b> – <b class="loss">24</b> Valenciennois</span><span class="muted">dim. 13 déc. 2026</span></div>
@@ -29,7 +29,7 @@
 <tr><td>8</td><td>Thiérache</td><td class="n">8</td><td class="n">2-0-6</td><td class="n">6</td></tr></table>
 <p class="muted">Classement après la 8e journée, données du 23 décembre 2026 : aucune source publique ne permet de récupérer le ROC automatiquement dans le navigateur, je mets cette partie à jour à la demande.</p></section>
 </div><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=11"></script><script>
+<script src="commun.js?v=12"></script><script>
 const clubsRugby=[['Pau','Section Paloise (Pau)'],['Stade Toulousain','Stade Toulousain'],['Lyon','LOU Rugby (Lyon)'],['Montpellier','Montpellier Hérault'],['Bordeaux','Union Bordeaux-Bègles'],['Toulon','RC Toulon'],['Bayonne','Aviron Bayonnais'],['Clermont','ASM Clermont'],['La Rochelle','Stade Rochelais'],['Stade Francais','Stade Français Paris'],['Racing 92','Racing 92'],['Castres','Castres Olympique'],['Perpignan','USA Perpignan'],['Vannes','RC Vannes']];
 let favRugby=getFav('fav-rugby','Pau');
 remplirChoix('choixfav',clubsRugby,favRugby,v=>{favRugby=v;setFav('fav-rugby',v);afficheClassement(classementSecours,'Classement après la 12e journée, vérifié le 24 décembre 2026.');refreshAll(jobs)});
@@ -45,11 +45,29 @@ async function top14(){const ev=(await scoreboardDays('rugby/270559',[-14,-7,-6,
  const pau=ev.filter(e=>e.name.includes(favRugby));
  $('favtitre').textContent='⭐ '+(clubsRugby.find(c=>c[0]===favRugby)||[favRugby,favRugby])[1];$('pau').innerHTML=pau.map(e=>matchRow(e,true)).join('')||'Aucun match récent ou à venir dans la fenêtre.';}
 const programme6N=[['1re journée','ven. 5 févr. 2027','21 h 10','Irlande – Angleterre'],['1re journée','sam. 6 févr. 2027','15 h 10','Écosse – Italie'],['1re journée','sam. 6 févr. 2027','17 h 40','France – pays de Galles'],['2e journée','sam. 13 févr. 2027','15 h 10','Italie – Irlande'],['2e journée','sam. 13 févr. 2027','17 h 40','Écosse – pays de Galles'],['2e journée','dim. 14 févr. 2027','16 h 10','Angleterre – France'],['3e journée','sam. 20 févr. 2027','15 h 10','pays de Galles – Irlande'],['3e journée','sam. 20 févr. 2027','17 h 40','Angleterre – Italie'],['3e journée','dim. 21 févr. 2027','16 h 10','France – Écosse'],['4e journée','ven. 5 mars 2027','21 h 10','Écosse – Irlande'],['4e journée','sam. 6 mars 2027','15 h 10','Italie – France'],['4e journée','sam. 6 mars 2027','17 h 40','pays de Galles – Angleterre'],['5e journée','sam. 13 mars 2027','15 h 10','Italie – pays de Galles'],['5e journée','sam. 13 mars 2027','17 h 40','Angleterre – Écosse'],['5e journée','sam. 13 mars 2027','21 h 10','Irlande – France']];
-async function sixNations(){let live='';
+async function sixNations(){$('fav6titre').textContent='Tournoi des 6 Nations · '+fav6N;let live='';
  try{const ev=await scoreboardDays('rugby/180659',[0,1,2,3,4,5,6,7]);
   const encours=ev.filter(e=>e.status.type.state==='in'||e.status.type.completed);
-  if(encours.length)live='<h3>En direct et résultats</h3>'+encours.map(e=>matchRow(e,e.name.includes('France'),'France 2 ou France 3')).join('')}catch(e){}
- $('sixnations').innerHTML=live+'<h3>Programme 2027 · heure de Paris</h3>'+programme6N.map(m=>`<div class="row" ${m[3].includes('France')?'style="font-weight:700"':''}><span>${esc(m[3])}<br><span class="chan">📺 France 2 ou France 3</span></span><span class="muted">${esc(m[0])}<br>${esc(m[1])} · ${esc(m[2])}</span></div>`).join('')+'<p class="muted">Classement final 2026 : 1. France 21 pts · 2. Irlande 19 · 3. Écosse 16 · 4. Italie 9 · 5. Angleterre 8 · 6. pays de Galles 6.</p>'}
-document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-top14','bloc-6nations','bloc-tourcoing'].forEach(id=>$(id).hidden=id!==b.dataset.cible)});
+  if(encours.length)live='<h3>En direct et résultats</h3>'+encours.map(e=>matchRow(e,e.name.includes(fav6N),'France 2 ou France 3')).join('')}catch(e){}
+ $('sixnations').innerHTML=live+'<h3>Programme 2027 · heure de Paris</h3>'+programme6N.map(m=>`<div class="row" ${m[3].includes(fav6N)?'style="font-weight:700"':''}><span>${esc(m[3])}<br><span class="chan">📺 France 2 ou France 3</span></span><span class="muted">${esc(m[0])}<br>${esc(m[1])} · ${esc(m[2])}</span></div>`).join('')+'<p class="muted">Classement final 2026 : 1. France 21 pts · 2. Irlande 19 · 3. Écosse 16 · 4. Italie 9 · 5. Angleterre 8 · 6. pays de Galles 6.</p>'}
+const nations6N=['France','Irlande','Angleterre','Écosse','pays de Galles','Italie'];
+let fav6N=getFav('fav-6nations','France');
+remplirChoix('choix6n',nations6N.map(e=>[e,e]),fav6N,v=>{fav6N=v;setFav('fav-6nations',v);refreshAll(jobs)});
+const clubsROC=['ROC Tourquennois','Calaisien','Maubeuge','Cambraisien','Marcq-en-Barœul','Saint-Omer/Millam','Valenciennois','Thiérache'];
+let favROC=getFav('fav-roc','ROC Tourquennois');
+function appliqueFavROC(){$('favroctitre').textContent='⭐ '+favROC;
+ document.querySelectorAll('#bloc-tourcoing .row, #bloc-tourcoing tr').forEach(el=>{const on=el.textContent.includes(favROC);el.style.fontWeight=on?'700':'';if(el.tagName==='TR')el.className=on?'hl':''})}
+remplirChoix('choixroc',clubsROC.map(e=>[e,e]),favROC,v=>{favROC=v;setFav('fav-roc',v);appliqueFavROC()});
+appliqueFavROC();
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{const nations6N=['France','Irlande','Angleterre','Écosse','pays de Galles','Italie'];
+let fav6N=getFav('fav-6nations','France');
+remplirChoix('choix6n',nations6N.map(e=>[e,e]),fav6N,v=>{fav6N=v;setFav('fav-6nations',v);refreshAll(jobs)});
+const clubsROC=['ROC Tourquennois','Calaisien','Maubeuge','Cambraisien','Marcq-en-Barœul','Saint-Omer/Millam','Valenciennois','Thiérache'];
+let favROC=getFav('fav-roc','ROC Tourquennois');
+function appliqueFavROC(){$('favroctitre').textContent='⭐ '+favROC;
+ document.querySelectorAll('#bloc-tourcoing .row, #bloc-tourcoing tr').forEach(el=>{const on=el.textContent.includes(favROC);el.style.fontWeight=on?'700':'';if(el.tagName==='TR')el.className=on?'hl':''})}
+remplirChoix('choixroc',clubsROC.map(e=>[e,e]),favROC,v=>{favROC=v;setFav('fav-roc',v);appliqueFavROC()});
+appliqueFavROC();
+document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-top14','bloc-6nations','bloc-tourcoing'].forEach(id=>$(id).hidden=id!==b.dataset.cible)});
 const jobs=[top14,sixNations];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
