@@ -35,3 +35,19 @@ function remplirChoix(id,equipes,actuelle,auChangement){const s=$(id);if(!s)retu
  s.innerHTML=equipes.map(e=>`<option value="${esc(e[0])}"${e[0]===actuelle?' selected':''}>${esc(e[1])}</option>`).join('');
  s.onchange=()=>auChangement(s.value)}
 function matchEquipe(e,nom){return e.competitions[0].competitors.some(x=>x.team.displayName===nom||x.team.displayName.includes(nom)||nom.includes(x.team.displayName))}
+async function tousResultats(path,debut,joursGardes,progres){
+ const dates=[];let d=new Date(debut+'T12:00:00Z');const fin=new Date();
+ while(d<=fin){if(!joursGardes||joursGardes.includes(d.getUTCDay()))dates.push(new Date(d));d=new Date(d.getTime()+864e5)}
+ const ev=[];let fait=0;
+ for(let i=0;i<dates.length;i+=8){
+  const lot=dates.slice(i,i+8);
+  const res=await Promise.allSettled(lot.map(x=>getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+ymd(x)+'&limit=100')));
+  res.forEach(r=>{if(r.status==='fulfilled')ev.push(...(r.value.events||[]))});
+  fait+=lot.length;if(progres)progres(fait,dates.length)}
+ const seen=new Set();return ev.filter(e=>e.status.type.completed&&!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>b.date.localeCompare(a.date))}
+function boutonSaison(idBouton,idZone,path,debut,joursGardes,estFav,chaine){
+ const btn=$(idBouton);if(!btn)return;
+ btn.onclick=async()=>{btn.disabled=true;btn.textContent='Chargement de la saison…';
+  try{const ev=await tousResultats(path,debut,joursGardes,(f,t)=>{btn.textContent='Chargement… '+Math.round(f/t*100)+' %'});
+   $(idZone).innerHTML='<p class="muted">'+ev.length+' matchs terminés depuis le début de la saison, du plus récent au plus ancien.</p>'+ev.map(e=>matchRow(e,estFav(e),chaine)).join('');
+   btn.textContent='Résultats de la saison affichés'}catch(e){btn.disabled=false;btn.textContent='Réessayer le chargement de la saison';$(idZone).innerHTML='<p class="err">Chargement impossible pour le moment.</p>'}}}
