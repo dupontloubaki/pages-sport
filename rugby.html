@@ -1,16 +1,17 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=6"></head><body>
+<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=7"></head><body>
 <header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
-<p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big">⭐ Section Paloise (Pau)</div><div id="pau">Chargement…</div></section>
+<p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet" data-cible="bloc-tourcoing">⭐ ROC Tourquennois</button></div>
+<div id="bloc-top14"><section class="card fav"><div class="big">⭐ Section Paloise (Pau)</div><div id="pau">Chargement…</div></section>
 <section class="card"><h2>Top 14 · résultats récents</h2><div id="resultats">Chargement…</div></section>
 <section class="card"><h2>Top 14 · prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Top 14 · classement</h2><div id="classement"></div></section>
-<section class="card"><h2>Tournoi des 6 Nations · France</h2><div id="sixnations">Chargement…</div></section>
-<section class="card"><h2>ROC Tourquennois</h2><p>6e, 14 points · défaite 12-24 contre Cambraisien le 13 décembre 2026 · prochain match dimanche 17 janvier 2027 à Marcq-en-Barœul.</p>
+</div><div id="bloc-6nations" hidden><section class="card"><h2>Tournoi des 6 Nations · France</h2><div id="sixnations">Chargement…</div></section>
+</div><div id="bloc-tourcoing" hidden><section class="card"><h2>ROC Tourquennois</h2><p>6e, 14 points · défaite 12-24 contre Cambraisien le 13 décembre 2026 · prochain match dimanche 17 janvier 2027 à Marcq-en-Barœul.</p>
 <p class="muted">Section datée du 23 décembre 2026 : aucune source publique ne permet de récupérer ces données automatiquement dans le navigateur.</p></section>
-<p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=6"></script><script>
+</div><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
+<script src="commun.js?v=7"></script><script>
 const classementSecours=[['Section Paloise',42],['Stade Toulousain',38],['LOU Rugby',36],['Montpellier Hérault',33],['Union Bordeaux-Bègles',32],['RC Toulon',31],['Aviron Bayonnais',30],['ASM Clermont',28],['Stade Rochelais',26],['Stade Français Paris',25],['Racing 92',23],['Castres Olympique',19],['USA Perpignan',16],['RC Vannes',16]];
 function afficheClassement(rows,note){$('classement').innerHTML='<table><tr><th>#</th><th>Club</th><th class="n">Pts</th></tr>'+
  rows.map((r,i)=>`<tr class="${r[0].includes('Paloise')||r[0]==='Pau'?'hl':''}"><td>${i+1}</td><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('')+'</table><p class="muted">'+note+'</p>'}
@@ -32,5 +33,6 @@ async function sixNations(){let live='';
   const encours=ev.filter(e=>e.status.type.state==='in'||e.status.type.completed);
   if(encours.length)live='<h3>En direct et résultats</h3>'+encours.map(e=>matchRow(e,e.name.includes('France'),'France 2 ou France 3')).join('')}catch(e){}
  $('sixnations').innerHTML=live+'<h3>Programme 2027 · heure de Paris</h3>'+programme6N.map(m=>`<div class="row" ${m[3].includes('France')?'style="font-weight:700"':''}><span>${esc(m[3])}<br><span class="chan">📺 France 2 ou France 3</span></span><span class="muted">${esc(m[0])}<br>${esc(m[1])} · ${esc(m[2])}</span></div>`).join('')+'<p class="muted">Classement final 2026 : 1. France 21 pts · 2. Irlande 19 · 3. Écosse 16 · 4. Italie 9 · 5. Angleterre 8 · 6. pays de Galles 6.</p>'}
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-top14','bloc-6nations','bloc-tourcoing'].forEach(id=>$(id).hidden=id!==b.dataset.cible)});
 const jobs=[top14,classement,sixNations];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
