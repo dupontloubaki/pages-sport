@@ -20,8 +20,8 @@ function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.
   else if(done)cls='draw';
   return `${esc(x.team.displayName)}${done||live?' <b class="'+cls+'">'+esc(x.score)+'</b>':''}`}).join(' – ');
  const when=done?fmtD(new Date(e.date)):(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
- let badge='';if(done&&hl&&favNom){const idx=c.competitors.findIndex(x=>x.team.displayName.includes(favNom)||favNom.includes(x.team.displayName));
- if(idx>=0){const r=scores[idx]>scores[1-idx]?['GAGNÉ','win']:scores[idx]<scores[1-idx]?['PERDU','loss']:['NUL','draw'];
+ let badge='';favNom=favNom||window.FAV_NOM;if(done&&hl&&favNom){const idx=c.competitors.findIndex(x=>x.team.displayName.includes(favNom)||favNom.includes(x.team.displayName));
+ if(idx>=0){const r=scores[idx]>scores[1-idx]?['VICTOIRE','win']:scores[idx]<scores[1-idx]?['DÉFAITE','loss']:['NUL','draw'];
   badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}}
  const ch=chaine||channels(c);return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>${done||live?'<div class="compo"><button class="compobtn" onclick="toggleCompo(this,\''+e.id+'\')">👥 Compositions</button><div class="compozone" hidden></div></div>':''}`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
