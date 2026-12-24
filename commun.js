@@ -13,14 +13,17 @@ async function scoreboardDays(path,offsets){const all=[];let ok=0;
  const futur=ev.filter(e=>!e.status.type.completed&&e.status.type.state!=='in').map(e=>new Date(e.date).getTime());
  window.__prochainMatch=futur.length?Math.min(...futur):null;return ev}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
-function matchRow(e,hl,chaine,entourer){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
+function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
  const scores=c.competitors.map(x=>parseFloat(x.score));
  const t=c.competitors.map((x,i)=>{let cls='';
   if(done&&scores[0]!==scores[1])cls=scores[i]>scores[1-i]?'win':'loss';
   else if(done)cls='draw';
   return `${esc(x.team.displayName)}${done||live?' <b class="'+cls+'">'+esc(x.score)+'</b>':''}`}).join(' – ');
  const when=done?fmtD(new Date(e.date)):(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
- const ch=chaine||channels(c);return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
+ let badge='';if(done&&hl&&favNom){const idx=c.competitors.findIndex(x=>x.team.displayName.includes(favNom)||favNom.includes(x.team.displayName));
+ if(idx>=0){const r=scores[idx]>scores[1-idx]?['GAGNÉ','win']:scores[idx]<scores[1-idx]?['PERDU','loss']:['NUL','draw'];
+  badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}}
+ const ch=chaine||channels(c);return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
  res.forEach(r=>{if(r.status==='fulfilled')ok++});
@@ -45,9 +48,9 @@ async function tousResultats(path,debut,joursGardes,progres){
   res.forEach(r=>{if(r.status==='fulfilled')ev.push(...(r.value.events||[]))});
   fait+=lot.length;if(progres)progres(fait,dates.length)}
  const seen=new Set();return ev.filter(e=>e.status.type.completed&&!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>b.date.localeCompare(a.date))}
-function boutonSaison(idBouton,idZone,path,debut,joursGardes,estFav,chaine){
+function boutonSaison(idBouton,idZone,path,debut,joursGardes,estFav,chaine,favNom){
  const btn=$(idBouton);if(!btn)return;
  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Chargement de la saison…';
   try{const ev=await tousResultats(path,debut,joursGardes,(f,t)=>{btn.textContent='Chargement… '+Math.round(f/t*100)+' %'});
-   $(idZone).innerHTML='<p class="muted">'+ev.length+' matchs terminés depuis le début de la saison, du plus récent au plus ancien.</p>'+ev.map(e=>matchRow(e,estFav(e),chaine,true)).join('');
+   $(idZone).innerHTML='<p class="muted">'+ev.length+' matchs terminés depuis le début de la saison, du plus récent au plus ancien.</p>'+ev.map(e=>matchRow(e,estFav(e),chaine,true,favNom?favNom():null)).join('');
    btn.textContent='Résultats de la saison affichés'}catch(e){btn.disabled=false;btn.textContent='Réessayer le chargement de la saison';$(idZone).innerHTML='<p class="err">Chargement impossible pour le moment.</p>'}}}

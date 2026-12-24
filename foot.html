@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Foot · Ligue 1, LOSC</title><link rel="icon" href="icone-foot.svg"><link rel="apple-touch-icon" href="icone-foot.svg"><link rel="stylesheet" href="style.css?v=20"></head><body>
+<title>Foot · Ligue 1, LOSC</title><link rel="icon" href="icone-foot.svg"><link rel="apple-touch-icon" href="icone-foot.svg"><link rel="stylesheet" href="style.css?v=21"></head><body>
 <header><h1>Foot · Ligue 1</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ LOSC Lille</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="losc">Chargement…</div></section>
@@ -8,7 +8,7 @@
 <section class="card"><h2>Classement Ligue 1</h2><div id="classement">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 <p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=20"></script><script>
+<script src="commun.js?v=21"></script><script>
 let favFoot=getFav('fav-foot','Lille');
 const isLille=e=>matchEquipe(e,favFoot);
 async function scoreboard(){$('favtitre').textContent='⭐ '+(favFoot==='Lille'?'LOSC Lille':favFoot);const ev=await scoreboardDays('soccer/fra.1',[-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
@@ -23,6 +23,6 @@ async function standings(){const d=await getJSON('https://site.api.espn.com/apis
  const rows=[...entries].sort((a,b)=>(a.stats.find(x=>x.name==='rank')?.value||99)-(b.stats.find(x=>x.name==='rank')?.value||99)).map(e=>{const s=Object.fromEntries(e.stats.map(x=>[x.name,x.displayValue]));
   if(e.team.displayName===favFoot)$('favclassement').textContent='Classement : '+s.rank+(s.rank==='1'?'er':'e')+' de Ligue 1 · '+s.points+' points';return `<tr class="${e.team.displayName===favFoot?'hl':''}"><td>${esc(s.rank)}</td><td>${esc(e.team.displayName)}</td><td class="n">${esc(s.gamesPlayed)}</td><td class="n">${esc(s.wins)}-${esc(s.ties)}-${esc(s.losses)}</td><td class="n"><b>${esc(s.points)}</b></td></tr>`}).join('');
  $('classement').innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+rows+'</table>';}
-boutonSaison('saison','saisonzone','soccer/fra.1','2026-08-01',[5,6,0,1],e=>isLille(e),'Ligue 1+');
+boutonSaison('saison','saisonzone','soccer/fra.1','2026-08-01',[5,6,0,1],e=>isLille(e),'Ligue 1+',()=>favFoot);
 const jobs=[scoreboard,standings];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>

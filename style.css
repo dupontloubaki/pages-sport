@@ -12,3 +12,4 @@ a.btn{display:block;background:#1e293b;border-radius:14px;padding:22px;margin:14
 .onglet-top14{border-color:#ea580c;color:#fdba74}.onglet-top14.actif{background:#ea580c;border-color:#ea580c;color:#fff}.onglet-6nations{border-color:#2563eb;color:#93c5fd}.onglet-6nations.actif{background:#2563eb;border-color:#2563eb;color:#fff}.onglet-tourcoing{border-color:#16a34a;color:#86efac}.onglet-tourcoing.actif{background:#16a34a;border-color:#16a34a;color:#fff}
 select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:8px;font-size:1rem;max-width:100%}
 .favrow{border:2px solid #f59e0b;border-radius:10px;padding:8px;margin:6px 0;background:#451a03}
+.badge{border:1px solid currentColor;border-radius:6px;padding:1px 6px;font-size:.85em}
