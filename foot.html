@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Foot · Ligue 1, LOSC</title><link rel="stylesheet" href="style.css?v=7"></head><body>
+<title>Foot · Ligue 1, LOSC</title><link rel="stylesheet" href="style.css?v=8"></head><body>
 <header><h1>Foot · Ligue 1</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big">⭐ LOSC Lille</div><div id="losc">Chargement…</div></section>
@@ -7,7 +7,7 @@
 <section class="card"><h2>Prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Classement Ligue 1</h2><div id="classement">Chargement…</div></section>
 <p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=7"></script><script>
+<script src="commun.js?v=8"></script><script>
 const isLille=e=>/Lille/.test(e.name);
 async function scoreboard(){const ev=await scoreboardDays('soccer/fra.1',[-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
  const done=ev.filter(e=>e.status.type.completed).slice(-18),next=ev.filter(e=>!e.status.type.completed).slice(0,18);

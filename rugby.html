@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=7"></head><body>
+<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="stylesheet" href="style.css?v=8"></head><body>
 <header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet" data-cible="bloc-tourcoing">⭐ ROC Tourquennois</button></div>
@@ -8,10 +8,28 @@
 <section class="card"><h2>Top 14 · prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Top 14 · classement</h2><div id="classement"></div></section>
 </div><div id="bloc-6nations" hidden><section class="card"><h2>Tournoi des 6 Nations · France</h2><div id="sixnations">Chargement…</div></section>
-</div><div id="bloc-tourcoing" hidden><section class="card"><h2>ROC Tourquennois</h2><p>6e, 14 points · défaite 12-24 contre Cambraisien le 13 décembre 2026 · prochain match dimanche 17 janvier 2027 à Marcq-en-Barœul.</p>
-<p class="muted">Section datée du 23 décembre 2026 : aucune source publique ne permet de récupérer ces données automatiquement dans le navigateur.</p></section>
+</div><div id="bloc-tourcoing" hidden><section class="card fav"><div class="big">⭐ ROC Tourquennois</div><p>Régionale 2 Hauts-de-France · 6e, 14 points après la 8e journée.</p></section>
+<section class="card"><h2>ROC Tourquennois · résultats récents</h2>
+<div class="row"><span>Saint-Omer/Millam <b class="draw">19</b> – <b class="draw">19</b> Marcq-en-Barœul</span><span class="muted">dim. 13 déc. 2026</span></div>
+<div class="row"><span>Thiérache <b class="win">28</b> – <b class="loss">24</b> Valenciennois</span><span class="muted">dim. 13 déc. 2026</span></div>
+<div class="row"><span>Maubeuge <b class="loss">20</b> – <b class="win">27</b> Calaisien</span><span class="muted">dim. 13 déc. 2026</span></div>
+<div class="row" style="font-weight:700"><span>ROC Tourquennois <b class="loss">12</b> – <b class="win">24</b> Cambraisien</span><span class="muted">dim. 13 déc. 2026</span></div></section>
+<section class="card"><h2>ROC Tourquennois · prochains matchs</h2>
+<div class="row" style="font-weight:700"><span>Marcq-en-Barœul – ROC Tourquennois</span><span class="muted">9e journée<br>dim. 17 janv. 2027</span></div>
+<div class="row"><span>Valenciennois – Saint-Omer/Millam</span><span class="muted">9e journée<br>dim. 17 janv. 2027</span></div>
+<div class="row"><span>Maubeuge – Cambraisien</span><span class="muted">9e journée<br>dim. 17 janv. 2027</span></div></section>
+<section class="card"><h2>ROC Tourquennois · classement</h2><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>
+<tr><td>1</td><td>Calaisien</td><td class="n">8</td><td class="n">7-0-1</td><td class="n">30</td></tr>
+<tr><td>2</td><td>Maubeuge</td><td class="n">8</td><td class="n">5-0-3</td><td class="n">20</td></tr>
+<tr><td>2</td><td>Cambraisien</td><td class="n">8</td><td class="n">4-1-3</td><td class="n">20</td></tr>
+<tr><td>4</td><td>Marcq-en-Barœul</td><td class="n">8</td><td class="n">4-1-3</td><td class="n">19</td></tr>
+<tr><td>5</td><td>Saint-Omer/Millam</td><td class="n">8</td><td class="n">3-1-4</td><td class="n">17</td></tr>
+<tr class="hl"><td>6</td><td>ROC Tourquennois</td><td class="n">8</td><td class="n">3-0-5</td><td class="n">14</td></tr>
+<tr><td>6</td><td>Valenciennois</td><td class="n">8</td><td class="n">2-1-5</td><td class="n">14</td></tr>
+<tr><td>8</td><td>Thiérache</td><td class="n">8</td><td class="n">2-0-6</td><td class="n">6</td></tr></table>
+<p class="muted">Classement après la 8e journée, données du 23 décembre 2026 : aucune source publique ne permet de récupérer le ROC automatiquement dans le navigateur, je mets cette partie à jour à la demande.</p></section>
 </div><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=7"></script><script>
+<script src="commun.js?v=8"></script><script>
 const classementSecours=[['Section Paloise',42],['Stade Toulousain',38],['LOU Rugby',36],['Montpellier Hérault',33],['Union Bordeaux-Bègles',32],['RC Toulon',31],['Aviron Bayonnais',30],['ASM Clermont',28],['Stade Rochelais',26],['Stade Français Paris',25],['Racing 92',23],['Castres Olympique',19],['USA Perpignan',16],['RC Vannes',16]];
 function afficheClassement(rows,note){$('classement').innerHTML='<table><tr><th>#</th><th>Club</th><th class="n">Pts</th></tr>'+
  rows.map((r,i)=>`<tr class="${r[0].includes('Paloise')||r[0]==='Pau'?'hl':''}"><td>${i+1}</td><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('')+'</table><p class="muted">'+note+'</p>'}
