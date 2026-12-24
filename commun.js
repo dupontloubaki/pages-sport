@@ -29,3 +29,9 @@ async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){bt
  $('msg').className=ok===jobs.length?'muted':'err';if(!silencieux){btn.disabled=false;btn.textContent='↻ Mettre à jour'}}
 
 function autoRefresh(jobs){setInterval(()=>{if(document.hidden)return;const bientot=window.__prochainMatch&&window.__prochainMatch-Date.now()<600000;if(window.__matchEnCours||bientot)refreshAll(jobs,true)},60000)}
+function getFav(cle,defaut){try{return localStorage.getItem(cle)||defaut}catch(e){return defaut}}
+function setFav(cle,val){try{localStorage.setItem(cle,val)}catch(e){}}
+function remplirChoix(id,equipes,actuelle,auChangement){const s=$(id);if(!s)return;
+ s.innerHTML=equipes.map(e=>`<option value="${esc(e[0])}"${e[0]===actuelle?' selected':''}>${esc(e[1])}</option>`).join('');
+ s.onchange=()=>auChangement(s.value)}
+function matchEquipe(e,nom){return e.competitions[0].competitors.some(x=>x.team.displayName===nom||x.team.displayName.includes(nom)||nom.includes(x.team.displayName))}

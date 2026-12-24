@@ -1,24 +1,27 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA · résultats, programme et classements</title><link rel="stylesheet" href="style.css?v=10"></head><body>
+<title>NBA · résultats, programme et classements</title><link rel="stylesheet" href="style.css?v=11"></head><body>
 <header><h1>NBA · résultats, programme et classements</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
-<p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big">⭐ San Antonio Spurs</div><div id="spurs">Chargement…</div></section>
+<p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ San Antonio Spurs</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><div id="spurs">Chargement…</div></section>
 <section class="card"><h2>Victor Wembanyama</h2><div id="wemby">Chargement…</div></section>
 <section class="card"><h2>Résultats récents</h2><div id="resultats">Chargement…</div></section>
 <section class="card"><h2>Prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=10"></script><script>
-async function scoreboard(){const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
- $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,e.name.includes('Spurs'))).join(''):'Aucun résultat récent.';
- $('programme').innerHTML=next.length?next.map(e=>matchRow(e,e.name.includes('Spurs'))).join(''):'Aucun match programmé.';
- const sp=ev.filter(e=>e.name.includes('Spurs'));
+<script src="commun.js?v=11"></script><script>
+const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
+let favNBA=getFav('fav-nba','San Antonio Spurs');
+remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
+async function scoreboard(){$('favtitre').textContent='⭐ '+favNBA;const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
+ $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,matchEquipe(e,favNBA))).join(''):'Aucun résultat récent.';
+ $('programme').innerHTML=next.length?next.map(e=>matchRow(e,matchEquipe(e,favNBA))).join(''):'Aucun match programmé.';
+ const sp=ev.filter(e=>matchEquipe(e,favNBA));
  $('spurs').innerHTML=sp.map(e=>matchRow(e,true)).join('')||'Aucun match récent ou à venir dans la fenêtre.';}
 async function standings(){const d=await getJSON('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings');
  for(const conf of d.children){const id=conf.name.includes('West')?'ouest':'est';
   const rows=[...conf.standings.entries].sort((a,b)=>(a.stats.find(x=>x.name==='playoffSeed')?.value||99)-(b.stats.find(x=>x.name==='playoffSeed')?.value||99)).map((e,i)=>{const s=Object.fromEntries(e.stats.map(x=>[x.name,x.displayValue]));
-   return `<tr class="${e.team.displayName.includes('Spurs')?'hl':''}"><td>${i+1}</td><td>${esc(e.team.displayName)}</td><td class="n">${esc(s.wins)}-${esc(s.losses)}</td></tr>`}).join('');
+   return `<tr class="${e.team.displayName===favNBA?'hl':''}"><td>${i+1}</td><td>${esc(e.team.displayName)}</td><td class="n">${esc(s.wins)}-${esc(s.losses)}</td></tr>`}).join('');
   $(id).innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">V-D</th></tr>'+rows+'</table>';}}
 async function wemby(){const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/5104157/stats');
  const cat=d.categories.find(c=>c.name==='averages'),last=cat.statistics[cat.statistics.length-1],L=cat.labels,S=last.stats;
