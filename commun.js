@@ -13,14 +13,14 @@ async function scoreboardDays(path,offsets){const all=[];let ok=0;
  const futur=ev.filter(e=>!e.status.type.completed&&e.status.type.state!=='in').map(e=>new Date(e.date).getTime());
  window.__prochainMatch=futur.length?Math.min(...futur):null;return ev}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
-function matchRow(e,hl,chaine){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
+function matchRow(e,hl,chaine,entourer){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
  const scores=c.competitors.map(x=>parseFloat(x.score));
  const t=c.competitors.map((x,i)=>{let cls='';
   if(done&&scores[0]!==scores[1])cls=scores[i]>scores[1-i]?'win':'loss';
   else if(done)cls='draw';
   return `${esc(x.team.displayName)}${done||live?' <b class="'+cls+'">'+esc(x.score)+'</b>':''}`}).join(' – ');
  const when=done?'Terminé':(live?'En direct · '+esc(e.status.type.shortDetail||''):fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)));
- const ch=chaine||channels(c);return `<div class="row" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
+ const ch=chaine||channels(c);return `<div class="row${entourer&&hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
  res.forEach(r=>{if(r.status==='fulfilled')ok++});
@@ -49,5 +49,5 @@ function boutonSaison(idBouton,idZone,path,debut,joursGardes,estFav,chaine){
  const btn=$(idBouton);if(!btn)return;
  btn.onclick=async()=>{btn.disabled=true;btn.textContent='Chargement de la saison…';
   try{const ev=await tousResultats(path,debut,joursGardes,(f,t)=>{btn.textContent='Chargement… '+Math.round(f/t*100)+' %'});
-   $(idZone).innerHTML='<p class="muted">'+ev.length+' matchs terminés depuis le début de la saison, du plus récent au plus ancien.</p>'+ev.map(e=>matchRow(e,estFav(e),chaine)).join('');
+   $(idZone).innerHTML='<p class="muted">'+ev.length+' matchs terminés depuis le début de la saison, du plus récent au plus ancien.</p>'+ev.map(e=>matchRow(e,estFav(e),chaine,true)).join('');
    btn.textContent='Résultats de la saison affichés'}catch(e){btn.disabled=false;btn.textContent='Réessayer le chargement de la saison';$(idZone).innerHTML='<p class="err">Chargement impossible pour le moment.</p>'}}}
