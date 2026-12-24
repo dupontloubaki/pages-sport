@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="icon" href="icone-rugby.svg"><link rel="apple-touch-icon" href="icone-rugby.svg"><link rel="stylesheet" href="style.css?v=26"></head><body>
+<title>Rugby · Top 14, 6 Nations et ROC Tourquennois</title><link rel="icon" href="icone-rugby.svg"><link rel="apple-touch-icon" href="icone-rugby.svg"><link rel="stylesheet" href="style.css?v=27"></head><body>
 <header><h1>Rugby · Top 14, 6 Nations et ROC Tourquennois</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet onglet-6nations" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet onglet-tourcoing" data-cible="bloc-tourcoing">⭐ ROC Tourquennois</button></div>
@@ -30,7 +30,7 @@
 <tr><td>8</td><td>Thiérache</td><td class="n">8</td><td class="n">2-0-6</td><td class="n">6</td></tr></table>
 <p class="muted">Classement après la 8e journée, données du 23 décembre 2026 : aucune source publique ne permet de récupérer le ROC automatiquement dans le navigateur, je mets cette partie à jour à la demande.</p></section>
 </div><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=26"></script><script>window.SPORT_PATH='rugby/270559';
+<script src="commun.js?v=27"></script><script>window.SPORT_PATH='rugby/270559';
 const clubsRugby=[['Pau','Section Paloise (Pau)'],['Stade Toulousain','Stade Toulousain'],['Lyon','LOU Rugby (Lyon)'],['Montpellier','Montpellier Hérault'],['Bordeaux','Union Bordeaux-Bègles'],['Toulon','RC Toulon'],['Bayonne','Aviron Bayonnais'],['Clermont','ASM Clermont'],['La Rochelle','Stade Rochelais'],['Stade Francais','Stade Français Paris'],['Racing 92','Racing 92'],['Castres','Castres Olympique'],['Perpignan','USA Perpignan'],['Vannes','RC Vannes']];
 let favRugby=getFav('fav-rugby','Pau');
 remplirChoix('choixfav',clubsRugby,favRugby,v=>{favRugby=v;setFav('fav-rugby',v);afficheClassement(classementSecours,'Classement après la 12e journée, vérifié le 24 décembre 2026.');refreshAll(jobs)});
@@ -57,7 +57,15 @@ remplirChoix('choix6n',nations6N.map(e=>[e,e]),fav6N,v=>{fav6N=v;setFav('fav-6na
 const clubsROC=['ROC Tourquennois','Calaisien','Maubeuge','Cambraisien','Marcq-en-Barœul','Saint-Omer/Millam','Valenciennois','Thiérache'];
 let favROC=getFav('fav-roc','ROC Tourquennois');
 function appliqueFavROC(){$('favroctitre').textContent='⭐ '+favROC;const clROC={'Calaisien':[1,30],'Maubeuge':[2,20],'Cambraisien':[2,20],'Marcq-en-Barœul':[4,19],'Saint-Omer/Millam':[5,17],'ROC Tourquennois':[6,14],'Valenciennois':[6,14],'Thiérache':[8,6]};const cr=clROC[favROC];const el=$('favrocclassement');if(el&&cr)el.textContent='Classement : '+cr[0]+(cr[0]===1?'er':'e')+' de Régionale 2 · '+cr[1]+' points';
- document.querySelectorAll('#bloc-tourcoing .row, #bloc-tourcoing tr').forEach(el=>{const on=el.textContent.includes(favROC);el.style.fontWeight=on?'700':'';if(el.tagName==='TR')el.className=on?'hl':''})}
+ document.querySelectorAll('#bloc-tourcoing .row, #bloc-tourcoing tr').forEach(el=>{const on=el.textContent.includes(favROC);el.style.fontWeight=on?'700':'';if(el.tagName==='TR')el.className=on?'hl':''});
+ document.querySelectorAll('#bloc-tourcoing .row .badge').forEach(b=>b.remove());
+ document.querySelectorAll('#bloc-tourcoing .row').forEach(el=>{if(!el.textContent.includes(favROC))return;
+  const m=el.textContent.match(/(\d+)\s*–\s*(\d+)/);if(!m)return;
+  const avant=el.textContent.indexOf(favROC)<el.textContent.indexOf(m[0]);
+  const sf=parseInt(avant?m[1]:m[2]),sa=parseInt(avant?m[2]:m[1]);
+  const r=sf>sa?['VICTOIRE','win']:sf<sa?['DÉFAITE','loss']:['NUL','draw'];
+  const b=document.createElement('b');b.className=r[1]+' badge';b.textContent=' '+r[0];
+  el.querySelector('span').appendChild(b)})}
 remplirChoix('choixroc',clubsROC.map(e=>[e,e]),favROC,v=>{favROC=v;setFav('fav-roc',v);appliqueFavROC()});
 appliqueFavROC();
 boutonSaison('saison','saisonzone','rugby/270559','2026-09-01',[5,6,0,1],e=>e.name.includes(favRugby),null,()=>favRugby);
