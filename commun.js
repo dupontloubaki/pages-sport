@@ -8,7 +8,10 @@ async function getJSON(url){const hosts=[url,url.replace('site.api.espn.com','si
 function ymd(d){return d.toISOString().slice(0,10).replaceAll('-','')}
 async function scoreboardDays(path,offsets){const all=[];let ok=0;
  for(const o of offsets){try{const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+ymd(new Date(Date.now()+o*864e5))+'&limit=100');ok++;all.push(...(d.events||[]))}catch(e){}}
- if(!ok)throw new Error('aucune source');const seen=new Set();return all.filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>a.date.localeCompare(b.date))}
+ if(!ok)throw new Error('aucune source');const seen=new Set();const ev=all.filter(e=>!seen.has(e.id)&&seen.add(e.id)).sort((a,b)=>a.date.localeCompare(b.date));
+ window.__matchEnCours=ev.some(e=>e.status.type.state==='in');
+ const futur=ev.filter(e=>!e.status.type.completed&&e.status.type.state!=='in').map(e=>new Date(e.date).getTime());
+ window.__prochainMatch=futur.length?Math.min(...futur):null;return ev}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
 function matchRow(e,hl,chaine){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
  const scores=c.competitors.map(x=>parseFloat(x.score));
@@ -24,3 +27,5 @@ async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){bt
  if(ok>0){$('majdate').textContent='Mis à jour '+fmtFull(new Date())}
  $('msg').textContent=ok===jobs.length?'':(ok>0?'Certaines sections n\'ont pas répondu : leurs dernières données restent affichées.':'Récupération impossible pour le moment, réessaie avec « Mettre à jour ». Les dernières données restent affichées.');
  $('msg').className=ok===jobs.length?'muted':'err';if(!silencieux){btn.disabled=false;btn.textContent='↻ Mettre à jour'}}
+
+function autoRefresh(jobs){setInterval(()=>{if(document.hidden)return;const bientot=window.__prochainMatch&&window.__prochainMatch-Date.now()<600000;if(window.__matchEnCours||bientot)refreshAll(jobs,true)},60000)}
