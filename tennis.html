@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tennis · ATP et WTA</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=48"></head><body>
+<header><h1>🎾 Tennis · ATP et WTA</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a></nav></header>
+<main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 26 décembre 2026</span></p>
+<p class="muted" id="msg">Récupération des données…</p>
+<div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-atp">🎾 ATP</button><button class="onglet onglet-6nations" data-cible="bloc-wta">🎾 WTA</button></div>
+<div id="bloc-atp"></div><div id="bloc-wta" hidden></div>
+<p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page. Les horaires des matchs à venir ne sont affichés que lorsqu'ESPN les donne comme confirmés.</p></main>
+<script src="commun.js?v=48"></script><script>
+const TOURS={atp:{nom:'ATP',bloc:'bloc-atp',favCle:'fav-tennis-atp',charge:false,donnees:null},
+wta:{nom:'WTA',bloc:'bloc-wta',favCle:'fav-tennis-wta',charge:false,donnees:null}};
+let tourActif='atp';
+function squelette(t){return `<section class="card fav"><div class="big" id="favtitre-${t}">⭐ Mon joueur favori</div><p><label>Mon favori ${TOURS[t].nom} : <select id="choixfav-${t}"><option value="">Aucun favori</option></select></label></p><div id="favmatchs-${t}"><p class="muted">Chargement…</p></div></section>
+<section class="card"><h2>En direct et résultats récents</h2><div id="resultats-${t}">Chargement…</div></section>
+<section class="card"><h2>Prochains matchs</h2><div id="programme-${t}">Chargement…</div></section>
+<section class="card"><h2>Tournois en cours et à venir</h2><div id="tournois-${t}">Chargement…</div></section>
+<section class="card"><h2>Classement ${TOURS[t].nom}</h2><div id="classement-${t}">Chargement…</div></section>`}
+for(const t in TOURS)$(TOURS[t].bloc).innerHTML=squelette(t);
+function nomJoueur(c){return (c.athlete&&c.athlete.displayName)||''}
+function setsScore(comp){
+ const a=comp.competitors[0],b=comp.competitors[1];
+ const la=a.linescores||[],lb=b.linescores||[];
+ const n=Math.max(la.length,lb.length);if(!n)return '';
+ const parts=[];
+ for(let i=0;i<n;i++){const va=la[i]?la[i].value:null,vb=lb[i]?lb[i].value:null;
+  if(va===null&&vb===null)continue;
+  const cls=va===vb?'draw':(va>vb?'win':'loss');
+  let s=(va===null?'–':va)+'-'+(vb===null?'–':vb);
+  const tb=(la[i]&&la[i].tiebreak!==undefined)?la[i].tiebreak:((lb[i]&&lb[i].tiebreak!==undefined)?lb[i].tiebreak:null);
+  if(tb!==null&&tb!==undefined)s+=' ('+tb+')';
+  parts.push('<b class="'+cls+'">'+esc(s)+'</b>')}
+ return parts.join(' ')}
+function estFav(t,comp){const fav=getFav(TOURS[t].favCle,'');return !!fav&&comp.competitors.some(c=>nomJoueur(c)===fav)}
+function ligneMatch(t,m){
+ const comp=m.comp,etat=comp.status.type.state,done=comp.status.type.completed,live=etat==='in';
+ const noms=comp.competitors.map(c=>esc(nomJoueur(c))).join(' – ');
+ const score=(done||live)?setsScore(comp):'';
+ const ch=channels(comp);
+ let quand;
+ if(live)quand='🔴 En direct';
+ else if(done)quand=fmtD(new Date(comp.date));
+ else if(comp.timeValid)quand=fmtD(new Date(comp.date))+' · '+fmtT(new Date(comp.date));
+ else quand=fmtD(new Date(comp.date))+' · horaire à confirmer';
+ let badge='';const fav=getFav(TOURS[t].favCle,'');
+ if(done&&fav){const idx=comp.competitors.findIndex(c=>nomJoueur(c)===fav);
+  if(idx>=0)badge=' <b class="'+(comp.competitors[idx].winner?'win':'loss')+' badge">'+(comp.competitors[idx].winner?'VICTOIRE':'DÉFAITE')+'</b>'}
+ let cal='';
+ if(!done&&!live&&comp.timeValid&&new Date(comp.date).getTime()>Date.now()){
+  cal=calBouton({uid:'tennis-'+t+'-'+comp.id+'@pages-sport.ben',
+   titre:comp.competitors.map(c=>nomJoueur(c)).join(' – '),
+   debut:new Date(comp.date),dureeMin:120,
+   description:'Tennis '+TOURS[t].nom+' · '+m.tournoi+(m.rang?' · '+m.rang:'')+(ch?'\n📺 '+ch:'')+'\nSource : Pages sport de Ben (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
+   lieu:(comp.venue&&comp.venue.fullName)||''})}
+ const hl=estFav(t,comp);
+ return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${noms}${badge}<br><span class="muted">${esc(m.tournoi)}${m.rang?' · '+esc(m.rang):''}</span>${score?'<br>'+score:''}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${quand}</span></div>${cal}`}
+function dateParisISO(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+async function chargerTour(t){
+ const cfg=TOURS[t];
+ const offsets=[null,7,14,21,28];
+ const urls=offsets.map(o=>'https://site.api.espn.com/apis/site/v2/sports/tennis/'+t+'/scoreboard'+(o===null?'':'?dates='+ymd(new Date(Date.now()+o*864e5))));
+ const [sbRes,rankRes]=await Promise.allSettled([
+  Promise.allSettled(urls.map(u=>getJSON(u))),
+  getJSON('https://site.api.espn.com/apis/site/v2/sports/tennis/'+t+'/rankings')]);
+ if(sbRes.status!=='fulfilled'||!sbRes.value.some(r=>r.status==='fulfilled'))throw new Error('scoreboard');
+ const tournoisParId=new Map();
+ for(const r of sbRes.value){if(r.status!=='fulfilled')continue;
+  for(const e of (r.value.events||[]))if(!tournoisParId.has(e.id))tournoisParId.set(e.id,e)}
+ const tournois=[...tournoisParId.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ const matchs=[];
+ for(const e of tournois)for(const g of (e.groupings||[])){
+  const type=(g.grouping&&g.grouping.displayName)||'';
+  if(!/Singles/i.test(type))continue;
+  for(const comp of (g.competitions||[])){
+   const noms=comp.competitors.map(nomJoueur);
+   if(noms.length<2||noms.some(n=>!n||n==='TBD'))continue;
+   matchs.push({comp:comp,tournoi:e.name,rang:(comp.round&&comp.round.displayName)||''})}}
+ matchs.sort((a,b)=>a.comp.date.localeCompare(b.comp.date));
+ const ranks=(rankRes.status==='fulfilled'&&rankRes.value.rankings&&rankRes.value.rankings[0])?rankRes.value.rankings[0].ranks:[];
+ cfg.donnees={tournois:tournois,matchs:matchs,ranks:ranks};
+ cfg.charge=true;
+ afficherTour(t);
+ const live=matchs.some(m=>m.comp.status.type.state==='in');
+ if(t===tourActif){window.__matchEnCours=live;
+  const futur=matchs.filter(m=>m.comp.status.type.state==='pre'&&m.comp.timeValid).map(m=>new Date(m.comp.date).getTime()).filter(x=>x>Date.now());
+  window.__prochainMatch=futur.length?Math.min(...futur):null}
+ if(rankRes.status!=='fulfilled')throw new Error('rankings');
+}
+function afficherTour(t){
+ const cfg=TOURS[t],d=cfg.donnees;if(!d)return;
+ const fav=getFav(cfg.favCle,'');
+ $('favtitre-'+t).textContent='⭐ '+(fav||'Mon joueur favori');
+ if(d.ranks.length){
+  const choix=[['','Aucun favori'],...d.ranks.slice(0,100).map(r=>[r.athlete.displayName,r.current+'. '+r.athlete.displayName])];
+  remplirChoix('choixfav-'+t,choix,fav,v=>{setFav(cfg.favCle,v);afficherTour(t)});
+ }
+ const favMatchs=fav?d.matchs.filter(m=>estFav(t,m.comp)):[];
+ const favDone=favMatchs.filter(m=>m.comp.status.type.completed).slice(-2);
+ const favNext=favMatchs.filter(m=>!m.comp.status.type.completed).slice(0,2);
+ $('favmatchs-'+t).innerHTML=fav?([...favDone,...favNext].map(m=>ligneMatch(t,m)).join('')||'<p class="muted">Aucun match récent ou à venir pour '+esc(fav)+' dans les tournois affichés.</p>'):'<p class="muted">Choisis un joueur : ses matchs seront mis en avant ici et dans les listes.</p>';
+ const live=d.matchs.filter(m=>m.comp.status.type.state==='in');
+ const done=d.matchs.filter(m=>m.comp.status.type.completed).slice(-15).reverse();
+ $('resultats-'+t).innerHTML=(live.length||done.length)?[...live,...done].map(m=>ligneMatch(t,m)).join(''):'Aucun résultat récent dans les tournois affichés.';
+ const next=d.matchs.filter(m=>m.comp.status.type.state==='pre'&&new Date(m.comp.date).getTime()>Date.now()-6*3600e3).slice(0,20);
+ $('programme-'+t).innerHTML=next.length?next.map(m=>ligneMatch(t,m)).join(''):'<p class="muted">Aucun match à venir avec joueurs connus pour le moment. Les prochains tournois sont ci-dessous ; les affiches apparaîtront ici dès qu\'ESPN les publiera.</p>';
+ const maintenant=Date.now();
+ const aVenir=d.tournois.filter(e=>new Date(e.endDate||e.date).getTime()>=maintenant).slice(0,8);
+ $('tournois-'+t).innerHTML=aVenir.length?aVenir.map(e=>{
+  const debut=new Date(e.date),fin=new Date(e.endDate||e.date);
+  const enCours=debut.getTime()<=maintenant;
+  const lieu=(e.venue&&e.venue.fullName)||'';
+  const cal=enCours?'':calBouton({uid:'tennis-tournoi-'+t+'-'+e.id+'@pages-sport.ben',
+   titre:'🎾 '+e.name+' ('+cfg.nom+')',jourEntier:dateParisISO(debut),
+   description:'Tournoi de tennis '+cfg.nom+' · '+e.name+'\nSource : Pages sport de Ben (données ESPN).',
+   lieu:lieu});
+  return `<div class="row"><span><b>${esc(e.name)}</b>${lieu?'<br><span class="muted">'+esc(lieu)+'</span>':''}</span><span class="muted">${enCours?'🔴 En cours':'Du '+fmtD(debut)}<br>au ${fmtD(fin)}</span></div>${cal}`}).join('')
+  :'<p class="muted">Aucun tournoi en cours ou à venir dans les trois prochaines semaines selon ESPN.</p>';
+ if(d.ranks.length){
+  const top=d.ranks.slice(0,30);
+  const favRank=fav?d.ranks.find(r=>r.athlete.displayName===fav):null;
+  const lignes=top.map(r=>`<tr class="${r.athlete.displayName===fav?'hl':''}"><td>${r.current}</td><td>${esc(r.athlete.displayName)}</td><td class="n"><b>${Math.round(r.points).toLocaleString('fr-FR')}</b></td></tr>`).join('');
+  const extra=(favRank&&favRank.current>30)?`<tr class="hl"><td>${favRank.current}</td><td>${esc(favRank.athlete.displayName)}</td><td class="n"><b>${Math.round(favRank.points).toLocaleString('fr-FR')}</b></td></tr>`:'';
+  $('classement-'+t).innerHTML='<table><tr><th>#</th><th>Joueur</th><th class="n">Points</th></tr>'+lignes+extra+'</table><p class="muted">Top 30 ESPN, récupéré à l\'ouverture de la page.</p>';
+ }else $('classement-'+t).innerHTML='<p class="err">Classement impossible à récupérer pour le moment.</p>';
+}
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));
+ for(const t in TOURS)$(TOURS[t].bloc).hidden=TOURS[t].bloc!==b.dataset.cible;
+ tourActif=b.dataset.cible==='bloc-wta'?'wta':'atp';
+ if(!TOURS[tourActif].charge)refreshAll(jobs);
+ else afficherTour(tourActif)});
+const jobs=[()=>chargerTour(tourActif)];
+$('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);
+</script></body></html>
