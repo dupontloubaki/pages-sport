@@ -1,8 +1,13 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA · résultats, programme et classements</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=60"></head><body>
-<header><h1>NBA · résultats, programme et classements</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a><a href="cyclisme.html">Cyclisme</a></nav></header>
+<title>Basket · NBA, régional et équipe de France</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=61"></head><body>
+<header><h1>🏀 Basket</h1><nav><a href="index.html">Accueil</a><a href="nba.html">Basket</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a><a href="cyclisme.html">Cyclisme</a></nav></header>
 <div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport à Tourcoing"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport à Tourcoing</span></a></div>
-<main><p class="majbar"><span class="muted" id="majdate">Données du 24 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
+<main><div class="choix" role="tablist" aria-label="Basket">
+<button type="button" class="onglet actif" id="tab-nba" role="tab" aria-selected="true">NBA</button>
+<button type="button" class="onglet onglet-regional" id="tab-regional" role="tab" aria-selected="false">Régional</button>
+<button type="button" class="onglet onglet-6nations" id="tab-france" role="tab" aria-selected="false">Équipe de France</button>
+</div>
+<div id="zone-nba"><p class="majbar"><span class="muted" id="majdate">Données du 24 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
 <p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ San Antonio Spurs</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="spurs">Chargement…</div><p><button class="calsaison" id="cal-saison-nba"></button></p><p class="muted" id="cal-saison-nba-msg">Un seul fichier avec tous les matchs à venir de ton équipe favorite. Instantané : un report ou un changement d'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>
 <section class="card fav"><div class="big" id="joueurtitre">⭐ Victor Wembanyama</div><p class="muted" id="joueurinfo">San Antonio Spurs</p>
 <p><button id="voirjoueur">Voir les stats de mon joueur</button> <button id="choisirjoueur">Choisir un autre joueur</button></p>
@@ -32,8 +37,8 @@
 <section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
-<p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=60"></script><script>window.SPORT_PATH='basketball/nba';
+<p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></div><div id="zone-regional" hidden></div><div id="zone-france" hidden></div></main>
+<script src="commun.js?v=61"></script><script>window.SPORT_PATH='basketball/nba';
 const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
 let favNBA=getFav('fav-nba','San Antonio Spurs');
 remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
@@ -189,4 +194,27 @@ $('cal-tous-nba').onclick=async()=>{const btn=$('cal-tous-nba'),zone=$('cal-tous
  btn.disabled=false;btn.textContent=libelle};
 boutonSaison('saison','saisonzone','basketball/nba','2026-10-20',null,e=>matchEquipe(e,favNBA),null,()=>favNBA);
 const jobs=[scoreboard,standings];
-$('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
+$('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script><script>
+(function(){
+var zones={nba:document.getElementById('zone-nba'),regional:document.getElementById('zone-regional'),france:document.getElementById('zone-france')};
+var charge={};
+function activer(nom){
+ ['nba','regional','france'].forEach(function(n){
+  zones[n].hidden=n!==nom;
+  var b=document.getElementById('tab-'+n);
+  b.classList.toggle('actif',n===nom);
+  b.setAttribute('aria-selected',n===nom?'true':'false');
+ });
+ if(nom!=='nba'&&!charge[nom]){
+  charge[nom]=true;
+  zones[nom].innerHTML='<p class="muted">Chargement…</p>';
+  chargeScript('regional-basket.js?v=61').then(function(){
+   if(nom==='regional')window.initBasketRegional();else window.initBasketFrance();
+  }).catch(function(){zones[nom].innerHTML='<p class="err">Impossible de charger ces données.</p>';charge[nom]=false});
+ }
+}
+['nba','regional','france'].forEach(function(n){
+ document.getElementById('tab-'+n).addEventListener('click',function(){activer(n)});
+});
+})();
+</script></body></html>
