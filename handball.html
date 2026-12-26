@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handball · StarLigue, Ligue Butagaz Énergie, équipe de France</title><link rel="icon" href="icone-handball.svg"><link rel="apple-touch-icon" href="icone-handball.svg"><link rel="stylesheet" href="style.css?v=49"></head><body>
+<header><h1>🤾 Handball</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a></nav></header>
+<main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 26 décembre 2026</span></p>
+<p class="muted" id="msg"></p>
+<div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-starligue">🤾 StarLigue</button><button class="onglet onglet-top14" data-cible="bloc-lfh">🤾 Ligue Butagaz Énergie</button><button class="onglet onglet-top14" data-cible="bloc-edf">🇫🇷 Équipe de France</button></div>
+<div id="bloc-starligue"></div><div id="bloc-lfh" hidden></div><div id="bloc-edf" hidden></div>
+<p class="muted">StarLigue et équipe de France : données relevées le 26 décembre 2026, affichées avec leur date, à rafraîchir après chaque journée. Ligue Butagaz Énergie : données récupérées par ton navigateur à l'ouverture de l'onglet auprès de la Ligue Féminine de Handball. Chaînes affichées seulement quand la source les donne.</p></main>
+<script src="commun.js?v=49"></script><script>
+
+function ligneMatch(m,cfg){
+ const fav=getFav(cfg.favCle,'');const hl=fav&&(m.h===fav||m.a===fav);
+ const joue=m.hs!==null&&m.hs!==undefined;
+ let score='',badge='';
+ if(joue){const cls=m.hs===m.as?'draw':(m.hs>m.as?'win':'loss');const cls2=m.hs===m.as?'draw':(m.as>m.hs?'win':'loss');
+  score='<b class="'+cls+'">'+m.hs+'</b> – <b class="'+cls2+'">'+m.as+'</b>'+(m.detail?' <span class="muted">('+esc(m.detail)+')</span>':'');
+  if(fav&&hl){const moi=m.h===fav?m.hs:m.as,autre=m.h===fav?m.as:m.hs;
+   badge=' <b class="'+(moi>autre?'win':moi<autre?'loss':'draw')+' badge">'+(moi>autre?'VICTOIRE':moi<autre?'DÉFAITE':'NUL')+'</b>'}}
+ const d=m.date?new Date(m.date):null;
+ const quand=d?fmtD(d)+(joue?'':' · '+fmtT(d)):'';
+ let cal='';
+ if(!joue&&d&&d.getTime()>Date.now())cal=calBouton({uid:cfg.id+'-'+m.h+'-'+m.a+'-'+m.date+'@pages-sport.ben',
+  titre:m.h+' – '+m.a,debut:d,dureeMin:cfg.duree,
+  description:cfg.nom+(m.chaine?'\n📺 '+m.chaine:'')+'\nSource : Pages sport de Ben. Si le match est reporté ou change d\u2019heure, cet événement ne se mettra pas à jour tout seul.',
+  lieu:m.lieu||''});
+ return '<div class="row'+(hl?' favrow':'')+'"'+(hl?' style="font-weight:700"':'')+'><span>'+esc(m.h)+' – '+esc(m.a)+badge+(score?'<br>'+score:'')+(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')+(m.note?'<br><span class="muted">'+esc(m.note)+'</span>':'')+'</span><span class="muted">'+quand+'</span></div>'+cal}
+function blocComp(cfg){
+ const fav=getFav(cfg.favCle,'');
+ const opts=['<option value="">Aucune équipe favorite</option>'].concat(cfg.equipes.map(e=>'<option value="'+esc(e)+'"'+(e===fav?' selected':'')+'>'+esc(e)+'</option>')).join('');
+ const favMatchs=fav?cfg.resultats.concat(cfg.programme).filter(m=>m.h===fav||m.a===fav):[];
+ const favHtml=fav?(favMatchs.length?favMatchs.map(m=>ligneMatch(m,cfg)).join(''):'<p class="muted">Aucun match récent ou à venir dans les données affichées pour '+esc(fav)+'.</p>'):'<p class="muted">Choisis ton équipe favorite : ses matchs seront mis en avant ici et dans les listes.</p>';
+ const cl=cfg.classement?'<section class="card"><h2>Classement</h2><table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V</th>'+(cfg.nul?'<th class="n">N</th>':'')+'<th class="n">D</th><th class="n">'+(cfg.diffLabel||'Diff.')+'</th><th class="n">Pts</th></tr>'+
+  cfg.classement.map((r,i)=>'<tr'+(r[0]===fav?' class="hl"':'')+'><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td>'+(cfg.nul?'<td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n">'+r[5]+'</td><td class="n"><b>'+r[6]+'</b></td>':'<td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n"><b>'+r[5]+'</b></td>')+'</tr>').join('')+'</table>'+(cfg.classementNote?'<p class="muted">'+esc(cfg.classementNote)+'</p>':'')+'</section>':'';
+ return '<section class="card fav"><div class="big">⭐ Mon équipe favorite</div><p><label>Mon équipe favorite : <select id="fav-'+cfg.id+'">'+opts+'</select></label></p><div>'+favHtml+'</div></section>'
+ +'<section class="card"><h2>'+(cfg.titreResultats||'Derniers résultats')+'</h2>'+(cfg.resultats.length?cfg.resultats.map(m=>ligneMatch(m,cfg)).join(''):'<p class="muted">Aucun résultat récent dans les données affichées.</p>')+'</section>'
+ +'<section class="card"><h2>'+(cfg.titreProgramme||'Prochains matchs')+'</h2>'+(cfg.programme.length?cfg.programme.map(m=>ligneMatch(m,cfg)).join(''):'<p class="muted">Aucun match à venir dans les données affichées.</p>')+'</section>'+cl}
+function brancherFav(cfg,rerendre){const s=$('fav-'+cfg.id);if(s)s.onchange=()=>{setFav(cfg.favCle,s.value);rerendre()}}
+
+
+const STAR={id:'starligue',nom:'Daikin StarLigue',favCle:'fav-handball-starligue',duree:120,nul:true,
+ equipes:["HBC Nantes", "Paris Saint-Germain Handball", "Montpellier Handball", "Limoges Handball", "USAM Nîmes Gard", "Tremblay-en-France Handball", "Provence Aix Université Club Handball", "Saran Loiret Handball", "Vikings de Caen", "Fenix Toulouse Handball", "C'Chartres Métropole Handball", "Saint-Raphaël Var Handball", "Chambéry Savoie Mont-Blanc Handball", "Sélestat Alsace Handball", "Cesson-Rennes Métropole Handball", "Dunkerque Handball Grand Littoral"],resultats:[{"date": "2026-12-22T20:00:00+01:00", "h": "Fenix Toulouse Handball", "a": "Chambéry Savoie Mont-Blanc Handball", "hs": 26, "as": 31}, {"date": "2026-12-22T20:00:00+01:00", "h": "Dunkerque Handball Grand Littoral", "a": "Saran Loiret Handball", "hs": 22, "as": 29}, {"date": "2026-12-22T20:00:00+01:00", "h": "Saint-Raphaël Var Handball", "a": "Montpellier Handball", "hs": 27, "as": 33}, {"date": "2026-12-22T20:30:00+01:00", "h": "Tremblay-en-France Handball", "a": "Provence Aix Université Club Handball", "hs": 37, "as": 23}, {"date": "2026-12-22T20:30:00+01:00", "h": "HBC Nantes", "a": "Limoges Handball", "hs": 38, "as": 28}, {"date": "2026-12-23T20:00:00+01:00", "h": "Paris Saint-Germain Handball", "a": "USAM Nîmes Gard", "hs": 37, "as": 33}, {"date": "2026-12-23T20:00:00+01:00", "h": "C'Chartres Métropole Handball", "a": "Sélestat Alsace Handball", "hs": 33, "as": 32}, {"date": "2026-12-23T20:30:00+01:00", "h": "Vikings de Caen", "a": "Cesson-Rennes Métropole Handball", "hs": 32, "as": 36}],programme:[{"date": "2027-02-05T20:00:00+01:00", "h": "Provence Aix Université Club Handball", "a": "Dunkerque Handball Grand Littoral", "hs": null, "as": null}, {"date": "2027-02-05T20:00:00+01:00", "h": "Chambéry Savoie Mont-Blanc Handball", "a": "HBC Nantes", "hs": null, "as": null}, {"date": "2027-02-05T20:00:00+01:00", "h": "Saran Loiret Handball", "a": "Saint-Raphaël Var Handball", "hs": null, "as": null}, {"date": "2027-02-05T20:00:00+01:00", "h": "Limoges Handball", "a": "Vikings de Caen", "hs": null, "as": null}, {"date": "2027-02-05T20:30:00+01:00", "h": "Sélestat Alsace Handball", "a": "Fenix Toulouse Handball", "hs": null, "as": null}, {"date": "2027-02-05T20:30:00+01:00", "h": "Cesson-Rennes Métropole Handball", "a": "Paris Saint-Germain Handball", "hs": null, "as": null}, {"date": "2027-02-06T19:00:00+01:00", "h": "USAM Nîmes Gard", "a": "C'Chartres Métropole Handball", "hs": null, "as": null}, {"date": "2027-02-07T17:00:00+01:00", "h": "Montpellier Handball", "a": "Tremblay-en-France Handball", "hs": null, "as": null}],classement:[["HBC Nantes", 15, 14, 0, 1, "+115", 28], ["Paris Saint-Germain Handball", 15, 14, 0, 1, "+111", 28], ["Montpellier Handball", 15, 10, 2, 3, "+45", 22], ["Limoges Handball", 15, 9, 1, 5, "+33", 19], ["USAM Nîmes Gard", 15, 9, 1, 5, "+6", 19], ["Tremblay-en-France Handball", 15, 9, 1, 5, "+43", 19], ["Provence Aix Université Club Handball", 15, 8, 0, 7, "+13", 16], ["Saran Loiret Handball", 15, 7, 1, 7, "-12", 15], ["Vikings de Caen", 15, 7, 0, 8, "-44", 14], ["Fenix Toulouse Handball", 15, 6, 1, 8, "-11", 13], ["C'Chartres Métropole Handball", 15, 5, 1, 9, "-48", 11], ["Saint-Raphaël Var Handball", 15, 4, 1, 10, "-62", 9], ["Chambéry Savoie Mont-Blanc Handball", 15, 3, 3, 9, "-27", 9], ["Sélestat Alsace Handball", 15, 3, 2, 10, "-41", 8], ["Cesson-Rennes Métropole Handball", 15, 3, 1, 11, "-42", 7], ["Dunkerque Handball Grand Littoral", 15, 1, 1, 13, "-79", 3]],
+ classementNote:'Classement après la 15e journée (22 et 23 décembre 2026), relevé le 26 décembre 2026. Trêve jusqu\u2019à la reprise le 5 février 2027.'};
+const EDF={id:'edf-hand',nom:'Équipe de France de handball',favCle:'fav-handball-edf',duree:120,
+ equipes:['France'],resultats:[],programme:[{"date": "2027-01-08T20:30:00+01:00", "h": "France", "a": "Grèce", "hs": null, "as": null, "chaine": "beIN Sports", "lieu": "LDLC Arena, Décines", "note": "Tournoi de France, préparation au Mondial"}, {"date": "2027-01-14T20:30:00+01:00", "h": "France", "a": "Koweït", "hs": null, "as": null, "chaine": "beIN Sports", "lieu": "Porsche-Arena, Stuttgart", "note": "Championnat du monde 2027, groupe D"}, {"date": "2027-01-16T18:00:00+01:00", "h": "France", "a": "Brésil", "hs": null, "as": null, "chaine": "beIN Sports", "lieu": "Porsche-Arena, Stuttgart", "note": "Championnat du monde 2027, groupe D"}, {"date": "2027-01-18T20:30:00+01:00", "h": "Argentine", "a": "France", "hs": null, "as": null, "chaine": "beIN Sports", "lieu": "Porsche-Arena, Stuttgart", "note": "Championnat du monde 2027, groupe D"}],classement:null,
+ titreResultats:'Derniers résultats',titreProgramme:'Prochains matchs des Bleus'};
+function rendreStar(){$('bloc-starligue').innerHTML=blocComp(STAR);brancherFav(STAR,rendreStar)}
+function rendreEdf(){$('bloc-edf').innerHTML=blocComp(EDF)+'<section class="card"><h2>À savoir</h2><p class="muted">Championnat du monde masculin du 13 au 31 janvier 2027 en Allemagne. Le 10 janvier 2027 à Décines, la France jouera la finale (17 h) ou le match pour la 3e place (14 h 30) du Tournoi de France, contre la Hongrie ou la Tunisie : adversaire et heure pas encore connus, donc pas de bouton calendrier pour ce match. Programme relevé le 26 décembre 2026.</p></section>';brancherFav(EDF,rendreEdf)}
+rendreStar();rendreEdf();
+const LFH={id:'lfh',nom:'Ligue Butagaz Énergie',favCle:'fav-handball-lfh',duree:120,nul:true,equipes:[],resultats:[],programme:[],classement:null};
+let lfhCharge=false;
+function joliNom(s){return s.toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g,(m,p,c)=>p+c.toUpperCase()).replace(/\bHb\b/g,'HB').replace(/\bEs\b/g,'ES').replace(/\bJda\b/g,'JDA').replace(/\bOgc\b/g,'OGC').replace(/Besancon/g,'Besançon').replace(/Metropole/g,'Métropole').replace(/Cote D'Azur/g,"Côte d'Azur")}
+async function chargerLFH(){
+ if(lfhCharge)return;lfhCharge=true;
+ $('bloc-lfh').innerHTML='<section class="card"><p class="muted">Récupération des données Ligue Butagaz Énergie…</p></section>';
+ try{
+  const base='https://ligue-feminine-handball.fr/wp-json/lfh/v1/';
+  const [cl,ren]=await Promise.all([fetch(base+'classements?poule_id=98').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),
+   fetch(base+'rencontres?poule_id=98&per_page=200').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})]);
+  LFH.classement=(cl.data||[]).slice().sort((a,b)=>a.place-b.place).map(r=>[joliNom(r.equipe.libelle),+r.joue,+r.gagne,+r.nul,+r.perdu,(+r.diff>0?'+':'')+r.diff,+r.point]);
+  LFH.equipes=LFH.classement.map(r=>r[0]);
+  LFH.classementNote='Classement récupéré à l\u2019ouverture de la page auprès de la Ligue Féminine de Handball.';
+  const matchs=(ren.data||[]).map(r=>({date:r.date.replace(' ','T').replace(/\.\d+$/,'')+'Z',h:joliNom(r.equipe1.libelle),a:joliNom(r.equipe2.libelle),
+   hs:r.equipe1Score===null?null:+r.equipe1Score,as:r.equipe2Score===null?null:+r.equipe2Score,
+   chaine:(r.chainesTv||[]).map(c=>c.nom.replace(/bein sports/i,'beIN Sports')).join(' · '),
+   lieu:[r.salle,r.ville].filter(Boolean).join(', '),note:'Journée '+r.journeeNumero}));
+  const maintenant=Date.now();
+  LFH.resultats=matchs.filter(m=>m.hs!==null).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  LFH.programme=matchs.filter(m=>m.hs===null&&new Date(m.date).getTime()>maintenant-3*3600e3).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,12);
+  rendreLFH();
+ }catch(e){lfhCharge=false;$('bloc-lfh').innerHTML='<section class="card"><p class="err">Données Ligue Butagaz Énergie indisponibles pour le moment. Réessaie dans un instant.</p></section>'}}
+function rendreLFH(){$('bloc-lfh').innerHTML=blocComp(LFH);brancherFav(LFH,rendreLFH)}
+window.__onglet=c=>{if(c==='bloc-lfh')chargerLFH()};
+$('maj').onclick=()=>{lfhCharge=false;if(!$('bloc-lfh').hidden)chargerLFH();$('majdate').textContent='Données du 26 décembre 2026 · Ligue Butagaz Énergie récupérée à l\u2019ouverture'};
+
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));document.querySelectorAll('[id^="bloc-"]').forEach(x=>x.hidden=x.id!==b.dataset.cible);if(window.__onglet)b.dataset.cible&&window.__onglet(b.dataset.cible)});
+</script></body></html>
