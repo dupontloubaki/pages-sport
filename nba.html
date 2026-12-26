@@ -48,11 +48,32 @@ async function standings(){const d=await getJSON('https://site.api.espn.com/apis
   $(id).innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">V-D</th></tr>'+rows+'</table>';}}
 /* Joueur favori (basket uniquement) : rien n'est chargé à l'ouverture.
    Les stats se récupèrent au tap, l'effectif d'une seule équipe au moment du choix. */
+const cacheClassementJoueurs={};
 let joueurFav={id:'5104157',nom:'Victor Wembanyama',equipe:'San Antonio Spurs',poste:''};
 try{const j=JSON.parse(getFav('fav-joueur-nba',''));if(j&&j.id&&j.nom)joueurFav=j}catch(e){}
 function afficheJoueurFav(){$('joueurtitre').textContent='⭐ '+joueurFav.nom;
  $('joueurinfo').textContent=[joueurFav.equipe,joueurFav.poste].filter(Boolean).join(' · ')}
 afficheJoueurFav();
+
+/* Rangs du joueur favori pour les 9 statistiques : récupérés au même tap que
+   ses stats, en parallèle, via la même route statistics/byathlete que le
+   classement des joueurs (CORS * vérifié le 26 déc. 2026). Un appel par
+   statistique, car le tri ESPN applique sa qualification propre à chacune
+   (317 joueurs en points, 131 en % tirs…) ; les réponses alimentent le même
+   cache que la carte classement, donc aucun appel en double dans la visite. */
+const stats9Joueur=[['PTS','Points / match','offensive.avgPoints'],['REB','Rebonds / match','general.avgRebounds'],['AST','Passes / match','offensive.avgAssists'],['BLK','Contres / match','defensive.avgBlocks'],['STL','Interceptions / match','defensive.avgSteals'],['MIN','Minutes / match','general.avgMinutes'],['FG%','% tirs','offensive.fieldGoalPct'],['3P%','% tirs à 3 pts','offensive.threePointFieldGoalPct'],['FT%','% lancers francs','offensive.freeThrowPct']];
+async function chargeRangsJoueur(idJoueur){
+ await Promise.allSettled(stats9Joueur.map(async t=>{
+  const cle=t[2],span=document.querySelector('[data-rang="'+cle+'"]');
+  try{if(!cacheClassementJoueurs[cle]){
+    const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&limit=400&page=1&sort='+encodeURIComponent(cle+':desc'));
+    if(!d.athletes||!d.athletes.length)throw new Error('classement vide');
+    cacheClassementJoueurs[cle]=d}
+   if(String(joueurFav.id)!==String(idJoueur)||!span)return;
+   const ath=cacheClassementJoueurs[cle].athletes;
+   const rang=ath.findIndex(a=>String(a.athlete.id)===String(idJoueur));
+   span.textContent=rang>=0?((rang+1)+(rang===0?'er':'e')+' / '+ath.length):'non qualifié';
+  }catch(e){if(span&&String(joueurFav.id)===String(idJoueur))span.textContent='classement indisponible'}}))}
 async function statsJoueur(){
  const zone=$('statsjoueur'),btn=$('voirjoueur');
  btn.disabled=true;btn.textContent='Chargement des stats…';
@@ -63,12 +84,14 @@ async function statsJoueur(){
   const saison=cat.statistics.reduce((a,b)=>((b.season&&b.season.year)||0)>=((a.season&&a.season.year)||0)?b:a);
   const L=cat.labels,S=saison.stats,v=k=>{const i=L.indexOf(k);return i>=0?S[i]:null};
   const pct=k=>{const x=v(k);if(x===null||x===undefined||x==='')return null;const n=parseFloat(x);return isNaN(n)?x:(n<=1?Math.round(n*1000)/10+' %':x+' %')};
-  const tuiles=[['PTS','Points / match'],['REB','Rebonds / match'],['AST','Passes / match'],['BLK','Contres / match'],['STL','Interceptions / match'],['MIN','Minutes / match']]
+  const rangSpan=t=>'<br><span class="muted" data-rang="'+t[2]+'">classement…</span>';
+  const tuiles=stats9Joueur.slice(0,6)
    .filter(t=>v(t[0])!==null&&v(t[0])!==undefined&&v(t[0])!=='')
-   .map(t=>'<div class="stat"><b>'+esc(v(t[0]))+'</b>'+t[1]+'</div>');
-  [['FG%','% tirs'],['3P%','% tirs à 3 pts'],['FT%','% lancers francs']].forEach(t=>{const x=pct(t[0]);if(x!==null)tuiles.push('<div class="stat"><b>'+esc(x)+'</b>'+t[1]+'</div>')});
+   .map(t=>'<div class="stat"><b>'+esc(v(t[0]))+'</b>'+t[1]+rangSpan(t)+'</div>');
+  stats9Joueur.slice(6).forEach(t=>{const x=pct(t[0]);if(x!==null)tuiles.push('<div class="stat"><b>'+esc(x)+'</b>'+t[1]+rangSpan(t)+'</div>')});
   zone.innerHTML='<p class="muted">Moyennes de la saison '+esc(saison.season?saison.season.displayName:'en cours')+(v('GP')?' · '+esc(v('GP'))+' matchs joués':'')+' · récupérées le '+esc(fmtFull(new Date()))+', source ESPN.</p><div class="grid">'+tuiles.join('')+'</div>';
   btn.textContent='Mettre à jour les stats';
+  chargeRangsJoueur(joueurFav.id);
  }catch(e){zone.innerHTML='<p class="err">Stats de '+esc(joueurFav.nom)+' impossibles à récupérer pour le moment. Le reste de la page n\'est pas touché : réessaie avec le bouton ci-dessus.</p>';
   btn.textContent='Réessayer les stats'}
  btn.disabled=false}
@@ -100,7 +123,7 @@ $('choisirjoueur').onclick=()=>{const z=$('choixjoueurzone');z.hidden=!z.hidden;
    Route statistics/byathlete vérifiée le 26 déc. 2026 avec l'origine du site :
    Access-Control-Allow-Origin: *. Le tri côté ESPN applique sa qualification
    propre à chaque statistique (surtout pour les pourcentages). */
-const cacheClassementJoueurs={};let classementJoueursComplet=false,classementJoueursActuel=null;
+let classementJoueursComplet=false,classementJoueursActuel=null;
 function valeurStatJoueur(a,cle){const [cat,nom]=cle.split('.');
  const c=(a.categories||[]).find(x=>x.name===cat);if(!c)return'';
  const noms=(classementJoueursActuel.categories.find(x=>x.name===cat)||{}).names||[];
