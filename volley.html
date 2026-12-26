@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Volley · Alterna Volstar, Saforelle Volstar, équipe de France</title><link rel="icon" href="icone-volley.svg"><link rel="apple-touch-icon" href="icone-volley.svg"><link rel="stylesheet" href="style.css?v=50"></head><body>
+<title>Volley · Alterna Volstar, Saforelle Volstar, équipe de France</title><link rel="icon" href="icone-volley.svg"><link rel="apple-touch-icon" href="icone-volley.svg"><link rel="stylesheet" href="style.css?v=51"></head><body>
 <header><h1>🏐 Volley</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 26 décembre 2026</span></p>
 <p class="muted" id="msg"></p>
 <div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-volm">🏐 Alterna Volstar</button><button class="onglet onglet-top14" data-cible="bloc-volf">🏐 Saforelle Volstar</button><button class="onglet onglet-top14" data-cible="bloc-edf">🇫🇷 Équipe de France</button></div>
 <div id="bloc-volm"></div><div id="bloc-volf" hidden></div><div id="bloc-edf" hidden></div>
 <p class="muted">Données relevées le 26 décembre 2026, affichées avec leur date : aucune source ne permet de les récupérer automatiquement dans ton navigateur pour l'instant, elles seront rafraîchies après chaque journée. Scores en sets gagnés, détail des sets quand il est connu.</p></main>
-<script src="commun.js?v=50"></script><script>
+<script src="commun.js?v=51"></script><script>
 
 function ligneMatch(m,cfg){
  const fav=getFav(cfg.favCle,'');const hl=fav&&(m.h===fav||m.a===fav);
@@ -31,7 +31,7 @@ function blocComp(cfg){
  const favHtml=fav?(favMatchs.length?favMatchs.map(m=>ligneMatch(m,cfg)).join(''):'<p class="muted">Aucun match récent ou à venir dans les données affichées pour '+esc(fav)+'.</p>'):'<p class="muted">Choisis ton équipe favorite : ses matchs seront mis en avant ici et dans les listes.</p>';
  const cl=cfg.classement?'<section class="card"><h2>Classement</h2><table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V</th>'+(cfg.nul?'<th class="n">N</th>':'')+'<th class="n">D</th><th class="n">'+(cfg.diffLabel||'Diff.')+'</th><th class="n">Pts</th></tr>'+
   cfg.classement.map((r,i)=>'<tr'+(r[0]===fav?' class="hl"':'')+'><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td>'+(cfg.nul?'<td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n">'+r[5]+'</td><td class="n"><b>'+r[6]+'</b></td>':'<td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n"><b>'+r[5]+'</b></td>')+'</tr>').join('')+'</table>'+(cfg.classementNote?'<p class="muted">'+esc(cfg.classementNote)+'</p>':'')+'</section>':'';
- return '<section class="card fav"><div class="big">⭐ Mon équipe favorite</div><p><label>Mon équipe favorite : <select id="fav-'+cfg.id+'">'+opts+'</select></label></p><div>'+favHtml+'</div></section>'
+ return '<section class="card fav"><div class="big">⭐ Mon équipe favorite</div><p><label>Mon équipe favorite '+esc(cfg.nom)+' : <select id="fav-'+cfg.id+'">'+opts+'</select></label></p><div>'+favHtml+'</div></section>'
  +'<section class="card"><h2>'+(cfg.titreResultats||'Derniers résultats')+'</h2>'+(cfg.resultats.length?cfg.resultats.map(m=>ligneMatch(m,cfg)).join(''):'<p class="muted">Aucun résultat récent dans les données affichées.</p>')+'</section>'
  +'<section class="card"><h2>'+(cfg.titreProgramme||'Prochains matchs')+'</h2>'+(cfg.programme.length?cfg.programme.map(m=>ligneMatch(m,cfg)).join(''):'<p class="muted">Aucun match à venir dans les données affichées.</p>')+'</section>'+cl}
 function brancherFav(cfg,rerendre){const s=$('fav-'+cfg.id);if(s)s.onchange=()=>{setFav(cfg.favCle,s.value);rerendre()}}
