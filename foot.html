@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Foot · Ligue 1 et Régional Hauts-de-France</title><link rel="icon" href="icone-foot.svg"><link rel="apple-touch-icon" href="icone-foot.svg"><link rel="stylesheet" href="style.css?v=36"></head><body>
+<title>Foot · Ligue 1 et Régional Hauts-de-France</title><link rel="icon" href="icone-foot.svg"><link rel="apple-touch-icon" href="icone-foot.svg"><link rel="stylesheet" href="style.css?v=37"></head><body>
 <header><h1>Foot · Ligue 1 et Régional Hauts-de-France</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-ligue1">⚽ Ligue 1</button><button class="onglet onglet-regional" data-cible="bloc-regional">⭐ Régional Hauts-de-France</button></div><div id="bloc-ligue1"><section class="card fav"><div class="big" id="favtitre">⭐ LOSC Lille</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="losc">Chargement…</div></section>
@@ -8,7 +8,7 @@
 <section class="card"><h2>Classement Ligue 1</h2><div id="classement">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 </div><div id="bloc-regional" hidden><div id="footreg"><p class="muted">Chargement des championnats régionaux…</p></div></div><p class="muted">Source Ligue 1 : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=36"></script><script>window.SPORT_PATH='soccer/fra.1';
+<script src="commun.js?v=37"></script><script>window.SPORT_PATH='soccer/fra.1';
 let favFoot=getFav('fav-foot','Lille');
 const isLille=e=>matchEquipe(e,favFoot);
 async function scoreboard(){$('favtitre').textContent='⭐ '+(favFoot==='Lille'?'LOSC Lille':favFoot);window.FAV_NOM=favFoot;const ev=await scoreboardDays('soccer/fra.1',[-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
@@ -26,6 +26,6 @@ async function standings(){const d=await getJSON('https://site.api.espn.com/apis
 boutonSaison('saison','saisonzone','soccer/fra.1','2026-08-01',[5,6,0,1],e=>isLille(e),'Ligue 1+',()=>favFoot);
 let regionalCharge=false;
 document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-ligue1','bloc-regional'].forEach(id=>$(id).hidden=id!==b.dataset.cible);
- if(b.dataset.cible==='bloc-regional'&&!regionalCharge){regionalCharge=true;chargeScript('regional-foot.js?v=36').then(()=>initRegional({zone:'footreg',data:window.REGIONAL_FOOT,favCle:'fav-regional-foot',favDefaut:window.REGIONAL_FOOT.favDefaut})).catch(()=>{$('footreg').innerHTML='<p class="err">Championnats régionaux impossibles à charger pour le moment.</p>'})}});
+ if(b.dataset.cible==='bloc-regional'&&!regionalCharge){regionalCharge=true;chargeScript('regional-foot.js?v=37').then(()=>initRegional({zone:'footreg',data:window.REGIONAL_FOOT,favCle:'fav-regional-foot',favDefaut:window.REGIONAL_FOOT.favDefaut})).catch(()=>{$('footreg').innerHTML='<p class="err">Championnats régionaux impossibles à charger pour le moment.</p>'})}});
 const jobs=[scoreboard,standings];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
