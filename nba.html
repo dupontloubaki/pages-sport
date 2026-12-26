@@ -57,13 +57,16 @@ async function statsJoueur(){
  btn.disabled=false}
 $('voirjoueur').onclick=statsJoueur;
 let effectifCharge='';
+/* Identifiants ESPN des 30 équipes, en dur : la route « teams?limit=100 » ne renvoie
+   aucun en-tête CORS, le navigateur la bloque (échec constaté le 26 déc. 2026).
+   La route roster, elle, répond avec Access-Control-Allow-Origin: *. */
+const idsEquipesNBA={'Atlanta Hawks':'1','Boston Celtics':'2','Brooklyn Nets':'17','Charlotte Hornets':'30','Chicago Bulls':'4','Cleveland Cavaliers':'5','Dallas Mavericks':'6','Denver Nuggets':'7','Detroit Pistons':'8','Golden State Warriors':'9','Houston Rockets':'10','Indiana Pacers':'11','LA Clippers':'12','Los Angeles Lakers':'13','Memphis Grizzlies':'29','Miami Heat':'14','Milwaukee Bucks':'15','Minnesota Timberwolves':'16','New Orleans Pelicans':'3','New York Knicks':'18','Oklahoma City Thunder':'25','Orlando Magic':'19','Philadelphia 76ers':'20','Phoenix Suns':'21','Portland Trail Blazers':'22','Sacramento Kings':'23','San Antonio Spurs':'24','Toronto Raptors':'28','Utah Jazz':'26','Washington Wizards':'27'};
 async function chargeEffectif(equipe){
  const sel=$('choixjoueur');
  sel.innerHTML='<option value="">Chargement de l\'effectif…</option>';
- try{const teams=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=100');
-  const t=teams.sports[0].leagues[0].teams.map(x=>x.team).find(x=>x.displayName===equipe);
-  if(!t)throw new Error('équipe introuvable');
-  const r=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+t.id+'/roster');
+ try{const idEquipe=idsEquipesNBA[equipe];
+  if(!idEquipe)throw new Error('équipe introuvable');
+  const r=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+idEquipe+'/roster');
   const ath=(r.athletes||[]).slice().sort((a,b)=>a.displayName.localeCompare(b.displayName,'fr'));
   if(!ath.length)throw new Error('effectif vide');
   effectifCharge=equipe;
