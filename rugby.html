@@ -1,16 +1,16 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rugby · Top 14, 6 Nations et Régionale Hauts-de-France</title><link rel="icon" href="icone-rugby.svg"><link rel="apple-touch-icon" href="icone-rugby.svg"><link rel="stylesheet" href="style.css?v=37"></head><body>
-<header><h1>Rugby · Top 14, 6 Nations et Régionale Hauts-de-France</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
+<title>Rugby · Top 14, 6 Nations, Régionale Hauts-de-France et Île-de-France</title><link rel="icon" href="icone-rugby.svg"><link rel="apple-touch-icon" href="icone-rugby.svg"><link rel="stylesheet" href="style.css?v=38"></head><body>
+<header><h1>Rugby · Top 14, 6 Nations, Régionale Hauts-de-France et Île-de-France</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
-<p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet onglet-6nations" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet onglet-regional" data-cible="bloc-regional">⭐ Régionale Hauts-de-France</button></div>
+<p class="muted" id="msg">Récupération des données…</p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-top14">🏉 Top 14</button><button class="onglet onglet-6nations" data-cible="bloc-6nations">🇫🇷 6 Nations</button><button class="onglet onglet-regional" data-cible="bloc-regional">⭐ Régionale Hauts-de-France</button><button class="onglet onglet-regional" data-cible="bloc-regional-idf">⭐ Régionale Île-de-France</button></div>
 <div id="bloc-top14"><section class="card fav"><div class="big" id="favtitre">⭐ Section Paloise (Pau)</div><p><label>Mon club favori : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="pau">Chargement…</div></section>
 <section class="card"><h2>Top 14 · résultats récents</h2><div id="resultats">Chargement…</div></section>
 <section class="card"><h2>Top 14 · prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 <section class="card"><h2>Top 14 · classement</h2><div id="classement"></div></section>
 </div><div id="bloc-6nations" hidden><section class="card"><h2 id="fav6titre">Tournoi des 6 Nations · France</h2><p><label>Ma nation favorite : <select id="choix6n"></select></label></p><p id="fav6classement"></p><div id="sixnations">Chargement…</div></section>
-</div><div id="bloc-regional" hidden><div id="rugbyreg"><p class="muted">Chargement des championnats régionaux…</p></div></div><p class="muted">Source Top 14 et 6 Nations : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=37"></script><script>window.SPORT_PATH='rugby/270559';
+</div><div id="bloc-regional" hidden><div id="rugbyreg"><p class="muted">Chargement des championnats régionaux…</p></div></div><div id="bloc-regional-idf" hidden><div id="rugbyregidf"><p class="muted">Chargement des championnats régionaux…</p></div></div><p class="muted">Source Top 14 et 6 Nations : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
+<script src="commun.js?v=38"></script><script>window.SPORT_PATH='rugby/270559';
 const clubsRugby=[['Pau','Section Paloise (Pau)'],['Stade Toulousain','Stade Toulousain'],['Lyon','LOU Rugby (Lyon)'],['Montpellier','Montpellier Hérault'],['Bordeaux','Union Bordeaux-Bègles'],['Toulon','RC Toulon'],['Bayonne','Aviron Bayonnais'],['Clermont','ASM Clermont'],['La Rochelle','Stade Rochelais'],['Stade Francais','Stade Français Paris'],['Racing 92','Racing 92'],['Castres','Castres Olympique'],['Perpignan','USA Perpignan'],['Vannes','RC Vannes']];
 let favRugby=getFav('fav-rugby','Pau');
 remplirChoix('choixfav',clubsRugby,favRugby,v=>{favRugby=v;setFav('fav-rugby',v);afficheClassement(classementSecours,'Classement après la 12e journée, vérifié le 24 décembre 2026.');refreshAll(jobs)});
@@ -35,8 +35,9 @@ const nations6N=['France','Irlande','Angleterre','Écosse','pays de Galles','Ita
 let fav6N=getFav('fav-6nations','France');
 remplirChoix('choix6n',nations6N.map(e=>[e,e]),fav6N,v=>{fav6N=v;setFav('fav-6nations',v);refreshAll(jobs)});
 boutonSaison('saison','saisonzone','rugby/270559','2026-09-01',[5,6,0,1],e=>e.name.includes(favRugby),null,()=>favRugby);
-let regionalCharge=false;
-document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-top14','bloc-6nations','bloc-regional'].forEach(id=>$(id).hidden=id!==b.dataset.cible);
- if(b.dataset.cible==='bloc-regional'&&!regionalCharge){regionalCharge=true;chargeScript('regional-rugby.js?v=37').then(()=>initRegional({zone:'rugbyreg',data:window.REGIONAL_RUGBY,favCle:'fav-regional-rugby',favDefaut:window.REGIONAL_RUGBY.favDefaut})).catch(()=>{$('rugbyreg').innerHTML='<p class="err">Championnats régionaux impossibles à charger pour le moment.</p>'})}});
+const regCharge={};
+const regCfg={'bloc-regional':['regional-rugby.js?v=38','rugbyreg','REGIONAL_RUGBY','fav-regional-rugby'],'bloc-regional-idf':['regional-idf-rugby.js?v=38','rugbyregidf','REGIONAL_IDF_RUGBY','fav-regional-idf-rugby']};
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));['bloc-top14','bloc-6nations','bloc-regional','bloc-regional-idf'].forEach(id=>$(id).hidden=id!==b.dataset.cible);
+ const c=regCfg[b.dataset.cible];if(c&&!regCharge[b.dataset.cible]){regCharge[b.dataset.cible]=true;chargeScript(c[0]).then(()=>initRegional({zone:c[1],data:window[c[2]],favCle:c[3],favDefaut:window[c[2]].favDefaut})).catch(()=>{$(c[1]).innerHTML='<p class="err">Championnats régionaux impossibles à charger pour le moment.</p>'})}});
 const jobs=[top14,sixNations];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
