@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tennis · ATP et WTA</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=56"></head><body>
+<title>Tennis · ATP et WTA</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=57"></head><body>
 <header><h1>🎾 Tennis · ATP et WTA</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a><a href="cyclisme.html">Cyclisme</a></nav></header>
 <div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport à Tourcoing"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport à Tourcoing</span></a></div>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 26 décembre 2026</span></p>
@@ -7,11 +7,11 @@
 <div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-atp">🎾 ATP</button><button class="onglet onglet-6nations" data-cible="bloc-wta">🎾 WTA</button></div>
 <div id="bloc-atp"></div><div id="bloc-wta" hidden></div>
 <p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page. Les horaires des matchs à venir ne sont affichés que lorsqu'ESPN les donne comme confirmés.</p></main>
-<script src="commun.js?v=56"></script><script>
+<script src="commun.js?v=57"></script><script>
 const TOURS={atp:{nom:'ATP',bloc:'bloc-atp',favCle:'fav-tennis-atp',charge:false,donnees:null},
 wta:{nom:'WTA',bloc:'bloc-wta',favCle:'fav-tennis-wta',charge:false,donnees:null}};
 let tourActif='atp';
-function squelette(t){return `<section class="card fav"><div class="big" id="favtitre-${t}">⭐ Mon joueur favori</div><p><label>Rechercher un joueur par nom : <input type="search" id="recherchefav-${t}" placeholder="Tape quelques lettres…" autocomplete="off" style="width:100%;max-width:100%;box-sizing:border-box;padding:.6rem;font-size:1rem"></label></p><p><label>Mon favori ${TOURS[t].nom} (ordre alphabétique) : <select id="choixfav-${t}" style="max-width:100%"><option value="">Aucun favori</option></select></label></p><div id="favmatchs-${t}"><p class="muted">Chargement…</p></div></section>
+function squelette(t){return `<section class="card fav"><div class="big" id="favtitre-${t}">⭐ Mon joueur favori</div><p><label>Rechercher un joueur par nom : <input type="search" id="recherchefav-${t}" placeholder="Tape quelques lettres, ex. fils…" autocomplete="off" style="width:100%;max-width:100%;box-sizing:border-box;padding:.6rem;font-size:1rem"></label></p><p class="muted" id="favcompte-${t}">Joueurs en ordre alphabétique par nom de famille : touche un nom pour le choisir comme favori.</p><div class="favliste" id="listefav-${t}" role="listbox" aria-label="Choix du joueur favori ${TOURS[t].nom}, ordre alphabétique"><p class="muted" style="padding:.6rem">Chargement…</p></div><div id="favmatchs-${t}"><p class="muted">Chargement…</p></div></section>
 <section class="card"><h2>En direct et résultats récents</h2><div id="resultats-${t}">Chargement…</div></section>
 <section class="card"><h2>Prochains matchs</h2><div id="programme-${t}">Chargement…</div></section>
 <section class="card"><h2>Tournois en cours et à venir</h2><div id="tournois-${t}">Chargement…</div></section>
@@ -92,13 +92,21 @@ function afficherTour(t){
  $('favtitre-'+t).textContent='⭐ '+(fav||'Mon joueur favori');
  if(d.ranks.length){
   const sansAccent=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const cleAlpha=nom=>{const mots=String(nom).trim().split(/\s+/);return sansAccent(mots[mots.length-1]+' '+mots.slice(0,-1).join(' '))};
-  const joueurs=d.ranks.slice(0,100).map(r=>[r.athlete.displayName,r.athlete.displayName+' (n° '+r.current+')'])
-    .sort((a,b)=>cleAlpha(a[0]).localeCompare(cleAlpha(b[0]),'fr'));
-  const champ=$('recherchefav-'+t);
+  const nomsChinois=['wang','zhang','li','liu','chen','yang','huang','zhou','wu','xu','sun','hu','zhu','gao','lin','he','guo','ma','luo','liang','song','zheng','xie','han','tang','feng','yu','dong','xiao','cheng','cao','yuan','deng','fu','shen','zeng','peng','lu','su','jiang','cai','jia','ding','wei','xue','ye','yan','pan','du','dai','xia','zhong','tian','ren','fan','fang','shi','yao','tan','liao','zou','xiong','jin','hao','kong','bai','cui','kang','mao','qiu','qin','gu','hou','shao','meng','long','wan','duan','lei','qian','yin','yi','chang','mo','lai','gong','wen'];
+  const joueurs=d.ranks.slice(0,100).map(r=>{
+   let prenom=(r.athlete.firstName||'').trim(),nom=(r.athlete.lastName||'').trim();
+   if(!nom){const mots=r.athlete.displayName.trim().split(/\s+/);nom=mots[mots.length-1];prenom=mots.slice(0,-1).join(' ')}
+   if(nomsChinois.includes(sansAccent(prenom))&&!nomsChinois.includes(sansAccent(nom))){const tmp=prenom;prenom=nom;nom=tmp}
+   return {valeur:r.athlete.displayName,nom:nom,prenom:prenom,rang:r.current,
+    affiche:nom+', '+prenom,cle:sansAccent(nom)+' '+sansAccent(prenom)}})
+   .sort((a,b)=>a.cle.localeCompare(b.cle,'fr'));
+  const champ=$('recherchefav-'+t),liste=$('listefav-'+t),compte=$('favcompte-'+t);
   const remplir=()=>{const q=sansAccent(champ?champ.value.trim():'');
-   const filtres=q?joueurs.filter(j=>sansAccent(j[0]).includes(q)):joueurs;
-   remplirChoix('choixfav-'+t,[['','Aucun favori'],...filtres],fav,v=>{setFav(cfg.favCle,v);afficherTour(t)})};
+   const filtres=q?joueurs.filter(j=>sansAccent(j.valeur+' '+j.affiche).includes(q)):joueurs;
+   if(compte)compte.textContent=q?(filtres.length?filtres.length+' résultat'+(filtres.length>1?'s':'')+' pour « '+champ.value.trim()+' » : touche un nom pour le choisir comme favori.':'Aucun joueur trouvé pour « '+champ.value.trim()+' ».'):'Joueurs en ordre alphabétique par nom de famille ('+joueurs.length+') : touche un nom pour le choisir comme favori.';
+   const aucun=q?'':'<button type="button" class="favitem'+(!fav?' choisi':'')+'" data-valeur=""><span>Aucun favori</span>'+(!fav?'<span>⭐</span>':'')+'</button>';
+   liste.innerHTML=aucun+(filtres.length?filtres.map(j=>'<button type="button" class="favitem'+(j.valeur===fav?' choisi':'')+'" data-valeur="'+esc(j.valeur)+'"><span><b>'+esc(j.nom)+'</b>, '+esc(j.prenom)+'</span><span class="muted">n° '+j.rang+(j.valeur===fav?' ⭐':'')+'</span></button>').join(''):'<p class="muted" style="padding:.6rem">Aucun résultat. Efface la recherche pour revoir toute la liste alphabétique.</p>');
+   liste.querySelectorAll('.favitem').forEach(b=>b.onclick=()=>{setFav(cfg.favCle,b.dataset.valeur);afficherTour(t)})};
   if(champ)champ.oninput=remplir;
   remplir();
  }

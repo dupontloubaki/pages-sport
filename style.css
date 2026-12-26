@@ -32,3 +32,9 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 .sponsor-texte{font-size:1.05rem;line-height:1.45;color:#dbeafe}
 .sponsor-texte strong{color:#f2762e;letter-spacing:.04em;font-size:1.12em}
 @media(max-width:600px){.sponsor{padding:0 10px;margin-top:10px}.sponsor-lien{gap:12px;padding:12px 14px}.sponsor-logo{width:150px;max-width:46%}.sponsor-texte{font-size:.92rem;line-height:1.4}}
+
+.favliste{max-height:340px;overflow-y:auto;border:1px solid #475569;border-radius:10px;background:#0f172a;margin:8px 0}
+.favitem{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;color:#e2e8f0;border:0;border-bottom:1px solid #334155;border-radius:0;padding:14px 12px;font-size:1rem;font-weight:400;min-height:52px}
+.favitem:last-child{border-bottom:0}
+.favitem:active{background:#1e293b}
+.favitem.choisi{background:#451a03;font-weight:700;box-shadow:inset 4px 0 0 #f59e0b}
