@@ -89,3 +89,63 @@ async function afficheStatsJoueur(path,id){
   if(!split){zone.textContent='Stats non disponibles.';return}
   zone.innerHTML='<table>'+st.names.map((n,i)=>'<tr><td>'+esc(STATS_FR[n]||st.displayNames[i]||n)+'</td><td class="n"><b>'+esc(split.stats[i])+'</b></td></tr>').join('')+'</table><p class="muted">Saison en cours, source ESPN.</p>';
  }catch(e){zone.innerHTML='<p class="err">Stats impossibles à charger.</p>'}}
+
+/* --- Championnats régionaux (données datées embarquées, chargées au tap) --- */
+function chargeScript(url){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const fmtISO=iso=>{const d=new Date(iso+'T12:00:00Z');return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(d)};
+function ligneRegional(m,fav){
+ const dom=m[1],ext=m[3],sd=m[2],se=m[4],joue=sd!==null&&sd!==undefined&&sd!=='';
+ const cls=(a,b)=>a>b?'win':a<b?'loss':'draw';
+ const estFav=dom===fav||ext===fav;
+ let badge='';
+ if(joue&&estFav){const sf=dom===fav?sd:se,sa=dom===fav?se:sd;const r=sf>sa?['VICTOIRE','win']:sf<sa?['DÉFAITE','loss']:['NUL','draw'];badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}
+ const score=joue?' <b class="'+cls(sd,se)+'">'+esc(sd)+'</b> – <b class="'+cls(se,sd)+'">'+esc(se)+'</b> ':' – ';
+ const quand=fmtISO(m[0])+(m[5]?' · '+esc(m[5]):'');
+ return '<div class="row'+(estFav?' favrow':'')+'"'+(estFav?' style="font-weight:700"':'')+'><span>'+esc(dom)+score+esc(ext)+badge+'</span><span class="muted">'+quand+'</span></div>'}
+function initRegional(cfg){
+ const zone=$(cfg.zone);if(!zone)return;
+ const data=cfg.data,poules=data.poules;
+ const clePoule=p=>p.niveau+'|'+p.poule;
+ let fav=getFav(cfg.favCle,cfg.favDefaut);
+ const trouveFav=()=>{for(const p of poules){const c=p.classement.find(r=>r[1]===fav);if(c)return{poule:p,ligne:c}}return null};
+ if(!trouveFav())fav=cfg.favDefaut;
+ let actuel=(trouveFav()||{poule:poules[0]}).poule;
+ const niveaux=[...new Set(poules.map(p=>p.niveau))];
+ zone.innerHTML=
+  '<section class="card fav"><div class="big" id="'+cfg.zone+'-favtitre"></div>'+
+  '<p><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
+  '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div></section>'+
+  '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
+  '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
+  '<section class="card"><h2 id="'+cfg.zone+'-titreres"></h2><div id="'+cfg.zone+'-resultats"></div></section>'+
+  '<section class="card"><h2 id="'+cfg.zone+'-titreprog"></h2><div id="'+cfg.zone+'-programme"></div></section>'+
+  '<section class="card"><h2 id="'+cfg.zone+'-titrecl"></h2><div id="'+cfg.zone+'-classement"></div></section>'+
+  '<p class="muted">Données du '+esc(data.dateAffichee)+' · source : '+esc(data.source)+'. Aucune source publique ne permet de récupérer ces championnats automatiquement dans le navigateur : cette partie est mise à jour à la demande après chaque journée.</p>';
+ const selFav=$(cfg.zone+'-choixfav');
+ selFav.innerHTML=poules.map(p=>'<optgroup label="'+esc(p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule))+'">'+
+  [...p.classement].sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(r=>'<option value="'+esc(r[1])+'"'+(r[1]===fav?' selected':'')+'>'+esc(r[1])+'</option>').join('')+'</optgroup>').join('');
+ const selNiv=$(cfg.zone+'-niveau'),selPoule=$(cfg.zone+'-poule');
+ function remplitPoules(){const ps=poules.filter(p=>p.niveau===selNiv.value);
+  selPoule.innerHTML=ps.map(p=>'<option value="'+esc(p.poule)+'">'+esc(p.poule==='unique'?'Poule unique':'Poule '+p.poule)+'</option>').join('');
+  selPoule.value=actuel.niveau===selNiv.value?actuel.poule:ps[0].poule}
+ selNiv.innerHTML=niveaux.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+ selNiv.value=actuel.niveau;remplitPoules();
+ function affiche(){
+  const tf=trouveFav();
+  $(cfg.zone+'-favtitre').textContent='⭐ '+fav;
+  if(tf){const r=tf.ligne;$(cfg.zone+'-favclassement').textContent='Classement : '+r[0]+(r[0]===1?'er':'e')+' de '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule)+' · '+r[2]+' points';
+   const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
+   const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
+   $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>'}
+  const p=actuel,titre=p.niveau+(p.poule==='unique'?' · poule unique':' · Poule '+p.poule);
+  $(cfg.zone+'-titreres').textContent=titre+' · résultats récents';
+  $(cfg.zone+'-titreprog').textContent=titre+' · prochains matchs';
+  $(cfg.zone+'-titrecl').textContent=titre+' · classement';
+  $(cfg.zone+'-resultats').innerHTML=p.resultats.length?p.resultats.map(m=>ligneRegional(m,fav)).join(''):'Aucun résultat récent.';
+  $(cfg.zone+'-programme').innerHTML=p.programme.length?p.programme.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav)).join(''):'Aucun match programmé.';
+  $(cfg.zone+'-classement').innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+
+   p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>'}
+ selFav.onchange=()=>{fav=selFav.value;setFav(cfg.favCle,fav);const tf=trouveFav();if(tf){actuel=tf.poule;selNiv.value=actuel.niveau;remplitPoules()}affiche()};
+ selNiv.onchange=()=>{remplitPoules();actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
+ selPoule.onchange=()=>{actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
+ affiche()}
