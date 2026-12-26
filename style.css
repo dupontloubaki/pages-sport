@@ -17,3 +17,5 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 .onglet-regional{border-color:#7c3aed;color:#c4b5fd}.onglet-regional.actif{background:#7c3aed;border-color:#7c3aed;color:#fff}
 .choix{flex-wrap:wrap}.regchoix{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.regchoix label{flex:1;min-width:140px}.regchoix select{width:100%;margin-top:4px}
 @media(max-width:600px){.choix .onglet{flex:1 1 40%}}
+.calzone{margin:2px 0 10px}.calbtn{padding:8px 14px;font-size:.92rem;background:#166534}
+.calsaison{width:100%;white-space:normal;line-height:1.3}

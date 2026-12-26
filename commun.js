@@ -23,7 +23,9 @@ function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.
  let badge='';favNom=favNom||window.FAV_NOM;if(done&&hl&&favNom){const idx=c.competitors.findIndex(x=>x.team.displayName.includes(favNom)||favNom.includes(x.team.displayName));
  if(idx>=0){const r=scores[idx]>scores[1-idx]?['VICTOIRE','win']:scores[idx]<scores[1-idx]?['DÉFAITE','loss']:['NUL','draw'];
   badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}}
- const ch=chaine||channels(c);return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>${done||live?'<div class="compo"><button class="compobtn" onclick="toggleCompo(this,\''+e.id+'\')">👥 Compositions</button><div class="compozone" hidden></div></div>':''}`}
+ const ch=chaine||channels(c);
+ const cal=(!done&&!live&&new Date(e.date).getTime()>Date.now())?calBouton(calEvenementESPN(e,CAL_COMPETITIONS[window.SPORT_PATH]||'Sport',CAL_DUREES[window.SPORT_PATH]||120,ch)):'';
+ return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>${cal}${done||live?'<div class="compo"><button class="compobtn" onclick="toggleCompo(this,\''+e.id+'\')">👥 Compositions</button><div class="compozone" hidden></div></div>':''}`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
  res.forEach(r=>{if(r.status==='fulfilled')ok++});
@@ -93,7 +95,7 @@ async function afficheStatsJoueur(path,id){
 /* --- Championnats régionaux (données datées embarquées, chargées au tap) --- */
 function chargeScript(url){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 const fmtISO=iso=>{const d=new Date(iso+'T12:00:00Z');return new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(d)};
-function ligneRegional(m,fav){
+function ligneRegional(m,fav,competition,dureeMin){
  const dom=m[1],ext=m[3],sd=m[2],se=m[4],joue=sd!==null&&sd!==undefined&&sd!=='';
  const cls=(a,b)=>a>b?'win':a<b?'loss':'draw';
  const estFav=dom===fav||ext===fav;
@@ -101,7 +103,15 @@ function ligneRegional(m,fav){
  if(joue&&estFav){const sf=dom===fav?sd:se,sa=dom===fav?se:sd;const r=sf>sa?['VICTOIRE','win']:sf<sa?['DÉFAITE','loss']:['NUL','draw'];badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}
  const score=joue?' <b class="'+cls(sd,se)+'">'+esc(sd)+'</b> – <b class="'+cls(se,sd)+'">'+esc(se)+'</b> ':' – ';
  const quand=fmtISO(m[0])+(m[5]?' · '+esc(m[5]):'');
- return '<div class="row'+(estFav?' favrow':'')+'"'+(estFav?' style="font-weight:700"':'')+'><span>'+esc(dom)+score+esc(ext)+badge+'</span><span class="muted">'+quand+'</span></div>'}
+ let cal='';
+ const aujourdhui=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(!joue&&m[0]>=aujourdhui){
+  const ev={uid:'regional-'+calSlug((competition||'')+'-'+m[0]+'-'+dom+'-'+ext)+'@pages-sport.ben',
+   titre:dom+' – '+ext,dureeMin:dureeMin||120,
+   description:(competition||'Championnat régional')+'\nSource : Pages sport de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
+  if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
+  cal=calBouton(ev)}
+ return '<div class="row'+(estFav?' favrow':'')+'"'+(estFav?' style="font-weight:700"':'')+'><span>'+esc(dom)+score+esc(ext)+badge+'</span><span class="muted">'+quand+'</span></div>'+cal}
 function initRegional(cfg){
  const zone=$(cfg.zone);if(!zone)return;
  const data=cfg.data,poules=data.poules;
@@ -114,7 +124,9 @@ function initRegional(cfg){
  zone.innerHTML=
   '<section class="card fav"><div class="big" id="'+cfg.zone+'-favtitre"></div>'+
   '<p><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
-  '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div></section>'+
+  '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div>'+
+  '<p><button class="calsaison" id="'+cfg.zone+'-calprochain"></button></p>'+
+  '<p class="muted" id="'+cfg.zone+'-calmsg">Les données régionales ne contiennent que la prochaine journée : le bouton ajoute le prochain match programmé de ton équipe favorite, pas toute la saison. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.</p></section>'+
   '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
   '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreres"></h2><div id="'+cfg.zone+'-resultats"></div></section>'+
@@ -136,16 +148,114 @@ function initRegional(cfg){
   if(tf){const r=tf.ligne;$(cfg.zone+'-favclassement').textContent='Classement : '+r[0]+(r[0]===1?'er':'e')+' de '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule)+' · '+r[2]+' points';
    const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
-   $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>'}
+   const compFav=(cfg.titre||'Championnat régional')+' · '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule);
+   $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';
+   const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Ajouter le prochain match de '+fav+' au calendrier';
+   btnCal.disabled=!prog.length;
+   btnCal.onclick=()=>{const m=prog[0];if(!m)return;
+    const ev={uid:'regional-'+calSlug(compFav+'-'+m[0]+'-'+m[1]+'-'+m[3])+'@pages-sport.ben',titre:m[1]+' – '+m[3],dureeMin:cfg.dureeMin||120,
+     description:compFav+'\nSource : Pages sport de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
+    if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
+    calTelecharger([ev],calSlug(m[1]+'-'+m[3])+'.ics',ev.titre);
+    $(cfg.zone+'-calmsg').textContent='✅ Prochain match de '+fav+' dans le fichier téléchargé : ouvre-le pour l\'ajouter à ton calendrier. Instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.'}}
   const p=actuel,titre=p.niveau+(p.poule==='unique'?' · poule unique':' · Poule '+p.poule);
   $(cfg.zone+'-titreres').textContent=titre+' · résultats récents';
   $(cfg.zone+'-titreprog').textContent=titre+' · prochains matchs';
   $(cfg.zone+'-titrecl').textContent=titre+' · classement';
-  $(cfg.zone+'-resultats').innerHTML=p.resultats.length?p.resultats.map(m=>ligneRegional(m,fav)).join(''):'Aucun résultat récent.';
-  $(cfg.zone+'-programme').innerHTML=p.programme.length?p.programme.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav)).join(''):'Aucun match programmé.';
+  const compPoule=(cfg.titre||'Championnat régional')+' · '+titre;
+  $(cfg.zone+'-resultats').innerHTML=p.resultats.length?p.resultats.map(m=>ligneRegional(m,fav,compPoule,cfg.dureeMin)).join(''):'Aucun résultat récent.';
+  $(cfg.zone+'-programme').innerHTML=p.programme.length?p.programme.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match programmé.';
   $(cfg.zone+'-classement').innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+
    p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>'}
  selFav.onchange=()=>{fav=selFav.value;setFav(cfg.favCle,fav);const tf=trouveFav();if(tf){actuel=tf.poule;selNiv.value=actuel.niveau;remplitPoules()}affiche()};
  selNiv.onchange=()=>{remplitPoules();actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
  selPoule.onchange=()=>{actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
  affiche()}
+
+/* --- Ajout au calendrier (.ics généré dans le navigateur, au tap seulement) ---
+   Le fichier est un instantané : si un match est reporté ou change d'heure
+   ensuite, l'événement déjà importé ne se met pas à jour tout seul. */
+window.__calEvenements={};
+const CAL_DUREES={'basketball/nba':150,'soccer/fra.1':120,'rugby/270559':120,'rugby/180659':120};
+const CAL_COMPETITIONS={'basketball/nba':'NBA','soccer/fra.1':'Ligue 1','rugby/270559':'Top 14','rugby/180659':'Tournoi des 6 Nations'};
+function calSlug(s){return String(s||'sport').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function calEchapper(s){return String(s??'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function calPlier(ligne){
+ const enc=new TextEncoder();let out='',courant='';
+ for(const ch of ligne){const essai=courant+ch;
+  if(enc.encode(essai).length>(out?74:75)){out+=courant+'\r\n ';courant=ch}else courant=essai}
+ return out+courant}
+function calDT(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
+function parisVersUTC(iso,heure){
+ const [y,m,j]=iso.split('-').map(Number);
+ const [hh,mm]=String(heure).replace('h',':').split(':').map(Number);
+ const cible=Date.UTC(y,m-1,j,hh,mm||0);let utc=cible;
+ for(let i=0;i<2;i++){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Paris',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(utc)).map(x=>[x.type,x.value]));
+  utc+=cible-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)}
+ return new Date(utc)}
+function calICS(evenements,nomCalendrier){
+ const lignes=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pages sport de Ben//Calendrier//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ if(nomCalendrier)lignes.push('X-WR-CALNAME:'+calEchapper(nomCalendrier));
+ const stamp=calDT(new Date());
+ for(const ev of evenements){
+  lignes.push('BEGIN:VEVENT','UID:'+ev.uid,'DTSTAMP:'+stamp);
+  if(ev.jourEntier){
+   const lendemain=new Date(new Date(ev.jourEntier+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10).replaceAll('-','');
+   lignes.push('DTSTART;VALUE=DATE:'+ev.jourEntier.replaceAll('-',''),'DTEND;VALUE=DATE:'+lendemain,'TRANSP:TRANSPARENT');
+  }else{
+   lignes.push('DTSTART:'+calDT(ev.debut),'DTEND:'+calDT(new Date(ev.debut.getTime()+(ev.dureeMin||120)*60000)));
+  }
+  lignes.push('SUMMARY:'+calEchapper(ev.titre));
+  if(ev.description)lignes.push('DESCRIPTION:'+calEchapper(ev.description));
+  if(ev.lieu)lignes.push('LOCATION:'+calEchapper(ev.lieu));
+  lignes.push('STATUS:CONFIRMED','END:VEVENT')}
+ lignes.push('END:VCALENDAR');
+ return lignes.map(calPlier).join('\r\n')+'\r\n'}
+function calTelecharger(evenements,nomFichier,nomCalendrier){
+ const contenu=calICS(evenements,nomCalendrier);
+ window.__dernierICS={nom:nomFichier,contenu:contenu,nb:evenements.length};
+ const blob=new Blob([contenu],{type:'text/calendar;charset=utf-8'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download=nomFichier;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+ return evenements.length}
+function calBouton(ev){
+ window.__calEvenements[ev.uid]=ev;
+ return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Ajouter au calendrier</button></div>'}
+function calUn(uid){const ev=window.__calEvenements[uid];if(ev)calTelecharger([ev],calSlug(ev.titre)+'.ics',ev.titre)}
+function calEvenementESPN(e,competition,dureeMin,chaine){
+ const c=e.competitions[0];
+ const titre=c.competitors.map(x=>x.team.displayName).join(' – ');
+ const ch=chaine||channels(c);
+ return {uid:calSlug(competition)+'-'+e.id+'@pages-sport.ben',titre:titre,
+  debut:new Date(e.date),dureeMin:dureeMin||120,
+  description:competition+(ch?'\n📺 '+ch:'')+'\nSource : Pages sport de Ben (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
+  lieu:(c.venue&&c.venue.fullName)||''}}
+async function calBalayerScoreboard(path,finISO,progres){
+ const dates=[];let d=new Date();d.setUTCHours(12,0,0,0);
+ const fin=new Date(finISO+'T12:00:00Z');
+ while(d<=fin){if([5,6,0,1].includes(d.getUTCDay()))dates.push(new Date(d));d=new Date(d.getTime()+864e5)}
+ const ev=[];let fait=0,ok=0;
+ for(let i=0;i<dates.length;i+=8){
+  const lot=dates.slice(i,i+8);
+  const res=await Promise.allSettled(lot.map(x=>getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+ymd(x)+'&limit=100')));
+  res.forEach(r=>{if(r.status==='fulfilled'){ok++;ev.push(...(r.value.events||[]))}});
+  fait+=lot.length;if(progres)progres(fait,dates.length)}
+ if(!ok)throw new Error('aucune source');
+ const seen=new Set(),maintenant=Date.now();
+ return ev.filter(e=>!seen.has(e.id)&&seen.add(e.id)&&!e.status.type.completed&&e.status.type.state!=='in'&&new Date(e.date).getTime()>maintenant)
+  .sort((a,b)=>a.date.localeCompare(b.date))}
+async function calSaisonScoreboard(cfg){
+ const btn=cfg.bouton,zone=cfg.zone,libelle=btn.textContent;
+ btn.disabled=true;zone.textContent='Récupération des matchs à venir…';
+ try{
+  const ev=(await calBalayerScoreboard(cfg.path,cfg.fin,(f,t)=>{btn.textContent='Récupération… '+Math.round(f/t*100)+' %'})).filter(cfg.filtre);
+  if(!ev.length)throw new Error('aucun match à venir trouvé');
+  const evenements=ev.map(e=>calEvenementESPN(e,cfg.competition,cfg.dureeMin,cfg.chaine));
+  calTelecharger(evenements,cfg.nomFichier,cfg.nomCalendrier);
+  zone.textContent='✅ '+evenements.length+' matchs à venir dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Instantané du '+fmtFull(new Date())+' : un report ou un changement d\'horaire ultérieur ne mettra pas ces événements à jour tout seul.';
+ }catch(e){
+  zone.textContent='❌ Récupération impossible pour le moment, aucun fichier créé. Réessaie dans un instant.';
+ }
+ btn.disabled=false;btn.textContent=libelle}

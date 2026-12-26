@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA · résultats, programme et classements</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=38"></head><body>
+<title>NBA · résultats, programme et classements</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=44"></head><body>
 <header><h1>NBA · résultats, programme et classements</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
-<p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ San Antonio Spurs</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="spurs">Chargement…</div></section>
+<p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ San Antonio Spurs</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="spurs">Chargement…</div><p><button class="calsaison" id="cal-saison-nba"></button></p><p class="muted" id="cal-saison-nba-msg">Un seul fichier avec tous les matchs à venir de ton équipe favorite. Instantané : un report ou un changement d'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>
 <section class="card fav"><div class="big" id="joueurtitre">⭐ Victor Wembanyama</div><p class="muted" id="joueurinfo">San Antonio Spurs</p>
 <p><button id="voirjoueur">Voir les stats de mon joueur</button> <button id="choisirjoueur">Choisir un autre joueur</button></p>
 <div id="choixjoueurzone" hidden><p><label>Équipe du joueur : <select id="equipejoueur"></select></label></p>
@@ -32,11 +32,11 @@
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 <p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=38"></script><script>window.SPORT_PATH='basketball/nba';
+<script src="commun.js?v=44"></script><script>window.SPORT_PATH='basketball/nba';
 const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
 let favNBA=getFav('fav-nba','San Antonio Spurs');
 remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
-async function scoreboard(){$('favtitre').textContent='⭐ '+favNBA;window.FAV_NOM=favNBA;const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
+async function scoreboard(){$('favtitre').textContent='⭐ '+favNBA;$('cal-saison-nba').textContent='📅 Ajouter la saison de '+favNBA+' au calendrier';window.FAV_NOM=favNBA;const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
  $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,matchEquipe(e,favNBA))).join(''):'Aucun résultat récent.';
  $('programme').innerHTML=next.length?next.map(e=>matchRow(e,matchEquipe(e,favNBA))).join(''):'Aucun match programmé.';
  const sp=ev.filter(e=>matchEquipe(e,favNBA),null,()=>favNBA);
@@ -158,6 +158,16 @@ $('voirclassementjoueurs').onclick=()=>{const z=$('classementjoueurszone');z.hid
  if(!z.hidden)chargeClassementJoueurs()};
 $('statclassement').onchange=()=>{classementJoueursComplet=false;chargeClassementJoueurs()};
 $('toutclassementjoueurs').onclick=()=>{classementJoueursComplet=!classementJoueursComplet;afficheClassementJoueurs()};
+$('cal-saison-nba').onclick=async()=>{const btn=$('cal-saison-nba'),zone=$('cal-saison-nba-msg'),libelle=btn.textContent;
+ btn.disabled=true;btn.textContent='Récupération du calendrier de '+favNBA+'…';
+ try{const id=idsEquipesNBA[favNBA];if(!id)throw new Error('équipe introuvable');
+  const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+id+'/schedule');
+  const ev=(d.events||[]).filter(e=>new Date(e.date).getTime()>Date.now()&&!(e.competitions[0].status&&e.competitions[0].status.type.completed)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!ev.length)throw new Error('aucun match à venir');
+  calTelecharger(ev.map(e=>calEvenementESPN(e,'NBA',150)),'nba-'+calSlug(favNBA)+'-saison.ics','NBA · '+favNBA);
+  zone.textContent='✅ '+ev.length+' matchs à venir de '+favNBA+' dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Instantané du '+fmtFull(new Date())+' : un report ou un changement d\'horaire ultérieur ne mettra pas ces événements à jour tout seul.';
+ }catch(e){zone.textContent='❌ Récupération impossible pour le moment, aucun fichier créé. Réessaie dans un instant.'}
+ btn.disabled=false;btn.textContent=libelle};
 boutonSaison('saison','saisonzone','basketball/nba','2026-10-20',null,e=>matchEquipe(e,favNBA),null,()=>favNBA);
 const jobs=[scoreboard,standings];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
