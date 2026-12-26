@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pages sport de Ben</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=46"></head><body>
+<title>Pages sport de Ben</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=47"></head><body>
 <header><h1>Pages sport de Ben</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p class="muted">Résultats, programme et classements, mis à jour à chaque ouverture de page.</p>
 <div id="sports">
@@ -15,9 +15,26 @@ var cle='sports-favoris-accueil';
 var zone=document.getElementById('sports');
 var cartes=Array.prototype.slice.call(zone.querySelectorAll('.sportcard'));
 var ordre={};cartes.forEach(function(c,i){ordre[c.dataset.sport]=i});
-var favoris=[];
-try{var lu=JSON.parse(localStorage.getItem(cle)||'[]');if(Array.isArray(lu))favoris=lu.filter(function(id){return Object.prototype.hasOwnProperty.call(ordre,id)})}catch(e){favoris=[]}
-function enregistrer(){try{localStorage.setItem(cle,JSON.stringify(favoris))}catch(e){}}
+function valides(liste){return Array.isArray(liste)?liste.filter(function(id,i){return Object.prototype.hasOwnProperty.call(ordre,id)&&liste.indexOf(id)===i}):[]}
+function lireCookie(){
+ var morceaux=document.cookie?document.cookie.split(';'):[];
+ for(var i=0;i<morceaux.length;i++){
+  var paire=morceaux[i].trim().split('=');
+  if(paire[0]===cle)return decodeURIComponent(paire.slice(1).join('=')||'').split(',').filter(Boolean);
+ }
+ return null;
+}
+var favoris=null;
+try{
+ var brut=localStorage.getItem(cle);
+ if(brut!==null)favoris=valides(JSON.parse(brut));
+}catch(e){favoris=null}
+if(favoris===null)favoris=valides(lireCookie()||[]);
+function enregistrer(){
+ try{localStorage.setItem(cle,JSON.stringify(favoris))}catch(e){}
+ var chemin=location.pathname.replace(/[^/]*$/,'')||'/';
+ document.cookie=cle+'='+encodeURIComponent(favoris.join(','))+'; Max-Age=31536000; Path='+chemin+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+}
 function afficher(){
  cartes.slice().sort(function(a,b){
   var af=favoris.indexOf(a.dataset.sport)>=0?0:1;
@@ -39,6 +56,7 @@ cartes.forEach(function(carte){
   enregistrer();afficher();
  });
 });
+enregistrer();
 afficher();
 })();
 </script></body></html>
