@@ -9,6 +9,23 @@
 <p><label>Mon joueur favori : <select id="choixjoueur"><option value="">Choisis d'abord une équipe…</option></select></label></p>
 <p class="muted">L'effectif de l'équipe choisie se charge seulement à ce moment-là, pour garder la page légère.</p></div>
 <div id="statsjoueur"><p class="muted">Stats non chargées : touche « Voir les stats de mon joueur ».</p></div></section>
+<section class="card"><h2>Classement des joueurs</h2>
+<p><button id="voirclassementjoueurs">Classement des joueurs</button></p>
+<div id="classementjoueurszone" hidden>
+<p><label>Statistique : <select id="statclassement">
+<option value="offensive.avgPoints">Points par match</option>
+<option value="general.avgRebounds">Rebonds par match</option>
+<option value="offensive.avgAssists">Passes décisives par match</option>
+<option value="defensive.avgBlocks">Contres par match</option>
+<option value="defensive.avgSteals">Interceptions par match</option>
+<option value="general.avgMinutes">Minutes par match</option>
+<option value="offensive.fieldGoalPct">% tirs</option>
+<option value="offensive.threePointFieldGoalPct">% tirs à 3 pts</option>
+<option value="offensive.freeThrowPct">% lancers francs</option>
+</select></label></p>
+<div id="classementjoueurs"><p class="muted">Classement non chargé.</p></div>
+<p><button id="toutclassementjoueurs" hidden>Voir tout le classement</button></p>
+</div></section>
 <section class="card"><h2>Résultats récents</h2><div id="resultats">Chargement…</div></section>
 <section class="card"><h2>Prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
@@ -79,6 +96,45 @@ remplirChoix('equipejoueur',equipesNBA.map(e=>[e,e]),joueurFav.equipe||favNBA,v=
 $('choisirjoueur').onclick=()=>{const z=$('choixjoueurzone');z.hidden=!z.hidden;
  $('choisirjoueur').textContent=z.hidden?'Choisir un autre joueur':'Masquer le choix du joueur';
  if(!z.hidden&&effectifCharge!==$('equipejoueur').value)chargeEffectif($('equipejoueur').value)};
+/* Classement des joueurs : rien à l'ouverture, un appel ESPN au tap par statistique.
+   Route statistics/byathlete vérifiée le 26 déc. 2026 avec l'origine du site :
+   Access-Control-Allow-Origin: *. Le tri côté ESPN applique sa qualification
+   propre à chaque statistique (surtout pour les pourcentages). */
+const cacheClassementJoueurs={};let classementJoueursComplet=false,classementJoueursActuel=null;
+function valeurStatJoueur(a,cle){const [cat,nom]=cle.split('.');
+ const c=(a.categories||[]).find(x=>x.name===cat);if(!c)return'';
+ const noms=(classementJoueursActuel.categories.find(x=>x.name===cat)||{}).names||[];
+ const i=noms.indexOf(nom);if(i<0)return'';
+ const v=c.totals[i];return cle.endsWith('Pct')?String(v).replace('.',',')+' %':String(v).replace('.',',')}
+function afficheClassementJoueurs(){
+ const d=classementJoueursActuel,cle=$('statclassement').value,zone=$('classementjoueurs');
+ if(!d)return;
+ const ath=d.athletes||[],saison=d.currentSeason?d.currentSeason.displayName.replace('-','-20'):'en cours';
+ const rangFav=ath.findIndex(a=>String(a.athlete.id)===String(joueurFav.id));
+ const visibles=classementJoueursComplet?ath:ath.slice(0,25);
+ const lignes=visibles.map((a,i)=>{const eq=(a.athlete.teams&&a.athlete.teams[0]&&a.athlete.teams[0].displayName)||a.athlete.teamName||'';
+  return '<tr class="'+(String(a.athlete.id)===String(joueurFav.id)?'hl':'')+'"><td>'+(i+1)+'</td><td>'+esc(a.athlete.displayName)+(eq?'<br><span class="muted">'+esc(eq)+'</span>':'')+'</td><td class="n"><b>'+esc(valeurStatJoueur(a,cle))+'</b></td></tr>'}).join('');
+ let favLigne='';
+ if(rangFav>=0&&!classementJoueursComplet&&rangFav>=25){const a=ath[rangFav];
+  favLigne='<p>⭐ '+esc(joueurFav.nom)+' : <b>'+(rangFav+1)+'e</b> avec '+esc(valeurStatJoueur(a,cle))+'.</p>'}
+ else if(rangFav<0)favLigne='<p class="muted">⭐ '+esc(joueurFav.nom)+' n\'est pas dans ce classement (qualification ESPN pour cette statistique).</p>';
+ zone.innerHTML='<p class="muted">Saison '+esc(saison)+' · '+ath.length+' joueurs qualifiés selon ESPN · récupéré le '+esc(fmtFull(new Date()))+', source ESPN.</p>'+favLigne+
+  '<table><tr><th>#</th><th>Joueur</th><th class="n">'+esc($('statclassement').selectedOptions[0].textContent)+'</th></tr>'+lignes+'</table>';
+ const btn=$('toutclassementjoueurs');btn.hidden=ath.length<=25;
+ btn.textContent=classementJoueursComplet?'Réduire au top 25':'Voir tout le classement ('+ath.length+' joueurs)'}
+async function chargeClassementJoueurs(){
+ const cle=$('statclassement').value,zone=$('classementjoueurs');
+ if(cacheClassementJoueurs[cle]){classementJoueursActuel=cacheClassementJoueurs[cle];afficheClassementJoueurs();return}
+ zone.innerHTML='<p class="muted">Chargement du classement…</p>';$('toutclassementjoueurs').hidden=true;
+ try{const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&limit=400&page=1&sort='+encodeURIComponent(cle+':desc'));
+  if(!d.athletes||!d.athletes.length)throw new Error('classement vide');
+  cacheClassementJoueurs[cle]=d;classementJoueursActuel=d;afficheClassementJoueurs();
+ }catch(e){zone.innerHTML='<p class="err">Classement des joueurs impossible à récupérer pour le moment. Le reste de la page n\'est pas touché : change de statistique ou réessaie.</p>'}}
+$('voirclassementjoueurs').onclick=()=>{const z=$('classementjoueurszone');z.hidden=!z.hidden;
+ $('voirclassementjoueurs').textContent=z.hidden?'Classement des joueurs':'Masquer le classement des joueurs';
+ if(!z.hidden)chargeClassementJoueurs()};
+$('statclassement').onchange=()=>{classementJoueursComplet=false;chargeClassementJoueurs()};
+$('toutclassementjoueurs').onclick=()=>{classementJoueursComplet=!classementJoueursComplet;afficheClassementJoueurs()};
 boutonSaison('saison','saisonzone','basketball/nba','2026-10-20',null,e=>matchEquipe(e,favNBA),null,()=>favNBA);
 const jobs=[scoreboard,standings];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
