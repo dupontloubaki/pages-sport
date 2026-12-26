@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Basket · NBA, régional et équipe de France</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=61"></head><body>
+<title>Basket · NBA, régional et équipe de France</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=62"></head><body>
 <header><h1>🏀 Basket</h1><nav><a href="index.html">Accueil</a><a href="nba.html">Basket</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a><a href="cyclisme.html">Cyclisme</a></nav></header>
-<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport à Tourcoing"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport à Tourcoing</span></a></div>
+<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
 <main><div class="choix" role="tablist" aria-label="Basket">
 <button type="button" class="onglet actif" id="tab-nba" role="tab" aria-selected="true">NBA</button>
 <button type="button" class="onglet onglet-regional" id="tab-regional" role="tab" aria-selected="false">Régional</button>
@@ -38,7 +38,7 @@
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 <p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></div><div id="zone-regional" hidden></div><div id="zone-france" hidden></div></main>
-<script src="commun.js?v=61"></script><script>window.SPORT_PATH='basketball/nba';
+<script src="commun.js?v=62"></script><script>window.SPORT_PATH='basketball/nba';
 const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
 let favNBA=getFav('fav-nba','San Antonio Spurs');
 remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
@@ -208,7 +208,7 @@ function activer(nom){
  if(nom!=='nba'&&!charge[nom]){
   charge[nom]=true;
   zones[nom].innerHTML='<p class="muted">Chargement…</p>';
-  chargeScript('regional-basket.js?v=61').then(function(){
+  chargeScript('regional-basket.js?v=62').then(function(){
    if(nom==='regional')window.initBasketRegional();else window.initBasketFrance();
   }).catch(function(){zones[nom].innerHTML='<p class="err">Impossible de charger ces données.</p>';charge[nom]=false});
  }
