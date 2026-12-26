@@ -1,16 +1,16 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tennis · ATP et WTA</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=52"></head><body>
+<title>Tennis · ATP et WTA</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=53"></head><body>
 <header><h1>🎾 Tennis · ATP et WTA</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a><a href="cyclisme.html">Cyclisme</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 26 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p>
 <div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-atp">🎾 ATP</button><button class="onglet onglet-6nations" data-cible="bloc-wta">🎾 WTA</button></div>
 <div id="bloc-atp"></div><div id="bloc-wta" hidden></div>
 <p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page. Les horaires des matchs à venir ne sont affichés que lorsqu'ESPN les donne comme confirmés.</p></main>
-<script src="commun.js?v=52"></script><script>
+<script src="commun.js?v=53"></script><script>
 const TOURS={atp:{nom:'ATP',bloc:'bloc-atp',favCle:'fav-tennis-atp',charge:false,donnees:null},
 wta:{nom:'WTA',bloc:'bloc-wta',favCle:'fav-tennis-wta',charge:false,donnees:null}};
 let tourActif='atp';
-function squelette(t){return `<section class="card fav"><div class="big" id="favtitre-${t}">⭐ Mon joueur favori</div><p><label>Mon favori ${TOURS[t].nom} : <select id="choixfav-${t}"><option value="">Aucun favori</option></select></label></p><div id="favmatchs-${t}"><p class="muted">Chargement…</p></div></section>
+function squelette(t){return `<section class="card fav"><div class="big" id="favtitre-${t}">⭐ Mon joueur favori</div><p><label>Rechercher un joueur par nom : <input type="search" id="recherchefav-${t}" placeholder="Tape quelques lettres…" autocomplete="off" style="width:100%;max-width:100%;box-sizing:border-box;padding:.6rem;font-size:1rem"></label></p><p><label>Mon favori ${TOURS[t].nom} (ordre alphabétique) : <select id="choixfav-${t}" style="max-width:100%"><option value="">Aucun favori</option></select></label></p><div id="favmatchs-${t}"><p class="muted">Chargement…</p></div></section>
 <section class="card"><h2>En direct et résultats récents</h2><div id="resultats-${t}">Chargement…</div></section>
 <section class="card"><h2>Prochains matchs</h2><div id="programme-${t}">Chargement…</div></section>
 <section class="card"><h2>Tournois en cours et à venir</h2><div id="tournois-${t}">Chargement…</div></section>
@@ -90,8 +90,16 @@ function afficherTour(t){
  const fav=getFav(cfg.favCle,'');
  $('favtitre-'+t).textContent='⭐ '+(fav||'Mon joueur favori');
  if(d.ranks.length){
-  const choix=[['','Aucun favori'],...d.ranks.slice(0,100).map(r=>[r.athlete.displayName,r.current+'. '+r.athlete.displayName])];
-  remplirChoix('choixfav-'+t,choix,fav,v=>{setFav(cfg.favCle,v);afficherTour(t)});
+  const sansAccent=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const cleAlpha=nom=>{const mots=String(nom).trim().split(/\s+/);return sansAccent(mots.slice(1).join(' ')+' '+mots[0])};
+  const joueurs=d.ranks.slice(0,100).map(r=>[r.athlete.displayName,r.athlete.displayName+' (n° '+r.current+')'])
+    .sort((a,b)=>cleAlpha(a[0]).localeCompare(cleAlpha(b[0]),'fr'));
+  const champ=$('recherchefav-'+t);
+  const remplir=()=>{const q=sansAccent(champ?champ.value.trim():'');
+   const filtres=q?joueurs.filter(j=>sansAccent(j[0]).includes(q)):joueurs;
+   remplirChoix('choixfav-'+t,[['','Aucun favori'],...filtres],fav,v=>{setFav(cfg.favCle,v);afficherTour(t)})};
+  if(champ)champ.oninput=remplir;
+  remplir();
  }
  const favMatchs=fav?d.matchs.filter(m=>estFav(t,m.comp)):[];
  const favDone=favMatchs.filter(m=>m.comp.status.type.completed).slice(-2);
