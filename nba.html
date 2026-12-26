@@ -3,7 +3,12 @@
 <header><h1>NBA · résultats, programme et classements</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p><button id="maj">↻ Mettre à jour</button> <span class="muted" id="majdate">Données du 24 décembre 2026</span></p>
 <p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ San Antonio Spurs</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="spurs">Chargement…</div></section>
-<section class="card"><h2>Victor Wembanyama</h2><div id="wemby">Chargement…</div></section>
+<section class="card fav"><div class="big" id="joueurtitre">⭐ Victor Wembanyama</div><p class="muted" id="joueurinfo">San Antonio Spurs</p>
+<p><button id="voirjoueur">Voir les stats de mon joueur</button> <button id="choisirjoueur">Choisir un autre joueur</button></p>
+<div id="choixjoueurzone" hidden><p><label>Équipe du joueur : <select id="equipejoueur"></select></label></p>
+<p><label>Mon joueur favori : <select id="choixjoueur"><option value="">Choisis d'abord une équipe…</option></select></label></p>
+<p class="muted">L'effectif de l'équipe choisie se charge seulement à ce moment-là, pour garder la page légère.</p></div>
+<div id="statsjoueur"><p class="muted">Stats non chargées : touche « Voir les stats de mon joueur ».</p></div></section>
 <section class="card"><h2>Résultats récents</h2><div id="resultats">Chargement…</div></section>
 <section class="card"><h2>Prochains matchs</h2><div id="programme">Chargement…</div></section>
 <section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
@@ -24,13 +29,53 @@ async function standings(){const d=await getJSON('https://site.api.espn.com/apis
   const rows=[...conf.standings.entries].sort((a,b)=>(a.stats.find(x=>x.name==='playoffSeed')?.value||99)-(b.stats.find(x=>x.name==='playoffSeed')?.value||99)).map((e,i)=>{const s=Object.fromEntries(e.stats.map(x=>[x.name,x.displayValue]));
    if(e.team.displayName===favNBA)$('favclassement').textContent='Classement : '+(i+1)+(i===0?'er':'e')+' de la conférence '+(id==='ouest'?'Ouest':'Est')+' · bilan '+s.wins+'-'+s.losses;return `<tr class="${e.team.displayName===favNBA?'hl':''}"><td>${i+1}</td><td>${esc(e.team.displayName)}</td><td class="n">${esc(s.wins)}-${esc(s.losses)}</td></tr>`}).join('');
   $(id).innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">V-D</th></tr>'+rows+'</table>';}}
-async function wemby(){const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/5104157/stats');
- const cat=d.categories.find(c=>c.name==='averages'),last=cat.statistics[cat.statistics.length-1],L=cat.labels,S=last.stats;
- const v=k=>S[L.indexOf(k)];
- $('wemby').innerHTML=`<p class="muted">Moyennes de la saison ${esc(last.season.displayName)} · ${esc(v('GP'))} matchs joués</p><div class="grid">
- <div class="stat"><b>${esc(v('PTS'))}</b>Points / match</div><div class="stat"><b>${esc(v('REB'))}</b>Rebonds / match</div>
- <div class="stat"><b>${esc(v('AST'))}</b>Passes / match</div><div class="stat"><b>${esc(v('BLK'))}</b>Contres / match</div>
- <div class="stat"><b>${esc(v('STL'))}</b>Interceptions / match</div><div class="stat"><b>${esc(v('MIN'))}</b>Minutes / match</div></div>`;}
+/* Joueur favori (basket uniquement) : rien n'est chargé à l'ouverture.
+   Les stats se récupèrent au tap, l'effectif d'une seule équipe au moment du choix. */
+let joueurFav={id:'5104157',nom:'Victor Wembanyama',equipe:'San Antonio Spurs',poste:''};
+try{const j=JSON.parse(getFav('fav-joueur-nba',''));if(j&&j.id&&j.nom)joueurFav=j}catch(e){}
+function afficheJoueurFav(){$('joueurtitre').textContent='⭐ '+joueurFav.nom;
+ $('joueurinfo').textContent=[joueurFav.equipe,joueurFav.poste].filter(Boolean).join(' · ')}
+afficheJoueurFav();
+async function statsJoueur(){
+ const zone=$('statsjoueur'),btn=$('voirjoueur');
+ btn.disabled=true;btn.textContent='Chargement des stats…';
+ zone.innerHTML='<p class="muted">Chargement des stats de '+esc(joueurFav.nom)+'…</p>';
+ try{const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/'+joueurFav.id+'/stats');
+  const cat=(d.categories||[]).find(c=>c.name==='averages');
+  if(!cat||!cat.statistics||!cat.statistics.length)throw new Error('aucune moyenne');
+  const saison=cat.statistics.reduce((a,b)=>((b.season&&b.season.year)||0)>=((a.season&&a.season.year)||0)?b:a);
+  const L=cat.labels,S=saison.stats,v=k=>{const i=L.indexOf(k);return i>=0?S[i]:null};
+  const pct=k=>{const x=v(k);if(x===null||x===undefined||x==='')return null;const n=parseFloat(x);return isNaN(n)?x:(n<=1?Math.round(n*1000)/10+' %':x+' %')};
+  const tuiles=[['PTS','Points / match'],['REB','Rebonds / match'],['AST','Passes / match'],['BLK','Contres / match'],['STL','Interceptions / match'],['MIN','Minutes / match']]
+   .filter(t=>v(t[0])!==null&&v(t[0])!==undefined&&v(t[0])!=='')
+   .map(t=>'<div class="stat"><b>'+esc(v(t[0]))+'</b>'+t[1]+'</div>');
+  [['FG%','% tirs'],['3P%','% tirs à 3 pts'],['FT%','% lancers francs']].forEach(t=>{const x=pct(t[0]);if(x!==null)tuiles.push('<div class="stat"><b>'+esc(x)+'</b>'+t[1]+'</div>')});
+  zone.innerHTML='<p class="muted">Moyennes de la saison '+esc(saison.season?saison.season.displayName:'en cours')+(v('GP')?' · '+esc(v('GP'))+' matchs joués':'')+' · récupérées le '+esc(fmtFull(new Date()))+', source ESPN.</p><div class="grid">'+tuiles.join('')+'</div>';
+  btn.textContent='Mettre à jour les stats';
+ }catch(e){zone.innerHTML='<p class="err">Stats de '+esc(joueurFav.nom)+' impossibles à récupérer pour le moment. Le reste de la page n\'est pas touché : réessaie avec le bouton ci-dessus.</p>';
+  btn.textContent='Réessayer les stats'}
+ btn.disabled=false}
+$('voirjoueur').onclick=statsJoueur;
+let effectifCharge='';
+async function chargeEffectif(equipe){
+ const sel=$('choixjoueur');
+ sel.innerHTML='<option value="">Chargement de l\'effectif…</option>';
+ try{const teams=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams?limit=100');
+  const t=teams.sports[0].leagues[0].teams.map(x=>x.team).find(x=>x.displayName===equipe);
+  if(!t)throw new Error('équipe introuvable');
+  const r=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+t.id+'/roster');
+  const ath=(r.athletes||[]).slice().sort((a,b)=>a.displayName.localeCompare(b.displayName,'fr'));
+  if(!ath.length)throw new Error('effectif vide');
+  effectifCharge=equipe;
+  sel.innerHTML='<option value="">Choisis ton joueur…</option>'+ath.map(a=>'<option value="'+esc(a.id)+'"'+(String(a.id)===String(joueurFav.id)?' selected':'')+'>'+esc(a.displayName)+'</option>').join('');
+  sel.onchange=()=>{const a=ath.find(x=>String(x.id)===sel.value);if(!a)return;
+   joueurFav={id:String(a.id),nom:a.displayName,equipe:equipe,poste:(a.position&&(a.position.displayName||a.position.name))||''};
+   setFav('fav-joueur-nba',JSON.stringify(joueurFav));afficheJoueurFav();statsJoueur()};
+ }catch(e){sel.innerHTML='<option value="">Effectif impossible à charger, réessaie</option>'}}
+remplirChoix('equipejoueur',equipesNBA.map(e=>[e,e]),joueurFav.equipe||favNBA,v=>chargeEffectif(v));
+$('choisirjoueur').onclick=()=>{const z=$('choixjoueurzone');z.hidden=!z.hidden;
+ $('choisirjoueur').textContent=z.hidden?'Choisir un autre joueur':'Masquer le choix du joueur';
+ if(!z.hidden&&effectifCharge!==$('equipejoueur').value)chargeEffectif($('equipejoueur').value)};
 boutonSaison('saison','saisonzone','basketball/nba','2026-10-20',null,e=>matchEquipe(e,favNBA),null,()=>favNBA);
-const jobs=[scoreboard,standings,wemby];
+const jobs=[scoreboard,standings];
 $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script></body></html>
