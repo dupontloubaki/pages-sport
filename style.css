@@ -19,3 +19,4 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 @media(max-width:600px){.choix .onglet{flex:1 1 40%}}
 .calzone{margin:2px 0 10px}.calbtn{padding:8px 14px;font-size:.92rem;background:#166534}
 .calsaison{width:100%;white-space:normal;line-height:1.3}
+.caltout{width:100%;white-space:normal;line-height:1.3;background:#1d4ed8}

@@ -105,13 +105,14 @@ function ligneRegional(m,fav,competition,dureeMin){
  const quand=fmtISO(m[0])+(m[5]?' · '+esc(m[5]):'');
  let cal='';
  const aujourdhui=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- if(!joue&&m[0]>=aujourdhui){
-  const ev={uid:'regional-'+calSlug((competition||'')+'-'+m[0]+'-'+dom+'-'+ext)+'@pages-sport.ben',
-   titre:dom+' – '+ext,dureeMin:dureeMin||120,
-   description:(competition||'Championnat régional')+'\nSource : Pages sport de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
-  if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
-  cal=calBouton(ev)}
+ if(!joue&&m[0]>=aujourdhui)cal=calBouton(evenementRegional(m,competition,dureeMin))
  return '<div class="row'+(estFav?' favrow':'')+'"'+(estFav?' style="font-weight:700"':'')+'><span>'+esc(dom)+score+esc(ext)+badge+'</span><span class="muted">'+quand+'</span></div>'+cal}
+function evenementRegional(m,competition,dureeMin){
+ const ev={uid:'regional-'+calSlug((competition||'')+'-'+m[0]+'-'+m[1]+'-'+m[3])+'@pages-sport.ben',
+  titre:m[1]+' – '+m[3],dureeMin:dureeMin||120,
+  description:(competition||'Championnat régional')+'\nSource : Pages sport de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
+ if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
+ return ev}
 function initRegional(cfg){
  const zone=$(cfg.zone);if(!zone)return;
  const data=cfg.data,poules=data.poules;
@@ -129,6 +130,9 @@ function initRegional(cfg){
   '<p class="muted" id="'+cfg.zone+'-calmsg">Les données régionales ne contiennent que la prochaine journée : le bouton ajoute le prochain match programmé de ton équipe favorite, pas toute la saison. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.</p></section>'+
   '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
   '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
+  '<section class="card"><h2>Calendrier · prochaine journée</h2>'+
+  '<p><button class="caltout" id="'+cfg.zone+'-caltous"></button></p>'+
+  '<p class="muted" id="'+cfg.zone+'-caltousmsg">Un seul fichier avec tous les matchs programmés disponibles de cet onglet, toutes poules confondues. Les données régionales ne contiennent pas toute la saison : seulement la prochaine journée et les retards affichés. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreres"></h2><div id="'+cfg.zone+'-resultats"></div></section>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreprog"></h2><div id="'+cfg.zone+'-programme"></div></section>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titrecl"></h2><div id="'+cfg.zone+'-classement"></div></section>'+
@@ -153,9 +157,7 @@ function initRegional(cfg){
    const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Ajouter le prochain match de '+fav+' au calendrier';
    btnCal.disabled=!prog.length;
    btnCal.onclick=()=>{const m=prog[0];if(!m)return;
-    const ev={uid:'regional-'+calSlug(compFav+'-'+m[0]+'-'+m[1]+'-'+m[3])+'@pages-sport.ben',titre:m[1]+' – '+m[3],dureeMin:cfg.dureeMin||120,
-     description:compFav+'\nSource : Pages sport de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
-    if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
+    const ev=evenementRegional(m,compFav,cfg.dureeMin);
     calTelecharger([ev],calSlug(m[1]+'-'+m[3])+'.ics',ev.titre);
     $(cfg.zone+'-calmsg').textContent='✅ Prochain match de '+fav+' dans le fichier téléchargé : ouvre-le pour l\'ajouter à ton calendrier. Instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.'}}
   const p=actuel,titre=p.niveau+(p.poule==='unique'?' · poule unique':' · Poule '+p.poule);
@@ -167,6 +169,25 @@ function initRegional(cfg){
   $(cfg.zone+'-programme').innerHTML=p.programme.length?p.programme.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match programmé.';
   $(cfg.zone+'-classement').innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+
    p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>'}
+ function tousMatchsRegionaux(){
+  const maintenant=Date.now();
+  const aujourdhui=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const vus=new Set(),evenements=[];
+  for(const p of poules){
+   const competition=(cfg.titre||'Championnat régional')+' · '+p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule);
+   for(const x of p.programme){
+    const m=[x[0],x[2],null,x[3],null,x[1]];
+    const ev=evenementRegional(m,competition,cfg.dureeMin);
+    const futur=ev.debut?ev.debut.getTime()>maintenant:m[0]>=aujourdhui;
+    if(futur&&!vus.has(ev.uid)){vus.add(ev.uid);evenements.push(ev)}}}
+  return evenements.sort((a,b)=>String(a.debut?a.debut.toISOString():a.jourEntier).localeCompare(String(b.debut?b.debut.toISOString():b.jourEntier)))}
+ const btnTous=$(cfg.zone+'-caltous');
+ btnTous.textContent='📅 Ajouter tous les matchs de la prochaine journée au calendrier (toutes poules, '+tousMatchsRegionaux().length+' matchs)';
+ btnTous.onclick=()=>{
+  const evenements=tousMatchsRegionaux();
+  if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir dans les données régionales, aucun fichier créé.';return}
+  calTelecharger(evenements,calSlug(cfg.titre||cfg.zone)+'-prochaine-journee.ics',cfg.titre||'Championnat régional');
+  $(cfg.zone+'-caltousmsg').textContent='✅ '+evenements.length+' matchs de la prochaine journée, toutes poules confondues, dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Ce n\'est pas toute la saison : les données régionales ne contiennent que la prochaine journée et les retards affichés. Instantané : un report ultérieur ne mettra pas les événements à jour tout seul.'};
  selFav.onchange=()=>{fav=selFav.value;setFav(cfg.favCle,fav);const tf=trouveFav();if(tf){actuel=tf.poule;selNiv.value=actuel.niveau;remplitPoules()}affiche()};
  selNiv.onchange=()=>{remplitPoules();actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
  selPoule.onchange=()=>{actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
@@ -242,10 +263,18 @@ async function calBalayerScoreboard(path,finISO,progres){
   const res=await Promise.allSettled(lot.map(x=>getJSON('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+ymd(x)+'&limit=100')));
   res.forEach(r=>{if(r.status==='fulfilled'){ok++;ev.push(...(r.value.events||[]))}});
   fait+=lot.length;if(progres)progres(fait,dates.length)}
- if(!ok)throw new Error('aucune source');
- const seen=new Set(),maintenant=Date.now();
- return ev.filter(e=>!seen.has(e.id)&&seen.add(e.id)&&!e.status.type.completed&&e.status.type.state!=='in'&&new Date(e.date).getTime()>maintenant)
-  .sort((a,b)=>a.date.localeCompare(b.date))}
+ if(ok<dates.length)throw new Error('récupération incomplète');
+ const maintenant=Date.now(),parMatch=new Map();
+ const alias={'bordeaux-begles':'bordeaux','clermont-auvergne':'clermont','montpellier-herault':'montpellier','stade-francais-paris':'stade-francais'};
+ for(const e of ev){
+  if(e.status.type.completed||e.status.type.state==='in'||new Date(e.date).getTime()<=maintenant)continue;
+  const equipes=e.competitions[0].competitors.map(x=>{const n=calSlug(x.team.displayName);return alias[n]||n}).sort().join('|');
+  const cle=e.date.slice(0,10)+'|'+equipes;
+  const c=e.competitions[0];
+  const qualite=(c.venue&&c.venue.fullName?2:0)+channels(c).length/100+c.competitors.reduce((n,x)=>n+x.team.displayName.length,0)/1000;
+  const deja=parMatch.get(cle);
+  if(!deja||qualite>deja.qualite)parMatch.set(cle,{e:e,qualite:qualite})}
+ return [...parMatch.values()].map(x=>x.e).sort((a,b)=>a.date.localeCompare(b.date))}
 async function calSaisonScoreboard(cfg){
  const btn=cfg.bouton,zone=cfg.zone,libelle=btn.textContent;
  btn.disabled=true;zone.textContent='Récupération des matchs à venir…';
