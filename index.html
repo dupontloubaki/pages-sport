@@ -1,6 +1,44 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pages sport de Ben</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=45"></head><body>
+<title>Pages sport de Ben</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=46"></head><body>
 <header><h1>Pages sport de Ben</h1><nav><a href="index.html">Accueil</a><a href="nba.html">NBA</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a></nav></header>
 <main><p class="muted">Résultats, programme et classements, mis à jour à chaque ouverture de page.</p>
-<a class="btn" href="nba.html">🏀 NBA</a>
-<a class="btn" href="rugby.html">🏉 Rugby</a><a class="btn" href="foot.html">⚽ Foot</a><a class="btn" href="f1.html">🏎️ Formule 1</a><a class="btn" href="motogp.html">🏍️ MotoGP</a></main></body></html>
+<div id="sports">
+<div class="sportcard" data-sport="nba" data-nom="NBA"><a class="btn" href="nba.html">🏀 NBA</a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre NBA en favori">☆</button></div>
+<div class="sportcard" data-sport="rugby" data-nom="Rugby"><a class="btn" href="rugby.html">🏉 Rugby</a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Rugby en favori">☆</button></div>
+<div class="sportcard" data-sport="foot" data-nom="Foot"><a class="btn" href="foot.html">⚽ Foot</a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Foot en favori">☆</button></div>
+<div class="sportcard" data-sport="f1" data-nom="Formule 1"><a class="btn" href="f1.html">🏎️ Formule 1</a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Formule 1 en favori">☆</button></div>
+<div class="sportcard" data-sport="motogp" data-nom="MotoGP"><a class="btn" href="motogp.html">🏍️ MotoGP</a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre MotoGP en favori">☆</button></div>
+</div></main>
+<script>
+(function(){
+var cle='sports-favoris-accueil';
+var zone=document.getElementById('sports');
+var cartes=Array.prototype.slice.call(zone.querySelectorAll('.sportcard'));
+var ordre={};cartes.forEach(function(c,i){ordre[c.dataset.sport]=i});
+var favoris=[];
+try{var lu=JSON.parse(localStorage.getItem(cle)||'[]');if(Array.isArray(lu))favoris=lu.filter(function(id){return Object.prototype.hasOwnProperty.call(ordre,id)})}catch(e){favoris=[]}
+function enregistrer(){try{localStorage.setItem(cle,JSON.stringify(favoris))}catch(e){}}
+function afficher(){
+ cartes.slice().sort(function(a,b){
+  var af=favoris.indexOf(a.dataset.sport)>=0?0:1;
+  var bf=favoris.indexOf(b.dataset.sport)>=0?0:1;
+  return af-bf||ordre[a.dataset.sport]-ordre[b.dataset.sport];
+ }).forEach(function(carte){
+  var actif=favoris.indexOf(carte.dataset.sport)>=0;
+  var bouton=carte.querySelector('.etoile');
+  bouton.textContent=actif?'★':'☆';
+  bouton.setAttribute('aria-pressed',actif?'true':'false');
+  bouton.setAttribute('aria-label',(actif?'Retirer ':'Mettre ')+carte.dataset.nom+(actif?' des favoris':' en favori'));
+  zone.appendChild(carte);
+ });
+}
+cartes.forEach(function(carte){
+ carte.querySelector('.etoile').addEventListener('click',function(){
+  var id=carte.dataset.sport;var i=favoris.indexOf(id);
+  if(i>=0)favoris.splice(i,1);else favoris.push(id);
+  enregistrer();afficher();
+ });
+});
+afficher();
+})();
+</script></body></html>
