@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="Kaya Sports"><meta name="apple-mobile-web-app-title" content="Kaya Sports"><meta property="og:title" content="Matchs en direct · Kaya Sports">
+<title>Matchs en direct · Kaya Sports</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=100"></head><body>
+<header><h1 class="titre-principal titre-logo"><img class="logo-kaya-sports logo-kaya-sports-petit" src="logo-kaya-sports.svg?v=100" alt="Kaya Sports" width="1200" height="328"><span class="titre-page-sport">🔴 Matchs en direct</span></h1><nav class="nav-sport"><a class="retour-accueil" href="index.html?v=100">← Accueil</a></nav><div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par</span><span class="sponsor-sport">Photographie de sport</span></a></div></header>
+<div class="contact-lecteur"><a class="contact-lecteur-lien" href="mailto:contact@kayaphoto.com?subject=Kaya%20Sports%20%E2%80%94%20demande%20d%27un%20lecteur&body=Bonjour%2C%0A%0AJ%27ai%20une%20demande%20particuli%C3%A8re%20au%20sujet%20de%20Kaya%20Sports.%0A%0AMa%20demande%20%3A%0A%0A%0APage%20d%27o%C3%B9%20j%27%C3%A9cris%20%3A%20Matchs%20en%20direct%20%28direct.html%29%0A" aria-label="Envoyer un message à KAYAPHOTO pour une demande particulière">✉️ Une demande ?</a></div>
+<main>
+<p class="muted">Tous les matchs en cours, tous sports confondus, quand une source en direct fiable répond dans ton navigateur. Actualisation chaque minute tant que cette page est ouverte et visible.</p>
+<p><span class="muted" id="majdate">Chargement…</span> <button type="button" id="maj">↻ Mettre à jour</button></p>
+<p id="msg" class="muted"></p>
+<section class="card"><h2>🔴 En cours</h2><div id="direct-zone"><p class="muted">Recherche des matchs en cours…</p></div></section>
+<section class="card"><h2>Prochains rendez-vous</h2><div id="prochains-zone"><p class="muted">Chargement du programme proche…</p></div></section>
+<p class="muted">Sports couverts en direct : rugby Top 14 et Tournoi des 6 Nations, foot Ligue 1, basket NBA, tennis ATP et WTA, quand ESPN répond. Handball féminin Ligue Butagaz Énergie : la source officielle ne donne pas de statut en direct fiable, seuls ses prochains matchs sont affichés, aucun score en cours inventé. Les autres sports n’ont pas de source en direct fiable dans le navigateur.</p>
+</main>
+<script src="commun.js?v=100"></script>
+<script>
+const CHAINES27={'Pau vs Clermont Auvergne':'Canal+','Perpignan vs Lyon':'Canal+ Sport','Vannes vs La Rochelle':'Canal+ Live','Castres Olympique vs Bordeaux Begles':'Canal+ Live','Montpellier Herault vs Bayonne':'Canal+ Live','Racing 92 vs Stade Francais Paris':'Canal+ Sport','Stade Toulousain vs Toulon':'Canal+'};
+const SOURCES=[
+ {sport:'🏉 Rugby',competition:'Top 14',page:'rugby.html',path:'rugby/270559',chaineDefaut:'Canal+'},
+ {sport:'🏉 Rugby',competition:'Tournoi des 6 Nations',page:'rugby.html',path:'rugby/180659',chaineDefaut:'France 2 · France 3'},
+ {sport:'⚽ Foot',competition:'Ligue 1',page:'foot.html',path:'soccer/fra.1',chaineDefaut:'Ligue 1+'},
+ {sport:'🏀 Basket',competition:'NBA',page:'nba.html',path:'basketball/nba',chaineDefaut:''}
+];
+function detailDirect(e){const t=e.status.type;
+ if(e.status.clock>0&&t.shortDetail)return t.shortDetail;
+ const periodes={'First Half':'1re mi-temps','Second Half':'2e mi-temps','Halftime':'Mi-temps','End of Period':'Fin de période'};
+ return periodes[t.description]||'En direct'}
+function scoreCouleur(a,b){const x=parseFloat(a),y=parseFloat(b);if(isNaN(x)||isNaN(y)||x===y)return['draw','draw'];return x>y?['win','loss']:['loss','win']}
+function ligneDirect(m){
+ const cls=scoreCouleur(m.s1,m.s2);
+ const score=m.s1!==null&&m.s1!==undefined?(' <b class="'+cls[0]+'">'+esc(m.s1)+'</b> – <b class="'+cls[1]+'">'+esc(m.s2)+'</b> '):' – ';
+ return '<div class="row"><span><b>'+esc(m.competition)+'</b><br>'+esc(m.e1)+score+esc(m.e2)
+  +(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')
+  +'</span><span class="muted">'+esc(m.quand)+'<br><a class="direct-retour" href="'+m.page+'?v=100">Voir le sport →</a></span></div>'
+  +(m.enCours&&boutonCanal(m.chaine)?'<div class="calzone">'+boutonCanal(m.chaine)+'</div>':'');
+}
+function rendre(liste,zone,vide){
+ if(!liste.length){$(zone).innerHTML='<p class="muted">'+vide+'</p>';return}
+ let html='',sportActuel='';
+ for(const m of liste){
+  if(m.sport!==sportActuel){sportActuel=m.sport;html+='<h3 class="direct-sport">'+esc(sportActuel)+'</h3>'}
+  html+=ligneDirect(m);
+ }
+ $(zone).innerHTML=html;
+}
+async function chargerESPN(src){
+ const ev=await scoreboardDays(src.path,[-1,0,1,2]);
+ return ev.map(e=>{
+  const c=e.competitions[0];
+  let chaine=channels(c)||src.chaineDefaut;
+  if(src.competition==='Top 14'&&e.date.startsWith('2026-12-27')&&CHAINES27[e.name])chaine=CHAINES27[e.name];
+  const live=e.status.type.state==='in';
+  return {sport:src.sport,competition:src.competition,page:src.page,date:e.date,
+   e1:c.competitors[0].team.displayName,e2:c.competitors[1].team.displayName,
+   s1:live||e.status.type.completed?c.competitors[0].score:null,
+   s2:live||e.status.type.completed?c.competitors[1].score:null,
+   chaine:chaine,enCours:live,termine:e.status.type.completed,
+   quand:live?('🔴 '+detailDirect(e)):(fmtD(new Date(e.date))+' · '+fmtT(new Date(e.date)))};
+ });
+}
+async function chargerTennis(tour){
+ const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/tennis/'+tour+'/scoreboard');
+ const out=[];
+ for(const e of (d.events||[]))for(const g of (e.groupings||[])){
+  if(!/Singles/i.test((g.grouping&&g.grouping.displayName)||''))continue;
+  for(const comp of (g.competitions||[])){
+   const noms=comp.competitors.map(c=>(c.athlete&&c.athlete.displayName)||'');
+   if(noms.length<2||noms.some(n=>!n||n==='TBD'))continue;
+   const live=comp.status.type.state==='in';
+   const sets=i=>(comp.competitors[i].linescores||[]).map(l=>l.value).join(' ');
+   out.push({sport:'🎾 Tennis',competition:(tour==='atp'?'ATP':'WTA')+' · '+e.name,page:'tennis.html',date:comp.date,
+    e1:noms[0],e2:noms[1],s1:live?sets(0):null,s2:live?sets(1):null,
+    chaine:channels(comp),enCours:live,termine:comp.status.type.completed,
+    quand:live?('🔴 '+detailDirect(comp)):(fmtD(new Date(comp.date))+' · '+fmtT(new Date(comp.date)))});
+  }
+ }
+ return out;
+}
+async function chargerHandball(){
+ const r=await fetch('https://ligue-feminine-handball.fr/wp-json/lfh/v1/rencontres?poule_id=98&per_page=200');
+ if(!r.ok)throw new Error(r.status);
+ const d=await r.json();
+ return (d.data||[]).filter(m=>m.equipe1Score===null).map(m=>{
+  const date=m.date.replace(' ','T').replace(/\.\d+$/,'')+'Z';
+  return {sport:'🤾 Handball',competition:'Ligue Butagaz Énergie',page:'handball.html',date:date,
+   e1:m.equipe1.libelle,e2:m.equipe2.libelle,s1:null,s2:null,
+   chaine:(m.chainesTv||[]).map(c=>c.nom.replace(/bein sports/i,'beIN Sports')).join(' · '),
+   enCours:false,termine:false,quand:fmtD(new Date(date))+' · '+fmtT(new Date(date))};
+ });
+}
+let chargement=false;
+async function chargerDirect(silencieux){
+ if(chargement)return;chargement=true;
+ const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}
+ const jobs=[...SOURCES.map(chargerESPN),chargerTennis('atp'),chargerTennis('wta'),chargerHandball()];
+ const res=await Promise.allSettled(jobs);
+ const tous=[];let ok=0;
+ res.forEach(r=>{if(r.status==='fulfilled'){ok++;tous.push(...r.value)}});
+ const maintenant=Date.now();
+ const enCours=tous.filter(m=>m.enCours).sort((a,b)=>a.sport.localeCompare(b.sport)||a.date.localeCompare(b.date));
+ const prochains=tous.filter(m=>!m.enCours&&!m.termine&&new Date(m.date).getTime()>maintenant-3600e3)
+  .sort((a,b)=>a.date.localeCompare(b.date)).slice(0,20)
+  .sort((a,b)=>a.sport.localeCompare(b.sport)||a.date.localeCompare(b.date));
+ rendre(enCours,'direct-zone','Aucun match en cours en ce moment dans les sports couverts. Les prochains rendez-vous sont juste en dessous.');
+ rendre(prochains,'prochains-zone','Aucun prochain rendez-vous proche dans les sources qui répondent.');
+ $('majdate').textContent='Dernière mise à jour '+fmtFull(new Date());
+ $('msg').textContent=ok===jobs.length?'':(ok>0?'Certaines sources n’ont pas répondu : seuls les matchs des sources qui répondent sont affichés.':'Aucune source en direct ne répond pour le moment, réessaie avec « Mettre à jour ».');
+ $('msg').className=ok===jobs.length?'muted':'err';
+ if(!silencieux){btn.disabled=false;btn.textContent='↻ Mettre à jour'}
+ chargement=false;
+}
+$('maj').onclick=()=>chargerDirect(false);
+chargerDirect(false);
+setInterval(()=>{if(!document.hidden)chargerDirect(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chargerDirect(true)});
+</script></body></html>
