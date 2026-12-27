@@ -110,7 +110,7 @@ function ligneRegional(m,fav,competition,dureeMin){
 function evenementRegional(m,competition,dureeMin){
  const ev={uid:'regional-'+calSlug((competition||'')+'-'+m[0]+'-'+m[1]+'-'+m[3])+'@pages-sport.ben',
   titre:m[1]+' – '+m[3],dureeMin:dureeMin||120,
-  description:(competition||'Championnat régional')+'\nSource : Pages sport de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
+  description:(competition||'Championnat régional')+'\nSource : L’Arena de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
  if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
  return ev}
 function initRegional(cfg){
@@ -216,7 +216,7 @@ function parisVersUTC(iso,heure){
   utc+=cible-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)}
  return new Date(utc)}
 function calICS(evenements,nomCalendrier){
- const lignes=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pages sport de Ben//Calendrier//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ const lignes=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//L’Arena de Ben//Calendrier//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  if(nomCalendrier)lignes.push('X-WR-CALNAME:'+calEchapper(nomCalendrier));
  const stamp=calDT(new Date());
  for(const ev of evenements){
@@ -251,7 +251,7 @@ function calEvenementESPN(e,competition,dureeMin,chaine){
  const ch=chaine||channels(c);
  return {uid:calSlug(competition)+'-'+e.id+'@pages-sport.ben',titre:titre,
   debut:new Date(e.date),dureeMin:dureeMin||120,
-  description:competition+(ch?'\n📺 '+ch:'')+'\nSource : Pages sport de Ben (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
+  description:competition+(ch?'\n📺 '+ch:'')+'\nSource : L’Arena de Ben (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
   lieu:(c.venue&&c.venue.fullName)||''}}
 async function calBalayerScoreboard(path,finISO,progres){
  const dates=[];let d=new Date();d.setUTCHours(12,0,0,0);
