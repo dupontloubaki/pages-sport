@@ -209,3 +209,7 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .record-discipline{margin:0 0 16px}
 .record-discipline .row{margin:0}
 @media(max-width:420px){.bandeau-discipline{gap:10px;padding:10px 12px}.bandeau-discipline-icone{width:42px;height:42px;font-size:1.5rem}.bandeau-discipline-nom{font-size:1.08rem}}
+/* Archives JO : chaque résultat entouré d'un filet rouge (demande Ben 27 déc. 2026) */
+.resultat-epreuve{border:3px solid #ef4444;border-radius:16px;padding:12px;margin:14px 0;background:rgba(239,68,68,.05);overflow-wrap:break-word}
+.resultat-epreuve .bandeau-discipline{margin-top:0}
+.resultat-epreuve .row:last-child{border-bottom:0}
