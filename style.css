@@ -77,3 +77,10 @@ header{padding:18px 16px 14px;border-bottom:3px solid #f2762e}
 .titre-principal{margin:0;font-size:1.9rem;line-height:1.15;font-weight:900;color:#fff;letter-spacing:.01em;overflow-wrap:break-word}
 .titre-principal::first-letter{color:#fbbf24}
 @media(max-width:600px){header{padding:16px 12px 12px}.titre-principal{font-size:1.65rem}}
+
+/* Navigation compacte : retour + liste déroulante, une seule ligne */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-top:12px}
+.retour-accueil{flex:0 0 auto;color:#fbbf24;font-weight:700;text-decoration:none;border:1px solid #475569;border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
+.choix-sport{flex:1 1 auto;min-width:0}
+.choix-sport select{width:100%;min-height:44px;padding:10px 12px;font-weight:600;border-radius:999px}

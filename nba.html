@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Basket · NBA, Régionale Hauts-de-France et Île-de-France, équipe de France · L'Arena de Ben">
-<title>Basket · NBA, Régionale Hauts-de-France et Île-de-France, équipe de France · L'Arena de Ben</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=68"></head><body>
-<header><h1 class="titre-principal">🏀 Basket · L'Arena de Ben</h1><nav><a href="index.html">Accueil</a><a href="rugby.html">Rugby</a><a href="foot.html">Foot</a><a href="f1.html">F1</a><a href="motogp.html">MotoGP</a><a href="tennis.html">Tennis</a><a href="volley.html">Volley</a><a href="handball.html">Handball</a><a href="cyclisme.html">Cyclisme</a></nav></header>
+<title>Basket · NBA, Régionale Hauts-de-France et Île-de-France, équipe de France · L'Arena de Ben</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=69"></head><body>
+<header><h1 class="titre-principal">🏀 Basket · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html" selected>Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html">Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html">Cyclisme</option></select></label></nav></header>
 <div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
 <main><div class="choix" role="tablist" aria-label="Basket">
 <button type="button" class="onglet actif" id="tab-nba" role="tab" aria-selected="true">🏀 NBA</button>
@@ -39,7 +39,7 @@
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 <p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></div><div id="zone-regional-hdf" hidden><p class="muted">Chargement des championnats régionaux…</p></div><div id="zone-regional-idf" hidden><p class="muted">Chargement des championnats régionaux…</p></div><div id="zone-france" hidden></div></main>
-<script src="commun.js?v=68"></script><script>window.SPORT_PATH='basketball/nba';
+<script src="commun.js?v=69"></script><script>window.SPORT_PATH='basketball/nba';
 const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
 let favNBA=getFav('fav-nba','San Antonio Spurs');
 remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
@@ -199,7 +199,7 @@ $('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</scrip
 (function(){
 var zones={nba:document.getElementById('zone-nba'),'regional-hdf':document.getElementById('zone-regional-hdf'),'regional-idf':document.getElementById('zone-regional-idf'),france:document.getElementById('zone-france')};
 var charge={};
-var regCfg={'regional-hdf':['regional-basket-hdf.js?v=68','zone-regional-hdf','REGIONAL_BASKET_HDF','fav-regional-basket-hdf','Régionale Hauts-de-France · Basket'],'regional-idf':['regional-basket-idf.js?v=68','zone-regional-idf','REGIONAL_BASKET_IDF','fav-regional-basket-idf','Régionale Île-de-France · Basket']};
+var regCfg={'regional-hdf':['regional-basket-hdf.js?v=69','zone-regional-hdf','REGIONAL_BASKET_HDF','fav-regional-basket-hdf','Régionale Hauts-de-France · Basket'],'regional-idf':['regional-basket-idf.js?v=69','zone-regional-idf','REGIONAL_BASKET_IDF','fav-regional-basket-idf','Régionale Île-de-France · Basket']};
 function activer(nom){
  ['nba','regional-hdf','regional-idf','france'].forEach(function(n){
   zones[n].hidden=n!==nom;
@@ -213,8 +213,8 @@ function activer(nom){
   var c=regCfg[nom];
   var promesse=c?chargeScript(c[0]).then(function(){
     initRegional({zone:c[1],data:window[c[2]],favCle:c[3],favDefaut:window[c[2]].favDefaut,titre:c[4],dureeMin:120});
-    if(nom==='regional-hdf')return chargeScript('regional-basket.js?v=68').then(function(){window.ajouteProsBasket(c[1])});
-   }):chargeScript('regional-basket.js?v=68').then(function(){window.initBasketFrance()});
+    if(nom==='regional-hdf')return chargeScript('regional-basket.js?v=69').then(function(){window.ajouteProsBasket(c[1])});
+   }):chargeScript('regional-basket.js?v=69').then(function(){window.initBasketFrance()});
   promesse.catch(function(){zones[nom].innerHTML='<p class="err">Impossible de charger ces données.</p>';charge[nom]=false});
  }
 }
