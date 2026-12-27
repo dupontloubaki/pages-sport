@@ -583,7 +583,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function construireTuilesRegional(){
   const regs=toutesLesRegions();if(!regs.length)return;
   tuilesRegions=document.createElement('div');tuilesRegions.className='tuiles-regions';
-  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Choisis ta région pour voir ses équipes, ses classements, ses résultats et ses prochains matchs.</p><p><label>Rechercher une région<br><input type="search" class="recherche-region" placeholder="Ex. Bretagne" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p>';
+  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Cherche une équipe par sa ville, ou choisis ta région dans les tuiles ci-dessous pour voir ses équipes, ses classements, ses résultats et ses prochains matchs.</p><p><label>Rechercher une équipe par sa ville<br><input type="search" class="recherche-ville" placeholder="Ex. Roubaix, Tourcoing…" autocomplete="off" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p><div class="resultats-ville" aria-live="polite"></div>';
   const grille=document.createElement('div');grille.className='grille-regions';
   regs.forEach((r,i)=>{
    const b=document.createElement('button');b.type='button';b.className='tuile-region';b.dataset.region=i;
@@ -592,9 +592,116 @@ document.addEventListener('DOMContentLoaded',()=>{
    grille.appendChild(b);
   });
   tuilesRegions.appendChild(grille);
-  const rech=tuilesRegions.querySelector('.recherche-region');
-  if(rech)rech.addEventListener('input',()=>{const q=rech.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-   grille.querySelectorAll('.tuile-region').forEach((b,i)=>{const nom=regs[i].label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');b.hidden=!!q&&nom.indexOf(q)<0})});
+  /* Recherche d'équipe par ville (Ben, 27 déc. 2026) : le champ ne cherche
+     plus la région, déjà affichée dans les tuiles ci-dessous. Il cherche
+     les équipes dont le nom contient la ville tapée, accents et casse
+     ignorés, avec quelques gentilés (Tourquennois = Tourcoing...).
+     La ville est déduite du nom du club dans les données relevées :
+     aucune équipe inventée. */
+  const sportVille=fichier.replace('-regional.html','').replace('.html','');
+  const normVille=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
+  const ALIAS_VILLE={'tourcoing':['tourquennois'],'marcq':['marcquois'],'marcq en baroeul':['marcquois','marcq'],'lille':['lillois'],'dunkerque':['dunkerquois'],'valenciennes':['valenciennois'],'arras':['arrageois'],'amiens':['amienois'],'rouen':['rouennais'],'nantes':['nantais'],'bordeaux':['bordelais'],'toulouse':['toulousain'],'montpellier':['montpellierain'],'lyon':['lyonnais'],'marseille':['marseillais'],'nice':['nicois'],'rennes':['rennais'],'strasbourg':['strasbourgeois'],'dijon':['dijonnais'],'clermont':['clermontois'],'toulon':['toulonnais'],'perpignan':['perpignanais'],'bayonne':['bayonnais'],'pau':['palois'],'la rochelle':['rochelais'],'castres':['castrais'],'brive':['briviste'],'agen':['agenais'],'beziers':['biterrois'],'narbonne':['narbonnais'],'grenoble':['grenoblois'],'vannes':['vannetais'],'aurillac':['aurillacois'],'montauban':['montalbanais'],'dax':['dacquois'],'biarritz':['biarrot'],'chambery':['chamberien'],'saint etienne':['stephanois'],'bethune':['bethunois'],'compiegne':['compiegnois'],'laon':['laonnois'],'soissons':['soissonnais'],'boulogne':['boulonnais'],'calais':['calaisien'],'cambrai':['cambraisien'],'maubeuge':['maubeugeois'],'saint omer':['audomarois'],'arras':['arrageois']};
+  const HDF_IDF_VILLE={
+   'rugby':[['Hauts-de-France','regional-rugby.js?v=98','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=98','REGIONAL_IDF_RUGBY','rugbyregidf']],
+   'foot':[['Hauts-de-France','regional-foot.js?v=98','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=98','REGIONAL_IDF_FOOT','footregidf']],
+   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=98','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=98','REGIONAL_BASKET_IDF','zone-regional-idf']],
+   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=98','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=98','REGIONAL_HANDBALL_IDF','regidf']],
+   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=98','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=98','REGIONAL_VOLLEY_IDF','regidf']],
+   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=98','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=98','REGIONAL_WATERPOLO_IDF','regidf']]
+  };
+  const NIVEAUX_VILLE={'rugby':['NIVEAUX_RUGBY','Sous le Top 14'],'foot':['NIVEAUX_FOOT','Sous la Ligue 1'],'nba':['NIVEAUX_BASKET','Basket France']};
+  let indexVille=null,chargementVille=null;
+  function ajouterPoulesVille(out,data,region,type,zoneId){
+   if(!data||!data.poules)return;
+   data.poules.forEach(p=>{(p.classement||[]).forEach(r=>{
+    out.push({equipe:r[1],region:region,niveau:p.niveau||'',poule:p.poule||'',type:type,zoneId:zoneId||''})})});
+  }
+  function construireIndexVille(){
+   const out=[];
+   const detail=window.ARENA_REGIONAL_DETAIL&&ARENA_REGIONAL_DETAIL[sportVille];
+   if(detail)Object.keys(detail).forEach(region=>ajouterPoulesVille(out,detail[region],region,'detail','regdetail-'+sportVille+'-'+calSlug(region)));
+   const niv=NIVEAUX_VILLE[sportVille];
+   if(niv&&window[niv[0]])ajouterPoulesVille(out,window[niv[0]],niv[1],'niveaux','zone-niveaux-'+(sportVille==='nba'?'basket':sportVille));
+   (HDF_IDF_VILLE[sportVille]||[]).forEach(c=>ajouterPoulesVille(out,window[c[2]],c[0],'hdfidf',c[3]));
+   const clubsData=window.ARENA_REGIONS_DATA&&ARENA_REGIONS_DATA[sportVille];
+   if(clubsData)Object.keys(clubsData).forEach(region=>{
+    (clubsData[region].clubs||[]).forEach(club=>out.push({equipe:club,region:region,niveau:clubsData[region].championnat||'Club en vue',poule:'',type:'club',zoneId:''}))});
+   /* clubs affichés dans les sections régionales de la page (tennis, boxe...) */
+   regs.forEach(r=>{
+    if(!r.el)return;
+    r.el.querySelectorAll('.row > span:first-child').forEach(sp=>{
+     const nom=sp.textContent.trim();
+     if(nom&&nom.length<70&&nom.indexOf('Ligue')!==0&&nom.indexOf('Compétition')!==0&&!/\s\d+\s*[–-]\s*\d+/.test(nom)&&!/(DÉFAITE|VICTOIRE)$/.test(nom)&&nom.indexOf(' – ')<0&&nom.indexOf('Tournoi')!==0&&nom.indexOf('Championnat')!==0)
+      out.push({equipe:nom,region:r.label,niveau:'Club / équipe',poule:'',type:'club',zoneId:''})});
+   });
+   const avecClassement=new Set(out.filter(e=>e.type!=='club').map(e=>normVille(e.equipe)+'|'+e.region));
+   const vus=new Set();
+   return out.filter(e=>{
+    if(e.type==='club'&&avecClassement.has(normVille(e.equipe)+'|'+e.region))return false;
+    const k=normVille(e.equipe)+'|'+e.region+'|'+e.niveau+'|'+e.poule;
+    if(vus.has(k))return false;vus.add(k);return true});
+  }
+  function ouvrirEquipeVille(e){
+   if(e.type==='niveaux'){
+    location.href=fichier.replace('-regional.html','.html')+'#equipe-ville='+encodeURIComponent(e.equipe);
+    return;
+   }
+   const i=regs.findIndex(r=>r.label===e.region);
+   if(i<0)return;
+   regionalChoix=i;
+   if(cfg.regional.sous&&!regs[i].synthetique){
+    const idx=cfg.regional.sous.findIndex(it=>it.label.replace(/^⭐\s*/,'')===e.region);
+    if(idx>=0)activerSous('regional',idx,true);
+   }
+   appliquerRegional();
+   let essais=0;
+   const choisir=()=>{
+    const sel=e.zoneId?document.getElementById(e.zoneId+'-choixfav'):null;
+    if(sel&&Array.prototype.some.call(sel.options,o=>o.value===e.equipe)){
+     sel.value=e.equipe;sel.dispatchEvent(new Event('change',{bubbles:true}));
+     const zone=document.getElementById(e.zoneId);
+     if(zone)zone.scrollIntoView({behavior:'smooth',block:'start'});
+     return;
+    }
+    if(++essais<30){setTimeout(choisir,200);return}
+    /* club en vue sans classement : surligner sa ligne dans la région */
+    if(regs[i].el){
+     regs[i].el.querySelectorAll('.row').forEach(row=>{
+      if(row.textContent.indexOf(e.equipe)>=0){row.style.outline='2px solid #f2762e';row.scrollIntoView({behavior:'smooth',block:'center'})}});
+    }
+   };
+   setTimeout(choisir,60);
+  }
+  const rechVille=tuilesRegions.querySelector('.recherche-ville');
+  const resVille=tuilesRegions.querySelector('.resultats-ville');
+  function afficherResultatsVille(){
+   const q=normVille(rechVille.value);
+   if(q.length<2){resVille.innerHTML='';return}
+   if(!indexVille){resVille.innerHTML='<p class="muted">Recherche des équipes…</p>';return}
+   const termes=[q].concat(ALIAS_VILLE[q]||[]);
+   const trouves=indexVille.filter(e=>{
+    const nom=normVille(e.equipe);
+    return termes.some(t=>nom.indexOf(t)>=0);
+   }).sort((a,b)=>a.equipe.localeCompare(b.equipe,'fr'));
+   if(!trouves.length){
+    resVille.innerHTML='<p class="muted">Aucune équipe trouvée pour « '+esc(rechVille.value.trim())+' » dans les données relevées de ce sport. La ville est cherchée dans le nom du club : essaie le nom complet de la ville, ou choisis ta région dans les tuiles ci-dessous.</p>';
+    return;
+   }
+   resVille.innerHTML='<p class="muted">'+trouves.length+' équipe'+(trouves.length>1?'s':'')+' trouvée'+(trouves.length>1?'s':'')+(trouves.length>30?' (30 premières affichées)':'')+' — touche une équipe pour ouvrir son niveau et sa poule.</p>'+
+    trouves.slice(0,30).map((e,i)=>'<p style="margin:6px 0"><button type="button" class="resultat-ville" data-i="'+i+'" style="width:100%;text-align:left;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:10px 12px;font-size:1rem"><b>'+esc(e.equipe)+'</b><br><span class="muted">'+esc(e.niveau)+(e.poule&&e.poule!=='unique'?' · Poule '+esc(e.poule):'')+' · '+esc(e.region)+'</span></button></p>').join('');
+   resVille.querySelectorAll('.resultat-ville').forEach(b=>{
+    b.addEventListener('click',()=>ouvrirEquipeVille(trouves[Number(b.dataset.i)]))});
+  }
+  if(rechVille)rechVille.addEventListener('input',()=>{
+   if(normVille(rechVille.value).length<2){resVille.innerHTML='';return}
+   if(indexVille){afficherResultatsVille();return}
+   afficherResultatsVille();
+   if(!chargementVille){
+    const aCharger=(HDF_IDF_VILLE[sportVille]||[]).filter(c=>!window[c[2]]);
+    chargementVille=Promise.all(aCharger.map(c=>chargeScript(c[1]).catch(()=>null)))
+     .then(()=>{indexVille=construireIndexVille();afficherResultatsVille()});
+   }
+  });
   retourRegions=document.createElement('div');retourRegions.className='retour-regions';retourRegions.hidden=true;
   const b1=document.createElement('button');b1.type='button';b1.className='bouton-retour-regions';b1.textContent='← Toutes les régions';
   b1.addEventListener('click',()=>{regionalChoix=null;appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -633,6 +740,29 @@ document.addEventListener('DOMContentLoaded',()=>{
  construireTuilesRegional();
  if(regionalDedie){nav.hidden=true;activer('regional')}
  else activer('france');
+ /* Lien profond recherche par ville : #equipe-ville=Nom ouvre le bon
+    niveau (Sous le Top 14 / Sous la Ligue 1 / Basket France) et
+    choisit l'équipe comme favorite. */
+ const mVille=(location.hash||'').match(/^#equipe-ville=(.+)$/);
+ if(mVille&&cfg.principal&&cfg.principal.sous){
+  const equipeVille=decodeURIComponent(mVille[1]);
+  activer('principal');
+  activerSous('principal',cfg.principal.sous.length-1,true);
+  reappliquer('principal');
+  let essaisVille=0;
+  const choisirVille=()=>{
+   const sels=cont.principal.querySelectorAll('select[id$="-choixfav"]');
+   for(const sel of sels){
+    if(Array.prototype.some.call(sel.options,o=>o.value===equipeVille)){
+     sel.value=equipeVille;sel.dispatchEvent(new Event('change',{bubbles:true}));
+     sel.scrollIntoView({behavior:'smooth',block:'center'});
+     return;
+    }
+   }
+   if(++essaisVille<30)setTimeout(choisirVille,200);
+  };
+  setTimeout(choisirVille,60);
+ }
 });
 })();
 
