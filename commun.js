@@ -455,6 +455,53 @@ document.addEventListener('DOMContentLoaded',()=>{
    b.addEventListener('click',()=>{activerSous(cle,i,true);reappliquer(cle)});bar.appendChild(b);return b});
   cont[cle].insertBefore(bar,cont[cle].firstChild);
  });
+ /* Tuiles régions v79 : clic Régional -> tuiles de chaque région, tap -> équipes */
+ let regionalChoix=null,tuilesRegions=null,retourRegions=null;
+ function sectionsRegionales(){
+  if(cfg.regional.sous)return cfg.regional.sous.map(it=>({label:it.label.replace(/^⭐\s*/,''),el:document.querySelector(it.sel)}));
+  const zone=cont.regional.querySelector('#regzone')||cont.regional.querySelector('#regional')||cont.regional;
+  return Array.prototype.slice.call(zone.querySelectorAll(':scope > section')).filter(sec=>{const h=sec.querySelector('h2');return h&&h.textContent.trim().indexOf('⭐')===0}).map(sec=>({label:sec.querySelector('h2').textContent.trim().replace(/^⭐\s*/,''),el:sec}));
+ }
+ function entetesRegionales(){
+  if(cfg.regional.sous)return[];
+  const zone=cont.regional.querySelector('#regzone')||cont.regional.querySelector('#regional')||cont.regional;
+  const regs=sectionsRegionales().map(r=>r.el);
+  return Array.prototype.slice.call(zone.querySelectorAll(':scope > section')).filter(sec=>regs.indexOf(sec)<0);
+ }
+ function appliquerRegional(){
+  if(!tuilesRegions)return;
+  const regs=sectionsRegionales();
+  tuilesRegions.hidden=regionalChoix!==null;
+  retourRegions.hidden=regionalChoix===null;
+  regs.forEach((r,i)=>{if(r.el)r.el.hidden=regionalChoix!==i});
+  entetesRegionales().forEach(el=>{el.hidden=regionalChoix===null});
+  const bar=cont.regional.querySelector('.arena-sous');if(bar)bar.hidden=true;
+ }
+ function construireTuilesRegional(){
+  const regs=sectionsRegionales();if(!regs.length)return;
+  tuilesRegions=document.createElement('div');tuilesRegions.className='tuiles-regions';
+  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Choisis ta région pour voir ses équipes.</p>';
+  const grille=document.createElement('div');grille.className='grille-regions';
+  regs.forEach((r,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='tuile-region';b.dataset.region=i;
+   b.innerHTML='<span class="tuile-region-icone">⭐</span><span class="tuile-region-nom">'+esc(r.label)+'</span><span class="tuile-region-sous">Voir les équipes</span>';
+   b.addEventListener('click',()=>{regionalChoix=i;if(cfg.regional.sous)activerSous('regional',i,true);appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
+   grille.appendChild(b);
+  });
+  tuilesRegions.appendChild(grille);
+  retourRegions=document.createElement('div');retourRegions.className='retour-regions';retourRegions.hidden=true;
+  const b1=document.createElement('button');b1.type='button';b1.className='bouton-retour-regions';b1.textContent='← Toutes les régions';
+  b1.addEventListener('click',()=>{regionalChoix=null;appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
+  const b2=document.createElement('button');b2.type='button';b2.className='bouton-retour-sport';b2.textContent='← Retour au sport';
+  b2.addEventListener('click',()=>activer('france'));
+  retourRegions.appendChild(b1);retourRegions.appendChild(b2);
+  const bar=cont.regional.querySelector('.arena-sous');
+  if(bar){bar.hidden=true;cont.regional.insertBefore(tuilesRegions,bar);cont.regional.insertBefore(retourRegions,bar)}
+  else{cont.regional.insertBefore(retourRegions,cont.regional.firstChild);cont.regional.insertBefore(tuilesRegions,retourRegions)}
+  let garde=false;
+  new MutationObserver(()=>{if(garde)return;garde=true;setTimeout(()=>{appliquerRegional();garde=false},0)}).observe(cont.regional,{childList:true,subtree:true});
+  appliquerRegional();
+ }
  function reappliquer(cleActif){
   ['france','regional','principal'].forEach(cle=>{
    cont[cle].hidden=cle!==cleActif;
@@ -463,11 +510,13 @@ document.addEventListener('DOMContentLoaded',()=>{
    (cfg[cle].blocs||[]).forEach(sel=>{const el=document.querySelector(sel);if(el)el.hidden=false});
    appliquerSous(cle);
   });
+  appliquerRegional();
   if(cleActif==='regional'&&!cont.regional.textContent.trim()){
    cont.regional.innerHTML='<p class="err">Contenu régional impossible à afficher pour le moment. Touche à nouveau l\'onglet Régional.</p>';
   }
  }
  function activer(cle){
+  if(cle==='regional')regionalChoix=null;
   const spec=cfg[cle];
   if(spec.sous)activerSous(cle,sousIdx[cle]||0,true);
   else if(spec.old&&anciens[spec.old])anciens[spec.old].click();
@@ -475,6 +524,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  main.querySelectorAll('.choix:not(.arena3):not(.arena-sous)').forEach(e=>{e.hidden=true;e.style.display='none';e.setAttribute('aria-hidden','true')});
  document.querySelectorAll('.bouton-regional').forEach(b=>{const p=b.closest('p');(p||b).remove()});
+ construireTuilesRegional();
  activer('france');
 });
 })();

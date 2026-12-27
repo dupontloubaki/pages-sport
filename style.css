@@ -151,3 +151,24 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .grille-sports[data-nb="1"],.grille-sports[data-nb="2"],.grille-sports[data-nb="3"],.grille-sports[data-nb="4"],.grille-sports[data-nb="5"],.grille-sports[data-nb="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grille-sports[data-nb="7"],.grille-sports[data-nb="8"],.grille-sports[data-nb="9"],.grille-sports[data-nb="10"],.grille-sports[data-nb="11"],.grille-sports[data-nb="12"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:700px){.grille-sports{grid-template-columns:repeat(4,minmax(0,1fr))}.grille-sports .sportcard a.btn{min-height:96px;font-size:1.05rem}}
+
+/* Tuiles régions (v79) */
+.tuiles-regions{margin:10px 0}
+.titre-regions{margin:6px 0 2px}
+.grille-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.tuile-region{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:128px;padding:16px 10px;background:#1e293b;border:2px solid #7c3aed;border-radius:16px;color:#e2e8f0;text-align:center}
+.tuile-region:active{background:#2e1065}
+.tuile-region-icone{font-size:2rem;line-height:1}
+.tuile-region-nom{font-size:1.15rem;font-weight:800;line-height:1.2;overflow-wrap:break-word}
+.tuile-region-sous{color:#c4b5fd;font-size:.9rem;font-weight:600}
+.retour-regions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bouton-retour-regions{background:#7c3aed;min-height:44px;padding:10px 18px}
+.bouton-retour-sport{background:#334155;min-height:44px;padding:10px 18px}
+@media(max-width:420px){.grille-regions{grid-template-columns:1fr 1fr}.tuile-region{min-height:112px;padding:12px 6px}.tuile-region-nom{font-size:1.02rem}}
+
+/* Jeux olympiques (v79) */
+.grille-disciplines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.tuile-discipline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 4px;background:#1e293b;border:2px solid #334155;border-radius:14px;color:#e2e8f0;text-align:center;font-size:.85rem;line-height:1.15}
+.tuile-discipline .sport-icone{font-size:1.45rem;line-height:1}
+.tuile-discipline.actif{border-color:#f2762e;background:#451a03}
+@media(min-width:700px){.grille-disciplines{grid-template-columns:repeat(4,minmax(0,1fr))}}
