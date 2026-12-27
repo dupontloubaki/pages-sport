@@ -180,3 +180,16 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 
 /* Page régionale dédiée (v80) */
 .arena3 a.onglet{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
+
+
+/* Boutons calendrier réduits + ⓘ à côté du bouton ou du titre (v84) */
+.calsaison,.caltout{padding:8px 14px;min-height:42px;font-size:.92rem;line-height:1.25;border-radius:999px}
+.calbtn{padding:6px 12px;min-height:36px;font-size:.88rem}
+.calzone{margin:2px 0 8px}
+.card p:has(>.calsaison),.card p:has(>.caltout){margin:8px 0}
+.info-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.info-ligne .info-btn{width:36px;height:36px;min-width:36px;font-size:1.1rem;flex:0 0 auto}
+.info-avec-bouton .calsaison,.info-avec-bouton .caltout,.info-avec-bouton .calbtn{flex:1 1 auto;width:auto;min-width:0}
+.info-avec-titre h1,.info-avec-titre h2,.info-avec-titre h3,.info-avec-titre h4{margin:0;flex:1 1 auto;min-width:0}
+.info-ligne .info-panel{flex:1 1 100%;margin:2px 0 4px}
+.info-ligne:not(.info-avec-bouton):not(.info-avec-titre){justify-content:flex-end;margin:2px 0}

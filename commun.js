@@ -154,7 +154,7 @@ function initRegional(cfg){
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
    const compFav=(cfg.titre||'Championnat régional')+' · '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule);
    $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';
-   const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Ajouter le prochain match de '+fav+' au calendrier';
+   const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Prochain match de '+fav;
    btnCal.disabled=!prog.length;
    btnCal.onclick=()=>{const m=prog[0];if(!m)return;
     const ev=evenementRegional(m,compFav,cfg.dureeMin);
@@ -182,7 +182,7 @@ function initRegional(cfg){
     if(futur&&!vus.has(ev.uid)){vus.add(ev.uid);evenements.push(ev)}}}
   return evenements.sort((a,b)=>String(a.debut?a.debut.toISOString():a.jourEntier).localeCompare(String(b.debut?b.debut.toISOString():b.jourEntier)))}
  const btnTous=$(cfg.zone+'-caltous');
- btnTous.textContent='📅 Ajouter tous les matchs de la prochaine journée au calendrier (toutes poules, '+tousMatchsRegionaux().length+' matchs)';
+ btnTous.textContent='📅 Prochaine journée, toutes poules ('+tousMatchsRegionaux().length+' matchs)';
  btnTous.onclick=()=>{
   const evenements=tousMatchsRegionaux();
   if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir dans les données régionales, aucun fichier créé.';return}
@@ -243,7 +243,7 @@ function calTelecharger(evenements,nomFichier,nomCalendrier){
  return evenements.length}
 function calBouton(ev){
  window.__calEvenements[ev.uid]=ev;
- return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Ajouter au calendrier</button></div>'}
+ return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Calendrier</button></div>'}
 function calUn(uid){const ev=window.__calEvenements[uid];if(ev)calTelecharger([ev],calSlug(ev.titre)+'.ics',ev.titre)}
 function calEvenementESPN(e,competition,dureeMin,chaine){
  const c=e.competitions[0];
@@ -317,7 +317,11 @@ function transformerExplications(racine){
   btn.setAttribute('aria-label','Afficher l\u2019explication');
   btn.title='Explication';
   const ligne=document.createElement('div');ligne.className='info-ligne';
+  const prec=el.previousElementSibling;
+  const boutonCal=prec&&prec.querySelector?prec.querySelector('.calsaison,.caltout,.calbtn'):null;
   el.parentNode.insertBefore(ligne,el);
+  if(boutonCal){ligne.classList.add('info-avec-bouton');ligne.appendChild(boutonCal);if(prec&&!prec.textContent.trim())prec.remove()}
+  else if(prec&&/^H[1-6]$/.test(prec.tagName)){ligne.classList.add('info-avec-titre');ligne.appendChild(prec)}
   ligne.appendChild(btn);
   el.classList.add('info-panel');el.hidden=true;
   ligne.appendChild(el);
