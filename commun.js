@@ -20,9 +20,9 @@ function ouvrirCanal(){const web='https://www.canalplus.com/live/';
 const CHAINES_LIVE=[[/canal\+/i,'Canal+',null],[/ligue ?1\+/i,'Ligue 1+','https://plus.ligue1.com/'],[/bein/i,'beIN SPORTS','https://www.beinsports.com/france/'],[/prime video/i,'Prime Video','https://www.primevideo.com/'],[/france ?2|france ?3|france t[ée]l[ée]visions|france\.tv/i,'france.tv','https://www.france.tv/sport/'],[/eurosport/i,'Eurosport','https://www.eurosport.fr/'],[/dazn/i,'DAZN','https://www.dazn.com/fr-FR/home'],[/rmc sport/i,'RMC Sport','https://rmcsport.bfmtv.com/']];
 function infoChaine(chaine){const c=String(chaine||'');for(const [re,nom,url] of CHAINES_LIVE)if(re.test(c))return{nom,url};return null}
 function ouvrirChaine(nom){const info=CHAINES_LIVE.find(x=>x[1]===nom);if(!info)return;if(!info[2]){ouvrirCanal();return}window.open(info[2],'_blank','noopener')}
-function boutonDirect(sport,chaine){const info=infoChaine(chaine);if(!info)return'';
+function boutonDirect(sport,chaine,simple){const info=infoChaine(chaine);if(!info)return'';
  const sp=String(sport||'Sport').replace(/^[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u,'');
- return '<button type="button" class="canalbtn" onclick="ouvrirChaine(\''+info.nom+'\')">🔴 '+esc(sp)+' en direct · Ouvrir '+esc(info.nom)+'</button>'}
+ return '<button type="button" class="canalbtn" onclick="ouvrirChaine(\''+info.nom+'\')">🔴 '+esc(sp)+' en direct'+(simple?'':' · Ouvrir '+esc(info.nom))+'</button>'}
 function sportDepuisPath(path){path=String(path||'');if(/rugby/i.test(path))return'Rugby';if(/soccer|foot/i.test(path))return'Foot';if(/basket/i.test(path))return'Basket';if(/tennis/i.test(path))return'Tennis';return'Sport'}
 function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
  const scores=c.competitors.map(x=>parseFloat(x.score));
@@ -835,14 +835,61 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
  'coupe-europe.html':'Chaîne de diffusion indiquée dans chaque tuile quand elle est annoncée',
  'jeux-olympiques.html':'Jeux olympiques : France Télévisions, Eurosport'
  };
+ /* Boutons sport en direct + chaîne, affichés ici en haut (accueil et pages sport),
+    à la place du gros bouton rouge, uniquement si un match est en cours (Ben, 27 déc. 2026). */
+ const SOURCES_DIRECT_ACCUEIL=[
+  {sport:'Rugby',competition:'Top 14',path:'rugby/270559',chaineDefaut:'Canal+'},
+  {sport:'Rugby',competition:'Tournoi des 6 Nations',path:'rugby/180659',chaineDefaut:'France 2 · France 3'},
+  {sport:'Foot',competition:'Ligue 1',path:'soccer/fra.1',chaineDefaut:'Ligue 1+'},
+  {sport:'Basket',competition:'NBA',path:'basketball/nba',chaineDefaut:''}];
+ const CHAINES27_ACCUEIL={'Pau vs Clermont Auvergne':'Canal+','Perpignan vs Lyon':'Canal+ Sport','Vannes vs La Rochelle':'Canal+ Live','Castres Olympique vs Bordeaux Begles':'Canal+ Live','Montpellier Herault vs Bayonne':'Canal+ Live','Racing 92 vs Stade Francais Paris':'Canal+ Sport','Stade Toulousain vs Toulon':'Canal+'};
+ let majDirectEnCours=false;
+ async function majBoutonsDirect(dz){
+  if(majDirectEnCours)return;majDirectEnCours=true;
+  try{
+   const trouves=new Map();
+   const jobs=SOURCES_DIRECT_ACCUEIL.map(async src=>{
+    const ev=await scoreboardDays(src.path,[-1,0]);
+    for(const e of ev){
+     if(e.status.type.state!=='in')continue;
+     let chaine=channels(e.competitions[0])||src.chaineDefaut;
+     if(src.competition==='Top 14'&&e.date.startsWith('2026-12-27')&&CHAINES27_ACCUEIL[e.name])chaine=CHAINES27_ACCUEIL[e.name];
+     const info=infoChaine(chaine);
+     trouves.set(src.sport+'|'+(info?info.nom:''),{sport:src.sport,chaine});
+    }});
+   jobs.push((async()=>{for(const tour of ['atp','wta']){
+    const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/tennis/'+tour+'/scoreboard');
+    for(const e of (d.events||[]))for(const g of (e.groupings||[]))
+     for(const comp of (g.competitions||[]))
+      if(comp.status.type.state==='in'){const chaine=channels(comp);const info=infoChaine(chaine);
+       trouves.set('Tennis|'+(info?info.nom:''),{sport:'Tennis',chaine});}
+   }})());
+   await Promise.allSettled(jobs);
+   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=103">🔴 Matchs en direct</a>';return}
+   let html='';
+   for(const {sport,chaine} of trouves.values()){
+    const b=boutonDirect(sport,chaine,true);
+    html+=b||'<a class="bouton-direct" href="direct.html?v=103">🔴 '+esc(sport)+' en direct</a>';
+   }
+   html+='<a class="direct-scores" href="direct.html?v=103">Voir les scores en direct →</a>';
+   dz.innerHTML=html;
+  }catch(e){/* en cas d'échec, le bouton Matchs en direct reste */}
+  majDirectEnCours=false;
+ }
  function afficherDiffusion(){
   const fichier=location.pathname.split('/').pop().replace('-regional.html','.html');
   const texte=DIFFUSION_KAYA[fichier]||'';
   if(fichier==='direct.html')return;
   const contact=document.querySelector('.contact-lecteur');if(!contact)return;
-  const dz=document.createElement('div');dz.className='direct-zone';
-  dz.innerHTML='<a class="bouton-direct" href="direct.html?v=102">🔴 Matchs en direct</a>';
-  contact.parentNode.insertBefore(dz,contact.nextSibling);
+  let dz=document.querySelector('.direct-zone');
+  if(!dz){
+   dz=document.createElement('div');dz.className='direct-zone';
+   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=103">🔴 Matchs en direct</a>';
+   contact.parentNode.insertBefore(dz,contact.nextSibling);
+  }
+  majBoutonsDirect(dz);
+  setInterval(()=>{if(!document.hidden)majBoutonsDirect(dz)},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)majBoutonsDirect(dz)});
   const div=document.createElement('div');div.className='diffusion';
   div.innerHTML='<p><span class="chan">📺 Diffusion</span> · '+esc(texte)+'</p>';
   if(texte)dz.parentNode.insertBefore(div,dz.nextSibling);
