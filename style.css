@@ -213,3 +213,13 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .resultat-epreuve{border:3px solid #ef4444;border-radius:16px;padding:12px;margin:14px 0;background:rgba(239,68,68,.05);overflow-wrap:break-word}
 .resultat-epreuve .bandeau-discipline{margin-top:0}
 .resultat-epreuve .row:last-child{border-bottom:0}
+
+/* ⓘ jamais seul sur sa ligne (v89) : le bouton calendrier rétrécit au lieu
+   de pousser le ⓘ à la ligne suivante, étiquette quand aucun titre proche */
+.info-ligne{flex-wrap:wrap}
+.info-avec-bouton .calsaison,.info-avec-bouton .caltout,.info-avec-bouton .calbtn{flex:1 1 0;min-width:0;overflow-wrap:break-word}
+.info-avec-titre h1,.info-avec-titre h2,.info-avec-titre h3,.info-avec-titre h4,.info-avec-titre .big{flex:1 1 0;min-width:0;overflow-wrap:break-word}
+.info-ligne .info-btn{margin-left:auto}
+.info-avec-etiquette{justify-content:space-between}
+.info-etiquette{color:#94a3b8;font-size:.85rem;font-weight:700}
+.calsaison,.caltout{padding:7px 12px;min-height:40px;font-size:.9rem}

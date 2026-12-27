@@ -154,7 +154,7 @@ function initRegional(cfg){
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
    const compFav=(cfg.titre||'Championnat régional')+' · '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule);
    $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';
-   const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Prochain match de '+fav;
+   const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Prochain match';btnCal.title='Ajouter le prochain match de '+fav+' au calendrier';
    btnCal.disabled=!prog.length;
    btnCal.onclick=()=>{const m=prog[0];if(!m)return;
     const ev=evenementRegional(m,compFav,cfg.dureeMin);
@@ -182,7 +182,7 @@ function initRegional(cfg){
     if(futur&&!vus.has(ev.uid)){vus.add(ev.uid);evenements.push(ev)}}}
   return evenements.sort((a,b)=>String(a.debut?a.debut.toISOString():a.jourEntier).localeCompare(String(b.debut?b.debut.toISOString():b.jourEntier)))}
  const btnTous=$(cfg.zone+'-caltous');
- btnTous.textContent='📅 Prochaine journée, toutes poules ('+tousMatchsRegionaux().length+' matchs)';
+ btnTous.textContent='📅 Prochaine journée ('+tousMatchsRegionaux().length+' matchs)';btnTous.title='Ajouter la prochaine journée, toutes poules, au calendrier';
  btnTous.onclick=()=>{
   const evenements=tousMatchsRegionaux();
   if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir dans les données régionales, aucun fichier créé.';return}
@@ -317,11 +317,39 @@ function transformerExplications(racine){
   btn.setAttribute('aria-label','Afficher l\u2019explication');
   btn.title='Explication';
   const ligne=document.createElement('div');ligne.className='info-ligne';
-  const prec=el.previousElementSibling;
-  const boutonCal=prec&&prec.querySelector?prec.querySelector('.calsaison,.caltout,.calbtn'):null;
-  el.parentNode.insertBefore(ligne,el);
-  if(boutonCal){ligne.classList.add('info-avec-bouton');ligne.appendChild(boutonCal);if(prec&&!prec.textContent.trim())prec.remove()}
-  else if(prec&&/^H[1-6]$/.test(prec.tagName)){ligne.classList.add('info-avec-titre');ligne.appendChild(prec)}
+  /* Ancre du ⓘ (v89) : jamais seul sur sa ligne. On cherche, dans la même
+     carte, le bouton calendrier ou le titre le plus proche avant le texte,
+     pas seulement l'élément juste avant : carte favori, tableau ou liste
+     peuvent s'interposer. Sans ancre, une étiquette nomme l'explication. */
+  let ancre=null;
+  for(let s=el.previousElementSibling;s&&!ancre;s=s.previousElementSibling){
+   if(s.classList&&s.classList.contains('info-ligne'))continue;
+   const cal=s.querySelector?s.querySelector('.calsaison,.caltout,.calbtn'):null;
+   if(cal&&!cal.closest('.info-ligne'))ancre={type:'bouton',noeud:cal,parent:s};
+   else if(/^H[1-6]$/.test(s.tagName)||(s.classList&&s.classList.contains('big')))ancre={type:'titre',noeud:s,parent:s};
+   else if(s.tagName==='SECTION')break;
+  }
+  if(!ancre){
+   const carte=el.closest?el.closest('section,.card'):null;
+   if(carte){
+    const titres=[...carte.querySelectorAll('h1,h2,h3,h4,.big')].filter(t=>!t.closest('.info-ligne')&&(el.compareDocumentPosition(t)&2));
+    if(titres.length)ancre={type:'titre',noeud:titres[titres.length-1],parent:titres[titres.length-1]};
+   }
+  }
+  if(ancre){
+   const contenant=ancre.noeud.closest('p')||ancre.noeud;
+   contenant.parentNode.insertBefore(ligne,contenant.nextSibling);
+   ligne.classList.add(ancre.type==='bouton'?'info-avec-bouton':'info-avec-titre');
+   ligne.appendChild(ancre.noeud);
+   if(contenant!==ancre.noeud&&!contenant.textContent.trim())contenant.remove();
+  }else{
+   el.parentNode.insertBefore(ligne,el);
+   ligne.classList.add('info-avec-etiquette');
+   const et=document.createElement('span');et.className='info-etiquette';
+   const texte=(el.textContent||'').trim();
+   et.textContent=/^(Données|Source)/.test(texte)?'Source et date':(/calendrier|fichier/i.test(texte.slice(0,160))?'À propos du calendrier':'Explication');
+   ligne.appendChild(et);
+  }
   ligne.appendChild(btn);
   el.classList.add('info-panel');el.hidden=true;
   ligne.appendChild(el);
