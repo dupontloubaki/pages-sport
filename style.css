@@ -1,5 +1,5 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
-html,body{max-width:100%;overflow-x:hidden}header{background:#020617;padding:16px}header h1{margin:0;font-size:1.5rem}nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}nav a{color:#fbbf24;font-weight:600;text-decoration:none;padding:6px 2px}
+html,body{max-width:100%;overflow-x:hidden}header{background:#020617;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}header h1{margin:0;font-size:1.5rem;flex:1 1 auto;min-width:0}header nav{order:3;flex:1 1 100%}nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:2px}nav a{color:#fbbf24;font-weight:600;text-decoration:none;padding:6px 2px}
 main{max-width:900px;margin:auto;padding:16px}.card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}
 .fav{background:#000;border:2px solid #f59e0b}.big{font-size:2rem;font-weight:800}button{background:#ea580c;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6}.muted{color:#94a3b8}.err{color:#fca5a5}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #334155}
@@ -25,13 +25,13 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 .card{overflow-wrap:break-word}table{table-layout:auto}td,th{overflow-wrap:break-word}
 .row{flex-wrap:wrap}.badge{white-space:normal}img{max-width:100%}
 
-.sponsor{max-width:900px;margin:14px auto 0;padding:0 16px}
-.sponsor-lien{display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(135deg,#07182e,#0b2544);border:2px solid #f2762e;border-radius:16px;padding:10px 16px;color:#e2e8f0;text-decoration:none;text-align:left;min-height:60px;box-shadow:0 6px 22px rgba(242,118,46,.28)}
+.sponsor{order:2;margin:0 0 0 auto;padding:0}
+.sponsor-lien{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(135deg,#07182e,#0b2544);border:2px solid #f2762e;border-radius:14px;padding:7px 14px;color:#e2e8f0;text-decoration:none;text-align:center;box-shadow:0 6px 22px rgba(242,118,46,.28)}
 .sponsor-lien:hover,.sponsor-lien:focus-visible{border-color:#ffb37e;outline:3px solid rgba(55,182,232,.55);outline-offset:2px}
-.sponsor-logo{width:min(137px,48%);height:auto;display:block;flex:0 1 auto}
-.sponsor-texte{font-size:.98rem;line-height:1.4;color:#dbeafe}
+.sponsor-logo{order:2;width:137px;max-width:100%;height:auto;display:block}
+.sponsor-texte{order:1;font-size:.78rem;line-height:1.25;color:#dbeafe;white-space:nowrap}.sponsor-sport{order:3;font-size:.85rem;line-height:1.25;font-weight:700;color:#dbeafe;white-space:nowrap}
 .sponsor-texte strong{color:#f2762e;letter-spacing:.04em;font-size:1.12em}
-@media(max-width:600px){.sponsor{padding:0 10px;margin-top:10px}.sponsor-lien{gap:10px;padding:9px 12px;min-height:46px}.sponsor-logo{width:min(90px,46%)}.sponsor-texte{font-size:.88rem;line-height:1.35}}
+@media(max-width:600px){header{padding:10px 12px;gap:6px 10px}.sponsor{order:4;flex:1 1 100%;margin:2px 0 0}.sponsor-lien{gap:1px;padding:6px 10px;border-radius:12px;width:min(320px,100%);margin:0 auto}.sponsor-logo{width:90px}.sponsor-texte{font-size:.66rem}.sponsor-sport{font-size:.72rem}}
 .contact-lecteur{max-width:900px;margin:6px auto 0;padding:0 16px;text-align:right}
 .contact-lecteur-lien{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid #f2762e;border-radius:999px;background:rgba(242,118,46,.12);color:#ffb37e;font-size:.92rem;font-weight:600;text-decoration:none}
 .contact-lecteur-lien:hover,.contact-lecteur-lien:focus-visible{background:rgba(242,118,46,.25);outline:3px solid rgba(55,182,232,.55);outline-offset:2px}
@@ -231,3 +231,6 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .logo-kaya-sports-petit{width:min(143px,88vw)}
 .titre-page-sport{white-space:normal}
 @media(max-width:600px){.titre-logo{gap:10px}.logo-kaya-sports{width:min(94px,58vw)}.logo-kaya-sports-petit{width:min(94px,58vw)}.titre-page-sport{font-size:1.35rem}}
+.diffusion{max-width:900px;margin:8px auto 0;padding:0 16px}.diffusion p{margin:0;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:9px 14px;font-size:.9rem;line-height:1.45;color:#dbeafe}@media(max-width:600px){.diffusion{padding:0 10px}.diffusion p{font-size:.85rem}}
+.billetbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;font-size:.88rem;font-weight:700;background:#9a3412;color:#fff;border-radius:10px;text-decoration:none;overflow-wrap:break-word}
+.calzone{display:flex;gap:8px;flex-wrap:wrap}.calzone .calbtn{flex:1 1 0;min-width:0}
