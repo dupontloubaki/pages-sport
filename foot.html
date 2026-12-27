@@ -9,7 +9,7 @@
 <section class="card"><h2>Classement Ligue 1</h2><div id="classement">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 </div><div id="bloc-regional" hidden><div id="footreg"><p class="muted">Chargement des championnats régionaux…</p></div></div><div id="bloc-regional-idf" hidden><div id="footregidf"><p class="muted">Chargement des championnats régionaux…</p></div></div><p class="muted">Source Ligue 1 : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></main>
-<script src="commun.js?v=84"></script><script>window.SPORT_PATH='soccer/fra.1';
+<script src="commun.js?v=86"></script><script>window.SPORT_PATH='soccer/fra.1';
 let favFoot=getFav('fav-foot','Lille');
 const isLille=e=>matchEquipe(e,favFoot);
 async function scoreboard(){$('favtitre').textContent='⭐ '+(favFoot==='Lille'?'LOSC Lille':favFoot);$('cal-saison-foot').textContent='📅 Saison de '+(favFoot==='Lille'?'LOSC Lille':favFoot);window.FAV_NOM=favFoot;const ev=await scoreboardDays('soccer/fra.1',[-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]);

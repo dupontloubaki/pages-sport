@@ -353,15 +353,22 @@ else demarrerInfos();
 function initRegionalEvenements(cfg){
  const zone=$(cfg.zone);if(!zone)return;
  let fav=getFav(cfg.favCle,cfg.favDefaut||'');
- const clubs=[...new Set(cfg.sections.flatMap(s=>s.clubs||[]))];
  function affiche(){
-  let h='<section class="card fav"><div class="big">⭐ '+(fav?esc(fav):'Aucun favori')+'</div>';
-  if(clubs.length)h+='<p><label>Mon club / équipe favorite : <select id="'+cfg.zone+'-fav"><option value="">Aucun favori</option>'+clubs.map(x=>'<option value="'+esc(x)+'"'+(x===fav?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></p>';
-  h+='<p class="muted">Données du '+esc(cfg.date)+' · source : '+esc(cfg.source)+'. Instantané daté, aucun direct inventé, à rafraîchir après chaque journée ou soirée.</p></section>';
-  for(const s of cfg.sections){
+  /* Favori par région affichée (correction 27 déc. 2026) : la carte favori
+     vit dans chaque section régionale et ne propose que les clubs de cette
+     région. Un favori mémorisé d'une autre région n'est jamais affiché
+     au-dessus du contenu d'une autre région. */
+  let h='<p class="muted">Données du '+esc(cfg.date)+' · source : '+esc(cfg.source)+'. Instantané daté, aucun direct inventé, à rafraîchir après chaque journée ou soirée.</p>';
+  cfg.sections.forEach((s,idx)=>{
+   const clubsS=s.clubs||[];
+   const favRegion=clubsS.indexOf(fav)>=0?fav:'';
    h+='<section class="card"><h2>'+esc(s.titre)+'</h2>';
+   if(clubsS.length){
+    h+='<div class="card fav"><div class="big">⭐ '+(favRegion?esc(favRegion):'Aucun favori dans cette région')+'</div>';
+    h+='<p><label>Mon club / équipe favorite : <select id="'+cfg.zone+'-fav-'+idx+'" class="'+cfg.zone+'-favsel"><option value="">Aucun favori</option>'+clubsS.map(x=>'<option value="'+esc(x)+'"'+(x===favRegion?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></p></div>';
+   }
    if(s.note)h+='<p class="muted">'+esc(s.note)+'</p>';
-   if(s.clubs&&s.clubs.length)h+='<h3>Clubs / équipes</h3>'+s.clubs.map(x=>'<div class="row'+(x===fav?' favrow':'')+'"><span>'+esc(x)+'</span></div>').join('');
+   if(clubsS.length)h+='<h3>Clubs / équipes</h3>'+clubsS.map(x=>'<div class="row'+(x===favRegion?' favrow':'')+'"><span>'+esc(x)+'</span></div>').join('');
    if(s.evenements&&s.evenements.length){h+='<h3>Événements datés</h3>';
     for(const e of s.evenements){
      const ev={uid:'reg-'+calSlug(cfg.titre+'-'+e[0]+'-'+e[2])+'@pages-sport.ben',titre:e[2],dureeMin:cfg.dureeMin||180,description:cfg.titre+(e[4]?'\n'+e[4]:'')+'\nSource : L\u2019Arena de Ben, données du '+cfg.date+'. Un report ultérieur ne mettra pas l\u2019événement à jour tout seul.',lieu:e[3]||''};
@@ -369,9 +376,9 @@ function initRegionalEvenements(cfg){
      h+='<div class="row"><span>'+esc(e[2])+(e[4]?'<br><span class="muted">'+esc(e[4])+'</span>':'')+'</span><span class="muted">'+fmtISO(e[0])+(e[1]?' · '+esc(e[1]):'')+(e[3]?'<br>'+esc(e[3]):'')+'</span></div>'+calBouton(ev);
     }}
    h+='</section>';
-  }
+  });
   zone.innerHTML=h;
-  const sel=$(cfg.zone+'-fav');if(sel)sel.onchange=()=>{fav=sel.value;setFav(cfg.favCle,fav);affiche()};
+  zone.querySelectorAll('.'+cfg.zone+'-favsel').forEach(sel=>{sel.onchange=()=>{fav=sel.value;setFav(cfg.favCle,fav);affiche()}});
  }
  affiche();
 }

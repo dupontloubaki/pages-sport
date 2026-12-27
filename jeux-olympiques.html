@@ -20,7 +20,7 @@
 <section class="card"><h2>Pas au programme olympique</h2>
 <p class="muted">Le MMA, la Formule 1 et le MotoGP, présents dans L'Arena, ne sont pas des disciplines olympiques. Aucun lien olympique inventé pour eux.</p></section>
 </main>
-<script src="commun.js?v=84"></script><script>
+<script src="commun.js?v=86"></script><script>
 const PROCHAINS=[["2028-07-14","Jeux olympiques d'été de Los Angeles 2028","Los Angeles, États-Unis","14 – 30 juillet 2028 · cricket, flag football, crosse, squash et baseball/softball au programme"],["2030-02-01","Jeux olympiques d'hiver des Alpes françaises 2030","Alpes françaises, France","1er – 17 février 2030 · Jeux d'hiver à domicile"],["2032-07-23","Jeux olympiques d'été de Brisbane 2032","Brisbane, Australie","23 juillet – 8 août 2032"],["2034-02-10","Jeux olympiques d'hiver d'Utah 2034","Salt Lake City-Utah, États-Unis","10 – 26 février 2034"]];
 $('prochains').innerHTML=PROCHAINS.map(p=>{
  const ev={uid:'jo-'+calSlug(p[1])+'@pages-sport.ben',titre:p[1],dureeMin:180,jourEntier:p[0],lieu:p[2],description:p[1]+'\n'+p[3]+'\nSource : L\u2019Arena de Ben, données du 27 décembre 2026. Un report ultérieur ne mettra pas l\u2019événement à jour tout seul.'};

@@ -39,7 +39,7 @@
 <section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
 <section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
 <p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></div><div id="zone-regional-hdf" hidden><p class="muted">Chargement des championnats régionaux…</p></div><div id="zone-regional-idf" hidden><p class="muted">Chargement des championnats régionaux…</p></div><div id="zone-france" hidden></div></main>
-<script src="regions-data.js?v=84"></script><script src="commun.js?v=84"></script><script>window.SPORT_PATH='basketball/nba';
+<script src="regions-data.js?v=84"></script><script src="commun.js?v=86"></script><script>window.SPORT_PATH='basketball/nba';
 const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
 let favNBA=getFav('fav-nba','San Antonio Spurs');
 remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
