@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Boxe · grandes soirées France et international · L'Arena de Ben">
+<title>Boxe · grandes soirées France et international · L'Arena de Ben</title><link rel="icon" href="icone-boxe.svg"><link rel="apple-touch-icon" href="icone-boxe.svg"><link rel="stylesheet" href="style.css?v=70"></head><body>
+<header><h1 class="titre-principal">🥊 Boxe · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html">Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html">Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html">Cyclisme</option><option value="water-polo.html">Water-polo</option><option value="boxe.html" selected>Boxe</option><option value="mma.html">MMA</option></select></label></nav></header>
+<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
+<main><p class="majbar"><span class="muted" id="majdate">Données du 27 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
+<p class="muted" id="msg"></p>
+<div id="bloc-boxe"></div>
+<p class="muted">Données relevées le 27 décembre 2026 et affichées avec leur date : aucune source fiable ne permet de les récupérer automatiquement dans le navigateur du visiteur pour l'instant, elles seront rafraîchies après chaque journée ou chaque soirée. Aucun résultat en direct n'est inventé.</p></main>
+<script src="commun.js?v=70"></script><script>
+
+function ligneEvt(m,cfg){
+ const fav=getFav(cfg.favCle,'');const hl=fav&&(m.h===fav||m.a===fav||(m.noms||[]).includes(fav));
+ const joue=m.hs!==null&&m.hs!==undefined;
+ let score='',badge='';
+ if(joue){const c1=m.hs===m.as?'draw':(m.hs>m.as?'win':'loss');const c2=m.hs===m.as?'draw':(m.as>m.hs?'win':'loss');
+  score='<b class="'+c1+'">'+m.hs+'</b> – <b class="'+c2+'">'+m.as+'</b>';
+  if(fav&&hl&&(m.h===fav||m.a===fav)){const moi=m.h===fav?m.hs:m.as,autre=m.h===fav?m.as:m.hs;
+   badge=' <b class="'+(moi>autre?'win':moi<autre?'loss':'draw')+' badge">'+(moi>autre?'VICTOIRE':moi<autre?'DÉFAITE':'NUL')+'</b>'}}
+ const d=m.date?new Date(m.date):null;
+ const quand=m.quand||(d?fmtD(d)+(joue?'':' · '+fmtT(d)):'');
+ let cal='';
+ if(!joue&&d&&d.getTime()>Date.now())cal=calBouton({uid:cfg.id+'-'+calSlug(m.h+'-'+m.a)+'-'+m.date+'@pages-sport.ben',
+  titre:m.h+' – '+m.a,debut:d,dureeMin:cfg.duree||120,
+  description:cfg.nom+(m.chaine?'\n📺 '+m.chaine:'')+'\nSource : L’Arena de Ben. Si l’horaire change, cet événement ne se mettra pas à jour tout seul.',
+  lieu:m.lieu||''});
+ return '<div class="row'+(hl?' favrow':'')+'"'+(hl?' style="font-weight:700"':'')+'><span>'+esc(m.h)+' – '+esc(m.a)+badge+(score?'<br>'+score:'')+(m.detail?'<br><span class="muted">'+esc(m.detail)+'</span>':'')+(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')+'</span><span class="muted">'+esc(quand)+'</span></div>'+cal}
+function blocEquipes(cfg){
+ const fav=getFav(cfg.favCle,cfg.favDefaut||'');
+ const opts=['<option value="">Aucune équipe favorite</option>'].concat(cfg.equipes.map(e=>'<option value="'+esc(e)+'"'+(e===fav?' selected':'')+'>'+esc(e)+'</option>')).join('');
+ const fm=fav?cfg.resultats.concat(cfg.programme).filter(m=>m.h===fav||m.a===fav):[];
+ const favHtml=fav?(fm.length?fm.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun match récent ou à venir dans les données affichées pour '+esc(fav)+'.</p>'):'<p class="muted">Choisis ton équipe favorite : ses matchs seront mis en avant ici et dans les listes.</p>';
+ const cl=cfg.classement?'<section class="card"><h2>Classement</h2><table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V</th><th class="n">N</th><th class="n">D</th><th class="n">Diff.</th><th class="n">Pts</th></tr>'+
+  cfg.classement.map((r,i)=>'<tr'+(r[0]===fav?' class="hl"':'')+'><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n">'+esc(r[5])+'</td><td class="n"><b>'+r[6]+'</b></td></tr>').join('')+'</table>'+(cfg.classementNote?'<p class="muted">'+esc(cfg.classementNote)+'</p>':'')+'</section>':'';
+ return '<section class="card fav"><div class="big">⭐ Mon équipe favorite</div><p><label>Mon équipe favorite '+esc(cfg.nom)+' : <select id="fav-'+cfg.id+'">'+opts+'</select></label></p><div>'+favHtml+'</div></section>'
+ +'<section class="card"><h2>Derniers résultats</h2>'+(cfg.resultats.length?cfg.resultats.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun résultat récent dans les données affichées.</p>')+'</section>'
+ +'<section class="card"><h2>Prochains matchs</h2>'+(cfg.programme.length?cfg.programme.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun match à venir dans les données affichées.</p>')+'</section>'+cl}
+function brancherEquipes(cfg,rerendre){const s=$('fav-'+cfg.id);if(s)s.onchange=()=>{setFav(cfg.favCle,s.value);rerendre()}}
+function sansAccent(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function blocCombattants(cfg){
+ const fav=getFav(cfg.favCle,cfg.favDefaut||'');
+ const fm=fav?cfg.resultats.concat(cfg.programme).filter(m=>m.h===fav||m.a===fav||(m.noms||[]).includes(fav)):[];
+ const favHtml=fav?(fm.length?fm.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun combat récent ou à venir dans les données affichées pour '+esc(fav)+'.</p>'):'<p class="muted">Choisis ton combattant favori : ses combats seront mis en avant ici et dans les listes.</p>';
+ return '<section class="card fav"><div class="big">⭐ Mon combattant favori</div>'
+ +'<p><label for="rech-'+cfg.id+'">Rechercher un combattant par nom</label><br><input type="search" id="rech-'+cfg.id+'" placeholder="Tape un nom…" autocomplete="off" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></p>'
+ +'<p class="muted" id="favcompte-'+cfg.id+'"></p><div class="favliste" id="favliste-'+cfg.id+'"></div><div>'+favHtml+'</div></section>'
+ +'<section class="card"><h2>Derniers résultats marquants</h2>'+cfg.resultats.map(m=>ligneEvt(m,cfg)).join('')+'</section>'
+ +'<section class="card"><h2>Prochains combats et soirées</h2>'+cfg.programme.map(m=>ligneEvt(m,cfg)).join('')+'</section>'
+ +(cfg.extra||'')}
+function brancherCombattants(cfg,rerendre){
+ const rech=$('rech-'+cfg.id),liste=$('favliste-'+cfg.id),compte=$('favcompte-'+cfg.id);if(!rech||!liste)return;
+ const noms=cfg.combattants.slice().sort((a,b)=>a.localeCompare(b,'fr'));
+ function affiche(){
+  const q=sansAccent(rech.value.trim());
+  const filtres=q?noms.filter(n=>sansAccent(n).includes(q)):noms;
+  const fav=getFav(cfg.favCle,cfg.favDefaut||'');
+  compte.textContent=filtres.length+' combattant'+(filtres.length>1?'s':'')+(q?' trouvé'+(filtres.length>1?'s':''):'');
+  liste.innerHTML=(q?'':'<button type="button" class="favitem'+(!fav?' choisi':'')+'" data-nom="">Aucun favori</button>')
+   +(filtres.length?filtres.map(n=>'<button type="button" class="favitem'+(n===fav?' choisi':'')+'" data-nom="'+esc(n)+'"><span>'+esc(n)+'</span>'+(n===fav?'<span>⭐</span>':'')+'</button>').join(''):'<p class="muted filtre-vide">Aucun combattant trouvé avec ce nom.</p>');
+  liste.querySelectorAll('.favitem').forEach(b=>b.onclick=()=>{setFav(cfg.favCle,b.dataset.nom);rerendre()});
+ }
+ rech.oninput=affiche;affiche()}
+
+const BOXE={"id": "boxe", "nom": "Boxe", "favCle": "fav-boxe", "favDefaut": "Cédric Doumbé", "duree": 180, "combattants": ["Abass Baraou", "Amanda Serrano", "Anthony Joshua", "Bakary Samaké", "Cédric Doumbé", "Erika Cruz", "Jake Paul", "Jarrell Miller", "Naoya Inoue", "Alan Picasso", "Narymane Benloucif-Berche", "Skye Nicolson", "Tony Yoka", "Xander Zayas", "Murat Gassiev", "Kubrat Pulev", "Chantelle Cameron", "Mikaela Mayer"], "resultats": [{"date": "2026-12-24T23:00:00+01:00", "h": "Cédric Doumbé", "a": "Jake Paul", "hs": 1, "as": 0, "quand": "24 déc. 2026", "detail": "KO au 6e round à Dubaï, pour son deuxième combat professionnel de boxe"}, {"date": "2026-12-24T22:00:00+01:00", "h": "Chantelle Cameron", "a": "Mikaela Mayer", "hs": 1, "as": 0, "quand": "24 déc. 2026", "detail": "Décision unanime à Dubaï"}, {"date": "2026-12-24T21:00:00+01:00", "h": "Skye Nicolson", "a": "Narymane Benloucif-Berche", "hs": 1, "as": 0, "quand": "24 déc. 2026", "detail": "Décision unanime, titre WBC super-coqs conservé"}], "programme": [{"date": "2026-12-27T20:00:00+01:00", "h": "Naoya Inoue", "a": "Alan Picasso", "hs": null, "as": null, "detail": "Titres WBC, WBA, WBO et IBF des poids coqs, horaire à confirmer"}, {"date": "2027-01-03T20:00:00+01:00", "h": "Amanda Serrano", "a": "Erika Cruz", "hs": null, "as": null, "detail": "Titres WBO et WBA des poids plumes, horaire à confirmer"}, {"date": "2027-01-16T10:00:00+01:00", "h": "Championnat de France amateur élite", "a": "16es et 8es de finale", "hs": null, "as": null, "lieu": "Maisnil-lès-Ruitz", "detail": "Boxe olympique, 16 et 17 janvier 2027"}, {"date": "2027-01-23T10:00:00+01:00", "h": "Championnat de France amateur élite", "a": "Quarts et demi-finales", "hs": null, "as": null, "lieu": "Saint-Avold", "detail": "Boxe olympique, 23 et 24 janvier 2027"}, {"date": "2027-01-30T20:00:00+01:00", "h": "Championnat de France amateur élite", "a": "Finales hommes", "hs": null, "as": null, "lieu": "Amiens"}, {"date": "2027-01-31T20:00:00+01:00", "h": "Xander Zayas", "a": "Abass Baraou", "hs": null, "as": null, "detail": "Unification WBO et WBA des super-welters, horaire à confirmer"}, {"date": "2027-02-06T20:00:00+01:00", "h": "Championnat de France amateur élite", "a": "Finales femmes", "hs": null, "as": null, "lieu": "Garges-lès-Gonesse"}], "extra": "<section class=\"card\"><h2>🇫🇷 Français en vue</h2><p class=\"muted\">Cédric Doumbé vient de mettre Jake Paul KO au 6e round à Dubaï le 24 décembre 2026. Abass Baraou joue l’unification WBO et WBA des super-welters le 31 janvier 2027. Tony Yoka affrontait Jarrell Miller le 20 décembre 2026 à Accra, résultat à rafraîchir dans les données. Le championnat de France amateur élite 2027 passe par Maisnil-lès-Ruitz, Saint-Avold, Amiens et Garges-lès-Gonesse en janvier et février.</p></section>"}
+function rendreBoxe(){$('bloc-boxe').innerHTML=blocCombattants(BOXE);brancherCombattants(BOXE,rendreBoxe)}
+rendreBoxe();
+
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));document.querySelectorAll('[id^="bloc-"]').forEach(x=>x.hidden=x.id!==b.dataset.cible)});
+$('maj').onclick=()=>{$('majdate').textContent='Données du 27 décembre 2026'};
+</script></body></html>
