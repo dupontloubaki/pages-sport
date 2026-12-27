@@ -16,7 +16,14 @@ function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(
 function ouvrirCanal(){const web='https://www.canalplus.com/live/';
  if(/Android/i.test(navigator.userAgent)){location.href='intent://www.canalplus.com/live/#Intent;scheme=https;package=com.canal.android.canal;S.browser_fallback_url='+encodeURIComponent(web)+';end'}
  else window.open(web,'_blank','noopener')}
-function boutonCanal(chaine){return /canal\+/i.test(String(chaine||''))?'<button type="button" class="canalbtn" onclick="ouvrirCanal()">📺 Direct Canal+</button>':''}
+/* Chaînes officielles vérifiées le 27 décembre 2026 : aucun lien inventé, absent = pas de bouton. */
+const CHAINES_LIVE=[[/canal\+/i,'Canal+',null],[/ligue ?1\+/i,'Ligue 1+','https://plus.ligue1.com/'],[/bein/i,'beIN SPORTS','https://www.beinsports.com/france/'],[/prime video/i,'Prime Video','https://www.primevideo.com/'],[/france ?2|france ?3|france t[ée]l[ée]visions|france\.tv/i,'france.tv','https://www.france.tv/sport/'],[/eurosport/i,'Eurosport','https://www.eurosport.fr/'],[/dazn/i,'DAZN','https://www.dazn.com/fr-FR/home'],[/rmc sport/i,'RMC Sport','https://rmcsport.bfmtv.com/']];
+function infoChaine(chaine){const c=String(chaine||'');for(const [re,nom,url] of CHAINES_LIVE)if(re.test(c))return{nom,url};return null}
+function ouvrirChaine(nom){const info=CHAINES_LIVE.find(x=>x[1]===nom);if(!info)return;if(!info[2]){ouvrirCanal();return}window.open(info[2],'_blank','noopener')}
+function boutonDirect(sport,chaine){const info=infoChaine(chaine);if(!info)return'';
+ const sp=String(sport||'Sport').replace(/^[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u,'');
+ return '<button type="button" class="canalbtn" onclick="ouvrirChaine(\''+info.nom+'\')">🔴 '+esc(sp)+' en direct · Ouvrir '+esc(info.nom)+'</button>'}
+function sportDepuisPath(path){path=String(path||'');if(/rugby/i.test(path))return'Rugby';if(/soccer|foot/i.test(path))return'Foot';if(/basket/i.test(path))return'Basket';if(/tennis/i.test(path))return'Tennis';return'Sport'}
 function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
  const scores=c.competitors.map(x=>parseFloat(x.score));
  const t=c.competitors.map((x,i)=>{let cls='';
@@ -30,7 +37,7 @@ function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.
  const ch=chaine||channels(c);
  const domEspn=(c.competitors.find(x=>x.homeAway==='home')||c.competitors[0]).team.displayName;
  const cal=(!done&&!live&&new Date(e.date).getTime()>Date.now())?calBouton(calEvenementESPN(e,CAL_COMPETITIONS[window.SPORT_PATH]||'Sport',CAL_DUREES[window.SPORT_PATH]||120,ch),billetteriePour(domEspn,sportBilletterie(window.SPORT_PATH))):'';
- const canalLive=(live&&boutonCanal(ch))?'<div class="calzone">'+boutonCanal(ch)+'</div>':'';
+ const canalLive=(live&&boutonDirect(sportDepuisPath(window.SPORT_PATH),ch))?'<div class="calzone">'+boutonDirect(sportDepuisPath(window.SPORT_PATH),ch)+'</div>':'';
  return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>${cal}${canalLive}${done||live?'<div class="compo"><button class="compobtn" onclick="toggleCompo(this,\''+e.id+'\')">👥 Compositions</button><div class="compozone" hidden></div></div>':''}`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
@@ -834,7 +841,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   if(fichier==='direct.html')return;
   const contact=document.querySelector('.contact-lecteur');if(!contact)return;
   const dz=document.createElement('div');dz.className='direct-zone';
-  dz.innerHTML='<a class="bouton-direct" href="direct.html?v=101">🔴 Matchs en direct</a>';
+  dz.innerHTML='<a class="bouton-direct" href="direct.html?v=102">🔴 Matchs en direct</a>';
   contact.parentNode.insertBefore(dz,contact.nextSibling);
   const div=document.createElement('div');div.className='diffusion';
   div.innerHTML='<p><span class="chan">📺 Diffusion</span> · '+esc(texte)+'</p>';
