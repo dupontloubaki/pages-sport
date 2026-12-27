@@ -26,12 +26,12 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 .row{flex-wrap:wrap}.badge{white-space:normal}img{max-width:100%}
 
 .sponsor{max-width:900px;margin:14px auto 0;padding:0 16px}
-.sponsor-lien{display:flex;align-items:center;justify-content:center;gap:20px;background:linear-gradient(135deg,#07182e,#0b2544);border:2px solid #f2762e;border-radius:16px;padding:14px 20px;color:#e2e8f0;text-decoration:none;text-align:left;min-height:76px;box-shadow:0 6px 22px rgba(242,118,46,.28)}
+.sponsor-lien{display:flex;align-items:center;justify-content:center;gap:16px;background:linear-gradient(135deg,#07182e,#0b2544);border:2px solid #f2762e;border-radius:16px;padding:10px 16px;color:#e2e8f0;text-decoration:none;text-align:left;min-height:60px;box-shadow:0 6px 22px rgba(242,118,46,.28)}
 .sponsor-lien:hover,.sponsor-lien:focus-visible{border-color:#ffb37e;outline:3px solid rgba(55,182,232,.55);outline-offset:2px}
-.sponsor-logo{width:230px;max-width:48%;height:auto;display:block;flex:0 1 auto}
-.sponsor-texte{font-size:1.05rem;line-height:1.45;color:#dbeafe}
+.sponsor-logo{width:min(137px,48%);height:auto;display:block;flex:0 1 auto}
+.sponsor-texte{font-size:.98rem;line-height:1.4;color:#dbeafe}
 .sponsor-texte strong{color:#f2762e;letter-spacing:.04em;font-size:1.12em}
-@media(max-width:600px){.sponsor{padding:0 10px;margin-top:10px}.sponsor-lien{gap:12px;padding:12px 14px}.sponsor-logo{width:150px;max-width:46%}.sponsor-texte{font-size:.92rem;line-height:1.4}}
+@media(max-width:600px){.sponsor{padding:0 10px;margin-top:10px}.sponsor-lien{gap:10px;padding:9px 12px;min-height:46px}.sponsor-logo{width:min(90px,46%)}.sponsor-texte{font-size:.88rem;line-height:1.35}}
 .contact-lecteur{max-width:900px;margin:6px auto 0;padding:0 16px;text-align:right}
 .contact-lecteur-lien{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid #f2762e;border-radius:999px;background:rgba(242,118,46,.12);color:#ffb37e;font-size:.92rem;font-weight:600;text-decoration:none}
 .contact-lecteur-lien:hover,.contact-lecteur-lien:focus-visible{background:rgba(242,118,46,.25);outline:3px solid rgba(55,182,232,.55);outline-offset:2px}
@@ -225,9 +225,9 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .calsaison,.caltout{padding:7px 12px;min-height:40px;font-size:.9rem}
 [hidden]{display:none!important}
 
-/* Logo Kaya Sports validé par Ben (v92), réduit v93 à la même hauteur que le logo KAYAPHOTO du bandeau sponsor (230px de large ≈ 65px de haut, 150px ≈ 43px sur téléphone ; logo Kaya Sports 1200x328, donc 239px / 156px de large pour la même hauteur) */
+/* Logos réduits v95 à la demande de Ben : environ 60 % de la hauteur v93/v94, les deux à la même hauteur visuelle (écran large ≈ 39px de haut : KAYAPHOTO 137px de large, Kaya Sports 143px ; téléphone ≈ 26px de haut : 90px / 94px) */
 .titre-logo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo-kaya-sports{display:block;width:min(239px,88vw);height:auto;border-radius:8px}
-.logo-kaya-sports-petit{width:min(239px,88vw)}
+.logo-kaya-sports{display:block;width:min(143px,88vw);height:auto;border-radius:6px}
+.logo-kaya-sports-petit{width:min(143px,88vw)}
 .titre-page-sport{white-space:normal}
-@media(max-width:600px){.titre-logo{gap:10px}.logo-kaya-sports{width:min(156px,58vw)}.logo-kaya-sports-petit{width:min(156px,58vw)}.titre-page-sport{font-size:1.35rem}}
+@media(max-width:600px){.titre-logo{gap:10px}.logo-kaya-sports{width:min(94px,58vw)}.logo-kaya-sports-petit{width:min(94px,58vw)}.titre-page-sport{font-size:1.35rem}}
