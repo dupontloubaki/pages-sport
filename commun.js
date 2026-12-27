@@ -13,15 +13,24 @@ async function scoreboardDays(path,offsets){const all=[];let ok=0;
  const futur=ev.filter(e=>!e.status.type.completed&&e.status.type.state!=='in').map(e=>new Date(e.date).getTime());
  window.__prochainMatch=futur.length?Math.min(...futur):null;return ev}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
-/* Canal+ : pas de lien profond direct fiable documenté pour l'application (l'intent forcé
-   ouvrait l'accueil de l'appli, signalé par Ben le 27 déc. 2026). On ouvre la page direct
-   officielle : Android peut la router vers l'application via son App Link www.canalplus.com,
-   sinon le direct se lance dans le navigateur. */
-function ouvrirCanal(){window.open('https://www.canalplus.com/live/','_blank','noopener')}
+/* Canal+ : aucun lien profond direct fiable documenté pour l'application. Sur Android,
+   canalplus.com/live/ est routé vers l'application, qui ignore le chemin et tombe sur son
+   accueil (signalé par Ben le 27 déc. 2026, deux fois). On force donc l'ouverture dans le
+   navigateur (Brave, repli Chrome, repli page live) : la page live officielle y affiche les
+   chaînes en direct, Canal+, Canal+ Sport et Canal+ Live numérotés, à lancer d'un tap. */
+function ouvrirCanal(){
+ const live='https://www.canalplus.com/live/';
+ if(/Android/i.test(navigator.userAgent)){
+  const intent=pkg=> 'intent://www.canalplus.com/live/#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package='+pkg+';S.browser_fallback_url='+encodeURIComponent(pkg==='com.brave.browser'?intent('com.android.chrome'):live)+';end';
+  location.href=intent('com.brave.browser');return}
+ window.open(live,'_blank','noopener')}
 /* Chaînes officielles vérifiées le 27 décembre 2026 : aucun lien inventé, absent = pas de bouton. */
 const CHAINES_LIVE=[[/canal\+/i,'Canal+',null],[/ligue ?1\+/i,'Ligue 1+','https://plus.ligue1.com/'],[/bein/i,'beIN SPORTS','https://www.beinsports.com/france/'],[/prime video/i,'Prime Video','https://www.primevideo.com/'],[/france ?2|france ?3|france t[ée]l[ée]visions|france\.tv/i,'france.tv','https://www.france.tv/sport/'],[/eurosport/i,'Eurosport','https://www.eurosport.fr/'],[/dazn/i,'DAZN','https://www.dazn.com/fr-FR/home'],[/rmc sport/i,'RMC Sport','https://rmcsport.bfmtv.com/']];
-function infoChaine(chaine){const c=String(chaine||'');for(const [re,nom,url] of CHAINES_LIVE)if(re.test(c))return{nom,url};return null}
-function ouvrirChaine(nom){const info=CHAINES_LIVE.find(x=>x[1]===nom);if(!info)return;if(!info[2]){ouvrirCanal();return}window.open(info[2],'_blank','noopener')}
+function infoChaine(chaine){const c=String(chaine||'');
+ const canal=c.match(/canal\+\s*(live\s*\d+|sport\s*360|sport|foot)?/i);
+ if(canal)return{nom:'Canal+'+(canal[1]?' '+canal[1].replace(/\s+/g,' ').replace(/^./,x=>x.toUpperCase()):''),url:null};
+ for(const [re,nom,url] of CHAINES_LIVE.slice(1))if(re.test(c))return{nom,url};return null}
+function ouvrirChaine(nom){if(/^Canal\+/i.test(nom)){ouvrirCanal();return}const info=CHAINES_LIVE.find(x=>x[1]===nom);if(!info||!info[2])return;window.open(info[2],'_blank','noopener')}
 function boutonDirect(sport,chaine,simple){const info=infoChaine(chaine);if(!info)return'';
  const sp=String(sport||'Sport').replace(/^[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u,'');
  return '<button type="button" class="canalbtn" onclick="ouvrirChaine(\''+info.nom+'\')">🔴 '+esc(sp)+' en direct'+(simple?'':' · Ouvrir '+esc(info.nom))+'</button>'}
@@ -844,7 +853,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   {sport:'Rugby',competition:'Tournoi des 6 Nations',path:'rugby/180659',chaineDefaut:'France 2 · France 3'},
   {sport:'Foot',competition:'Ligue 1',path:'soccer/fra.1',chaineDefaut:'Ligue 1+'},
   {sport:'Basket',competition:'NBA',path:'basketball/nba',chaineDefaut:''}];
- const CHAINES27_ACCUEIL={'Pau vs Clermont Auvergne':'Canal+','Perpignan vs Lyon':'Canal+ Sport','Vannes vs La Rochelle':'Canal+ Live','Castres Olympique vs Bordeaux Begles':'Canal+ Live','Montpellier Herault vs Bayonne':'Canal+ Live','Racing 92 vs Stade Francais Paris':'Canal+ Sport','Stade Toulousain vs Toulon':'Canal+'};
+ const CHAINES27_ACCUEIL={'Pau vs Clermont Auvergne':'Canal+','Perpignan vs Lyon':'Canal+ Sport','Vannes vs La Rochelle':'Canal+ Live 4','Castres Olympique vs Bordeaux Begles':'Canal+ Live 3','Montpellier Herault vs Bayonne':'Canal+ Live 5','Racing 92 vs Stade Francais Paris':'Canal+ Sport','Stade Toulousain vs Toulon':'Canal+'};
  let majDirectEnCours=false;
  async function majBoutonsDirect(dz){
   if(majDirectEnCours)return;majDirectEnCours=true;
@@ -867,11 +876,11 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
        trouves.set('Tennis|'+(info?info.nom:''),{sport:'Tennis',chaine});}
    }})());
    await Promise.allSettled(jobs);
-   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=106">🔴 Matchs en direct</a>';return}
+   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=107">🔴 Matchs en direct</a>';return}
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=106">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=106#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=107">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=107#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){/* en cas d'échec, le bouton Matchs en direct reste */}
   majDirectEnCours=false;
  }
@@ -883,7 +892,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   let dz=document.querySelector('.direct-zone');
   if(!dz){
    dz=document.createElement('div');dz.className='direct-zone';
-   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=106">🔴 Matchs en direct</a>';
+   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=107">🔴 Matchs en direct</a>';
    contact.parentNode.insertBefore(dz,contact.nextSibling);
   }
   majBoutonsDirect(dz);
