@@ -193,3 +193,19 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .info-avec-titre h1,.info-avec-titre h2,.info-avec-titre h3,.info-avec-titre h4{margin:0;flex:1 1 auto;min-width:0}
 .info-ligne .info-panel{flex:1 1 100%;margin:2px 0 4px}
 .info-ligne:not(.info-avec-bouton):not(.info-avec-titre){justify-content:flex-end;margin:2px 0}
+
+/* Disciplines reconnaissables v87 */
+.bandeau-discipline{display:flex;align-items:center;gap:12px;margin:18px 0 10px;padding:12px 14px;background:linear-gradient(135deg,#0b2544,#132f52);border:2px solid #f2762e;border-left:8px solid #f2762e;border-radius:14px;color:#fff;overflow-wrap:break-word}
+.bandeau-discipline-icone{flex:0 0 auto;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;font-size:1.7rem;line-height:1}
+.bandeau-discipline-texte{min-width:0;flex:1 1 auto}
+.bandeau-discipline-nom{display:block;font-size:1.18rem;font-weight:900;line-height:1.2;color:#fff}
+.bandeau-discipline-cat{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:999px;background:#f2762e;color:#fff;font-size:.82rem;font-weight:800;line-height:1.35}
+.tuile-discipline{min-height:98px;padding:12px 6px;font-size:.95rem;font-weight:700;border-width:2px}
+.tuile-discipline .sport-icone{font-size:1.85rem;background:#fff;border-radius:12px;padding:6px 8px;line-height:1}
+.tuile-discipline .discipline-nom{font-weight:900;color:#fff;line-height:1.2;overflow-wrap:break-word}
+.tuile-discipline.actif{border-color:#f2762e;background:#451a03;box-shadow:0 0 0 2px rgba(242,118,46,.45)}
+.onglet{font-weight:800}
+.arena-sous .onglet{font-size:1rem;font-weight:900}
+.record-discipline{margin:0 0 16px}
+.record-discipline .row{margin:0}
+@media(max-width:420px){.bandeau-discipline{gap:10px;padding:10px 12px}.bandeau-discipline-icone{width:42px;height:42px;font-size:1.5rem}.bandeau-discipline-nom{font-size:1.08rem}}
