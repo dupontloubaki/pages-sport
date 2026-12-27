@@ -128,11 +128,11 @@ function initRegional(cfg){
   '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div>'+
   '<p><button class="calsaison" id="'+cfg.zone+'-calprochain"></button></p>'+
   '<p class="muted" id="'+cfg.zone+'-calmsg">Les données régionales ne contiennent que la prochaine journée : le bouton ajoute le prochain match programmé de ton équipe favorite, pas toute la saison. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.</p></section>'+
-  '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
-  '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
   '<section class="card"><h2>Calendrier · prochaine journée</h2>'+
   '<p><button class="caltout" id="'+cfg.zone+'-caltous"></button></p>'+
   '<p class="muted" id="'+cfg.zone+'-caltousmsg">Un seul fichier avec tous les matchs programmés disponibles de cet onglet, toutes poules confondues. Les données régionales ne contiennent pas toute la saison : seulement la prochaine journée et les retards affichés. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>'+
+  '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
+  '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreres"></h2><div id="'+cfg.zone+'-resultats"></div></section>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreprog"></h2><div id="'+cfg.zone+'-programme"></div></section>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titrecl"></h2><div id="'+cfg.zone+'-classement"></div></section>'+
@@ -288,3 +288,59 @@ async function calSaisonScoreboard(cfg){
   zone.textContent='❌ Récupération impossible pour le moment, aucun fichier créé. Réessaie dans un instant.';
  }
  btn.disabled=false;btn.textContent=libelle}
+
+
+/* --- Textes explicatifs derrière un bouton ⓘ (demande Ben, 27 déc. 2026) ---
+   Les longs paragraphes explicatifs sont repliés : seul un petit ⓘ reste
+   visible, au tap le texte s'affiche, au second tap il se referme.
+   Rien n'est perdu : le paragraphe d'origine devient le panneau dépliant.
+   Les messages de statut (✅ / ❌ après un téléchargement calendrier)
+   se réaffichent tout seuls pour rester visibles. */
+function estExplicatif(el){
+ if(!el||el.dataset.infoFait)return false;
+ if(el.id==='msg'||el.id==='majdate')return false;
+ if(el.id&&el.id.startsWith('favcompte-'))return false;
+ const texte=(el.textContent||'').trim();
+ if(texte.length<110)return false;
+ if(/^(✅|❌|Chargement|Récupération)/.test(texte))return false;
+ return true}
+function transformerExplications(racine){
+ const cibles=[];
+ if(racine.nodeType===1&&racine.matches&&racine.matches('p.muted,p[data-info]'))cibles.push(racine);
+ if(racine.querySelectorAll)cibles.push(...racine.querySelectorAll('p.muted,p[data-info]'));
+ for(const el of cibles){
+  if(!estExplicatif(el))continue;
+  el.dataset.infoFait='1';
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='info-btn';btn.textContent='ⓘ';
+  btn.setAttribute('aria-expanded','false');
+  btn.setAttribute('aria-label','Afficher l\u2019explication');
+  btn.title='Explication';
+  const ligne=document.createElement('div');ligne.className='info-ligne';
+  el.parentNode.insertBefore(ligne,el);
+  ligne.appendChild(btn);
+  el.classList.add('info-panel');el.hidden=true;
+  ligne.appendChild(el);
+  btn.addEventListener('click',()=>{
+   const ouvrir=el.hidden;
+   el.hidden=!ouvrir;
+   btn.setAttribute('aria-expanded',String(ouvrir));
+   btn.setAttribute('aria-label',ouvrir?'Masquer l\u2019explication':'Afficher l\u2019explication')});
+ }}
+function demarrerInfos(){
+ transformerExplications(document.body);
+ const obs=new MutationObserver(mutations=>{
+  for(const m of mutations){
+   if(m.type==='childList')m.addedNodes.forEach(n=>{if(n.nodeType===1)transformerExplications(n)});
+   if(m.type==='characterData'||(m.type==='childList'&&m.target.classList&&m.target.classList.contains('info-panel'))){
+    const el=m.type==='characterData'?m.target.parentElement:m.target;
+    if(el&&el.classList&&el.classList.contains('info-panel')&&el.hidden){
+     const texte=(el.textContent||'').trim();
+     if(/^(✅|❌)/.test(texte)){el.hidden=false;
+      const btn=el.parentElement.querySelector('.info-btn');
+      if(btn){btn.setAttribute('aria-expanded','true');
+       btn.setAttribute('aria-label','Masquer l\u2019explication')}}}}
+  }});
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrerInfos);
+else demarrerInfos();
