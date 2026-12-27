@@ -97,3 +97,21 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 #sports[data-nb="13"],#sports[data-nb="14"],#sports[data-nb="15"],#sports[data-nb="16"],#sports[data-nb="17"],#sports[data-nb="18"],#sports[data-nb="19"],#sports[data-nb="20"]{grid-template-columns:repeat(4,minmax(0,1fr))}
 #sports[data-nb="13"] .sportcard a.btn,#sports[data-nb="14"] .sportcard a.btn,#sports[data-nb="15"] .sportcard a.btn,#sports[data-nb="16"] .sportcard a.btn,#sports[data-nb="17"] .sportcard a.btn,#sports[data-nb="18"] .sportcard a.btn,#sports[data-nb="19"] .sportcard a.btn,#sports[data-nb="20"] .sportcard a.btn{min-height:76px;font-size:.85rem;padding:8px 4px}
 #sports .sportcard:last-child{grid-column:auto}
+
+
+/* Pavé filtres cyclisme compact (v72) */
+#filtres-cyclisme{padding:10px 12px;margin:10px 0}
+#filtres-cyclisme h2{font-size:1.05rem;margin:0 0 4px}
+#filtres-cyclisme .info-ligne{margin:2px 0}
+#filtres-cyclisme .filtres-cyclisme{grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+#filtres-cyclisme .filtres-cyclisme>div{min-width:0}
+#filtres-cyclisme .filtres-cyclisme label{font-size:.9rem;margin-bottom:3px}
+#filtres-cyclisme .filtres-cyclisme input[type="search"]{min-height:42px;padding:8px 9px;font-size:.95rem}
+#filtres-cyclisme .filtreliste{max-height:176px;margin-top:6px}
+#filtres-cyclisme .favitem{min-height:40px;padding:8px 9px;font-size:.92rem}
+#filtres-cyclisme>p{margin:6px 0}
+#filtres-cyclisme .filtre-effacer{min-height:40px;padding:7px 14px;font-size:.9rem}
+#resultat-filtres>p{margin:4px 0}
+#resultat-filtres h3{font-size:1rem;margin:10px 0 4px}
+#resultat-filtres .row{padding:5px 0}
+#resultat-filtres .calbtn{padding:6px 12px;font-size:.88rem}

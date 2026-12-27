@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Tennis · ATP et WTA · L'Arena de Ben">
-<title>Tennis · ATP et WTA · L'Arena de Ben</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=71"></head><body>
+<title>Tennis · ATP et WTA · L'Arena de Ben</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=72"></head><body>
 <header><h1 class="titre-principal">🎾 Tennis · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html">Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html" selected>Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html">Cyclisme</option><option value="water-polo.html">Water-polo</option><option value="boxe.html">Boxe</option><option value="mma.html">MMA</option></select></label></nav></header>
 <div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
 <main><p class="majbar"><span class="muted" id="majdate">Données du 26 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
@@ -7,7 +7,7 @@
 <div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-atp">🎾 ATP</button><button class="onglet onglet-6nations" data-cible="bloc-wta">🎾 WTA</button></div>
 <div id="bloc-atp"></div><div id="bloc-wta" hidden></div>
 <p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page. Les horaires des matchs à venir ne sont affichés que lorsqu'ESPN les donne comme confirmés.</p></main>
-<script src="commun.js?v=71"></script><script>
+<script src="commun.js?v=72"></script><script>
 const TOURS={atp:{nom:'ATP',bloc:'bloc-atp',favCle:'fav-tennis-atp',charge:false,donnees:null},
 wta:{nom:'WTA',bloc:'bloc-wta',favCle:'fav-tennis-wta',charge:false,donnees:null}};
 let tourActif='atp';
@@ -104,7 +104,7 @@ function afficherTour(t){
   const remplir=()=>{const q=sansAccent(champ?champ.value.trim():'');
    const filtres=q?joueurs.filter(j=>sansAccent(j.valeur+' '+j.affiche).includes(q)):joueurs;
    if(compte)compte.textContent=q?(filtres.length?filtres.length+' résultat'+(filtres.length>1?'s':'')+' pour « '+champ.value.trim()+' » : touche un nom pour le choisir comme favori.':'Aucun joueur trouvé pour « '+champ.value.trim()+' ».'):'Joueurs en ordre alphabétique par nom de famille ('+joueurs.length+') : touche un nom pour le choisir comme favori.';
-   const aucun=q?'':'<button type="button" class="favitem'+(!fav?' choisi':'')+'" data-valeur=""><span>Aucun favori</span>'+(!fav?'<span>⭐</span>':'')+'</button>';
+   const aucun='<button type="button" class="favitem'+(!fav?' choisi':'')+'" data-valeur=""><span>Aucun favori</span>'+(!fav?'<span>⭐</span>':'')+'</button>';
    liste.innerHTML=aucun+(filtres.length?filtres.map(j=>'<button type="button" class="favitem'+(j.valeur===fav?' choisi':'')+'" data-valeur="'+esc(j.valeur)+'"><span><b>'+esc(j.nom)+'</b>, '+esc(j.prenom)+'</span><span class="muted">n° '+j.rang+(j.valeur===fav?' ⭐':'')+'</span></button>').join(''):'<p class="muted" style="padding:.6rem">Aucun résultat. Efface la recherche pour revoir toute la liste alphabétique.</p>');
    liste.querySelectorAll('.favitem').forEach(b=>b.onclick=()=>{setFav(cfg.favCle,b.dataset.valeur);afficherTour(t)})};
   if(champ)champ.oninput=remplir;
