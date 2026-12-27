@@ -110,7 +110,7 @@ function ligneRegional(m,fav,competition,dureeMin){
 function evenementRegional(m,competition,dureeMin){
  const ev={uid:'regional-'+calSlug((competition||'')+'-'+m[0]+'-'+m[1]+'-'+m[3])+'@pages-sport.ben',
   titre:m[1]+' – '+m[3],dureeMin:dureeMin||120,
-  description:(competition||'Championnat régional')+'\nSource : L’Arena de Ben, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
+  description:(competition||'Championnat régional')+'\nSource : Kaya Sports, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
  if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
  return ev}
 function initRegional(cfg){
@@ -216,7 +216,7 @@ function parisVersUTC(iso,heure){
   utc+=cible-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)}
  return new Date(utc)}
 function calICS(evenements,nomCalendrier){
- const lignes=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//L’Arena de Ben//Calendrier//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ const lignes=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kaya Sports//Calendrier//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
  if(nomCalendrier)lignes.push('X-WR-CALNAME:'+calEchapper(nomCalendrier));
  const stamp=calDT(new Date());
  for(const ev of evenements){
@@ -251,7 +251,7 @@ function calEvenementESPN(e,competition,dureeMin,chaine){
  const ch=chaine||channels(c);
  return {uid:calSlug(competition)+'-'+e.id+'@pages-sport.ben',titre:titre,
   debut:new Date(e.date),dureeMin:dureeMin||120,
-  description:competition+(ch?'\n📺 '+ch:'')+'\nSource : L’Arena de Ben (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
+  description:competition+(ch?'\n📺 '+ch:'')+'\nSource : Kaya Sports (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
   lieu:(c.venue&&c.venue.fullName)||''}}
 async function calBalayerScoreboard(path,finISO,progres){
  const dates=[];let d=new Date();d.setUTCHours(12,0,0,0);
@@ -399,7 +399,7 @@ function initRegionalEvenements(cfg){
    if(clubsS.length)h+='<h3>Clubs / équipes</h3>'+clubsS.map(x=>'<div class="row'+(x===favRegion?' favrow':'')+'"><span>'+esc(x)+'</span></div>').join('');
    if(s.evenements&&s.evenements.length){h+='<h3>Événements datés</h3>';
     for(const e of s.evenements){
-     const ev={uid:'reg-'+calSlug(cfg.titre+'-'+e[0]+'-'+e[2])+'@pages-sport.ben',titre:e[2],dureeMin:cfg.dureeMin||180,description:cfg.titre+(e[4]?'\n'+e[4]:'')+'\nSource : L\u2019Arena de Ben, données du '+cfg.date+'. Un report ultérieur ne mettra pas l\u2019événement à jour tout seul.',lieu:e[3]||''};
+     const ev={uid:'reg-'+calSlug(cfg.titre+'-'+e[0]+'-'+e[2])+'@pages-sport.ben',titre:e[2],dureeMin:cfg.dureeMin||180,description:cfg.titre+(e[4]?'\n'+e[4]:'')+'\nSource : Kaya Sports, données du '+cfg.date+'. Un report ultérieur ne mettra pas l\u2019événement à jour tout seul.',lieu:e[3]||''};
      if(e[1])ev.debut=parisVersUTC(e[0],e[1]);else ev.jourEntier=e[0];
      h+='<div class="row"><span>'+esc(e[2])+(e[4]?'<br><span class="muted">'+esc(e[4])+'</span>':'')+'</span><span class="muted">'+fmtISO(e[0])+(e[1]?' · '+esc(e[1]):'')+(e[3]?'<br>'+esc(e[3]):'')+'</span></div>'+calBouton(ev);
     }}
@@ -513,6 +513,15 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(d.clubs&&d.clubs.length)h+='<h3>Clubs / équipes en vue</h3>'+d.clubs.map(c=>'<div class="row"><span>'+esc(c)+'</span></div>').join('');
    if(d.note)h+='<p class="muted">'+esc(d.note)+'</p>';
   }
+  const detail=(window.ARENA_REGIONAL_DETAIL&&ARENA_REGIONAL_DETAIL[sport]&&ARENA_REGIONAL_DETAIL[sport][nom])||null;
+  if(detail&&detail.poules&&detail.poules.length){
+   const zoneId='regdetail-'+sport+'-'+calSlug(nom);
+   h+='<div id="'+zoneId+'"></div>';
+   if(detail.limite)h+='<p class="muted">'+esc(detail.limite)+'</p>';
+   sec.innerHTML=h;sec.hidden=true;cont.regional.appendChild(sec);
+   initRegional({zone:zoneId,data:detail,favCle:'fav-'+sport+'-'+calSlug(nom),favDefaut:detail.favDefaut,titre:nom+' · '+(sport==='foot'?'Foot':'Rugby'),dureeMin:120});
+   return sec;
+  }
   h+='<p class="muted">Classements, résultats et prochains matchs détaillés pas encore relevés pour cette région dans les données du 27 décembre 2026 : aucun faux classement affiché. Hauts-de-France et Île-de-France sont complets ; les autres régions seront relevées sport par sport.</p>';
   sec.innerHTML=h;sec.hidden=true;cont.regional.appendChild(sec);return sec;
  }
@@ -539,16 +548,35 @@ document.addEventListener('DOMContentLoaded',()=>{
  function appliquerRegional(){
   if(!tuilesRegions)return;
   const regs=toutesLesRegions();
+  /* Sections réelles créées après les tuiles (ex. tennis) : elles remplacent
+     la section synthétique de même région, jamais affichées en plus. */
+  sectionsRegionales().forEach(r=>{
+   const i=regs.findIndex(x=>x.label===r.label);
+   if(i>=0&&regs[i].el!==r.el){if(regs[i].synthetique&&regs[i].el)regs[i].el.hidden=true;regs[i]={label:r.label,el:r.el}}
+  });
   tuilesRegions.hidden=regionalChoix!==null;
   retourRegions.hidden=regionalChoix===null;
   regs.forEach((r,i)=>{if(r.el)r.el.hidden=regionalChoix!==i});
-  entetesRegionales().forEach(el=>{el.hidden=regionalChoix===null});
+  /* Filet de sécurité : toute carte région (titre ⭐ + nom de région)
+     autre que la région choisie reste masquée, où qu'elle soit. */
+  const choisie=regionalChoix===null?null:regs[regionalChoix].label;
+  cont.regional.querySelectorAll('section').forEach(sec=>{
+   const h=sec.querySelector(':scope > h2');if(!h)return;
+   const label=h.textContent.trim().replace(/^⭐\s*/,'');
+   if(REGIONS_FR.indexOf(label)>=0)sec.hidden=label!==choisie;
+  });
+  entetesRegionales().forEach(el=>{
+   const h=el.querySelector(':scope > h2');
+   const label=h?h.textContent.trim().replace(/^⭐\s*/,''):'';
+   if(REGIONS_FR.indexOf(label)>=0)return; /* déjà réglé ci-dessus */
+   el.hidden=regionalChoix===null;
+  });
   const bar=cont.regional.querySelector('.arena-sous');if(bar)bar.hidden=true;
  }
  function construireTuilesRegional(){
   const regs=toutesLesRegions();if(!regs.length)return;
   tuilesRegions=document.createElement('div');tuilesRegions.className='tuiles-regions';
-  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Choisis ta région pour voir ses équipes. Hauts-de-France et Île-de-France complets, autres régions relevées au fur et à mesure.</p><p><label>Rechercher une région<br><input type="search" class="recherche-region" placeholder="Ex. Bretagne" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p>';
+  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Choisis ta région pour voir ses équipes, ses classements, ses résultats et ses prochains matchs.</p><p><label>Rechercher une région<br><input type="search" class="recherche-region" placeholder="Ex. Bretagne" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p>';
   const grille=document.createElement('div');grille.className='grille-regions';
   regs.forEach((r,i)=>{
    const b=document.createElement('button');b.type='button';b.className='tuile-region';b.dataset.region=i;
