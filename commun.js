@@ -13,9 +13,11 @@ async function scoreboardDays(path,offsets){const all=[];let ok=0;
  const futur=ev.filter(e=>!e.status.type.completed&&e.status.type.state!=='in').map(e=>new Date(e.date).getTime());
  window.__prochainMatch=futur.length?Math.min(...futur):null;return ev}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
-function ouvrirCanal(){const web='https://www.canalplus.com/live/';
- if(/Android/i.test(navigator.userAgent)){location.href='intent://www.canalplus.com/live/#Intent;scheme=https;package=com.canal.android.canal;S.browser_fallback_url='+encodeURIComponent(web)+';end'}
- else window.open(web,'_blank','noopener')}
+/* Canal+ : pas de lien profond direct fiable documenté pour l'application (l'intent forcé
+   ouvrait l'accueil de l'appli, signalé par Ben le 27 déc. 2026). On ouvre la page direct
+   officielle : Android peut la router vers l'application via son App Link www.canalplus.com,
+   sinon le direct se lance dans le navigateur. */
+function ouvrirCanal(){window.open('https://www.canalplus.com/live/','_blank','noopener')}
 /* Chaînes officielles vérifiées le 27 décembre 2026 : aucun lien inventé, absent = pas de bouton. */
 const CHAINES_LIVE=[[/canal\+/i,'Canal+',null],[/ligue ?1\+/i,'Ligue 1+','https://plus.ligue1.com/'],[/bein/i,'beIN SPORTS','https://www.beinsports.com/france/'],[/prime video/i,'Prime Video','https://www.primevideo.com/'],[/france ?2|france ?3|france t[ée]l[ée]visions|france\.tv/i,'france.tv','https://www.france.tv/sport/'],[/eurosport/i,'Eurosport','https://www.eurosport.fr/'],[/dazn/i,'DAZN','https://www.dazn.com/fr-FR/home'],[/rmc sport/i,'RMC Sport','https://rmcsport.bfmtv.com/']];
 function infoChaine(chaine){const c=String(chaine||'');for(const [re,nom,url] of CHAINES_LIVE)if(re.test(c))return{nom,url};return null}
@@ -865,11 +867,11 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
        trouves.set('Tennis|'+(info?info.nom:''),{sport:'Tennis',chaine});}
    }})());
    await Promise.allSettled(jobs);
-   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=105">🔴 Matchs en direct</a>';return}
+   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=106">🔴 Matchs en direct</a>';return}
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=105">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=105#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=106">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=106#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){/* en cas d'échec, le bouton Matchs en direct reste */}
   majDirectEnCours=false;
  }
@@ -881,7 +883,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   let dz=document.querySelector('.direct-zone');
   if(!dz){
    dz=document.createElement('div');dz.className='direct-zone';
-   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=105">🔴 Matchs en direct</a>';
+   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=106">🔴 Matchs en direct</a>';
    contact.parentNode.insertBefore(dz,contact.nextSibling);
   }
   majBoutonsDirect(dz);
