@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Régional · Tennis · L'Arena de Ben">
+<title>Régional · Tennis · L'Arena de Ben</title><link rel="icon" href="icone-tennis.svg"><link rel="apple-touch-icon" href="icone-tennis.svg"><link rel="stylesheet" href="style.css?v=80"></head><body>
+<header><h1 class="titre-principal">⭐ Régional · Tennis · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><a class="retour-accueil" href="tennis.html">← Tennis</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html">Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html" selected>Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html">Cyclisme</option><option value="water-polo.html">Water-polo</option><option value="boxe.html">Boxe</option><option value="mma.html">MMA</option><option value="athletisme.html">Athlétisme</option><option value="coupe-du-monde.html">Coupe du monde</option><option value="coupe-europe.html">Coupe d'Europe</option><option value="jeux-olympiques.html">Jeux olympiques</option></select></label></nav></header>
+<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
+<main><p><button type="button" class="bouton-regional" data-regional="regional">⭐ Régional</button></p><p class="majbar"><span class="muted" id="majdate">Données du 26 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
+<p class="muted" id="msg">Récupération des données…</p>
+<div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-atp">🎾 ATP</button><button class="onglet onglet-6nations" data-cible="bloc-wta">🎾 WTA</button></div>
+<div id="bloc-atp"></div><div id="bloc-wta" hidden></div>
+<p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page. Les horaires des matchs à venir ne sont affichés que lorsqu'ESPN les donne comme confirmés.</p><div id="regional" hidden><div id="regzone"></div></div></main>
+<script src="commun.js?v=80"></script><script>
+const TOURS={atp:{nom:'ATP',bloc:'bloc-atp',favCle:'fav-tennis-atp',charge:false,donnees:null},
+wta:{nom:'WTA',bloc:'bloc-wta',favCle:'fav-tennis-wta',charge:false,donnees:null}};
+let tourActif='atp';
+function squelette(t){return `<section class="card fav"><div class="big" id="favtitre-${t}">⭐ Mon joueur favori</div><p><label>Rechercher un joueur par nom : <input type="search" id="recherchefav-${t}" placeholder="Tape quelques lettres, ex. fils…" autocomplete="off" style="width:100%;max-width:100%;box-sizing:border-box;padding:.6rem;font-size:1rem"></label></p><p class="muted" id="favcompte-${t}">Joueurs en ordre alphabétique par nom de famille : touche un nom pour le choisir comme favori.</p><div class="favliste" id="listefav-${t}" role="listbox" aria-label="Choix du joueur favori ${TOURS[t].nom}, ordre alphabétique"><p class="muted" style="padding:.6rem">Chargement…</p></div><div id="favmatchs-${t}"><p class="muted">Chargement…</p></div></section>
+<section class="card"><h2>En direct et résultats récents</h2><div id="resultats-${t}">Chargement…</div></section>
+<section class="card"><h2>Prochains matchs</h2><div id="programme-${t}">Chargement…</div></section>
+<section class="card"><h2>Tournois en cours et à venir</h2><div id="tournois-${t}">Chargement…</div></section>
+<section class="card"><h2>Classement ${TOURS[t].nom}</h2><div id="classement-${t}">Chargement…</div></section>`}
+for(const t in TOURS)$(TOURS[t].bloc).innerHTML=squelette(t);
+function nomJoueur(c){return (c.athlete&&c.athlete.displayName)||''}
+function setsScore(comp){
+ const a=comp.competitors[0],b=comp.competitors[1];
+ const la=a.linescores||[],lb=b.linescores||[];
+ const n=Math.max(la.length,lb.length);if(!n)return '';
+ const parts=[];
+ for(let i=0;i<n;i++){const va=la[i]?la[i].value:null,vb=lb[i]?lb[i].value:null;
+  if(va===null&&vb===null)continue;
+  const cls=va===vb?'draw':(va>vb?'win':'loss');
+  let s=(va===null?'–':va)+'-'+(vb===null?'–':vb);
+  const tb=(la[i]&&la[i].tiebreak!==undefined)?la[i].tiebreak:((lb[i]&&lb[i].tiebreak!==undefined)?lb[i].tiebreak:null);
+  if(tb!==null&&tb!==undefined)s+=' ('+tb+')';
+  parts.push('<b class="'+cls+'">'+esc(s)+'</b>')}
+ return parts.join(' ')}
+function estFav(t,comp){const fav=getFav(TOURS[t].favCle,'');return !!fav&&comp.competitors.some(c=>nomJoueur(c)===fav)}
+function ligneMatch(t,m){
+ const comp=m.comp,etat=comp.status.type.state,done=comp.status.type.completed,live=etat==='in';
+ const noms=comp.competitors.map(c=>esc(nomJoueur(c))).join(' – ');
+ const score=(done||live)?setsScore(comp):'';
+ const ch=channels(comp);
+ let quand;
+ if(live)quand='🔴 En direct';
+ else if(done)quand=fmtD(new Date(comp.date));
+ else if(comp.timeValid)quand=fmtD(new Date(comp.date))+' · '+fmtT(new Date(comp.date));
+ else quand=fmtD(new Date(comp.date))+' · horaire à confirmer';
+ let badge='';const fav=getFav(TOURS[t].favCle,'');
+ if(done&&fav){const idx=comp.competitors.findIndex(c=>nomJoueur(c)===fav);
+  if(idx>=0)badge=' <b class="'+(comp.competitors[idx].winner?'win':'loss')+' badge">'+(comp.competitors[idx].winner?'VICTOIRE':'DÉFAITE')+'</b>'}
+ let cal='';
+ if(!done&&!live&&comp.timeValid&&new Date(comp.date).getTime()>Date.now()){
+  cal=calBouton({uid:'tennis-'+t+'-'+comp.id+'@pages-sport.ben',
+   titre:comp.competitors.map(c=>nomJoueur(c)).join(' – '),
+   debut:new Date(comp.date),dureeMin:120,
+   description:'Tennis '+TOURS[t].nom+' · '+m.tournoi+(m.rang?' · '+m.rang:'')+(ch?'\n📺 '+ch:'')+'\nSource : L’Arena de Ben (données ESPN). Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.',
+   lieu:(comp.venue&&comp.venue.fullName)||''})}
+ const hl=estFav(t,comp);
+ return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${noms}${badge}<br><span class="muted">${esc(m.tournoi)}${m.rang?' · '+esc(m.rang):''}</span>${score?'<br>'+score:''}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${quand}</span></div>${cal}`}
+function dateParisISO(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+async function chargerTour(t){
+ const cfg=TOURS[t];
+ const offsets=[null,7,14,21,28];
+ const urls=offsets.map(o=>'https://site.api.espn.com/apis/site/v2/sports/tennis/'+t+'/scoreboard'+(o===null?'':'?dates='+ymd(new Date(Date.now()+o*864e5))));
+ const [sbRes,rankRes]=await Promise.allSettled([
+  Promise.allSettled(urls.map(u=>getJSON(u))),
+  getJSON('https://site.api.espn.com/apis/site/v2/sports/tennis/'+t+'/rankings')]);
+ if(sbRes.status!=='fulfilled'||!sbRes.value.some(r=>r.status==='fulfilled'))throw new Error('scoreboard');
+ const tournoisParId=new Map();
+ for(const r of sbRes.value){if(r.status!=='fulfilled')continue;
+  for(const e of (r.value.events||[]))if(!tournoisParId.has(e.id))tournoisParId.set(e.id,e)}
+ const tournois=[...tournoisParId.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ const matchs=[];
+ for(const e of tournois)for(const g of (e.groupings||[])){
+  const type=(g.grouping&&g.grouping.displayName)||'';
+  if(!/Singles/i.test(type))continue;
+  for(const comp of (g.competitions||[])){
+   const noms=comp.competitors.map(nomJoueur);
+   if(noms.length<2||noms.some(n=>!n||n==='TBD'))continue;
+   matchs.push({comp:comp,tournoi:e.name,rang:(comp.round&&comp.round.displayName)||''})}}
+ matchs.sort((a,b)=>a.comp.date.localeCompare(b.comp.date));
+ const ranks=(rankRes.status==='fulfilled'&&rankRes.value.rankings&&rankRes.value.rankings[0])?rankRes.value.rankings[0].ranks:[];
+ cfg.donnees={tournois:tournois,matchs:matchs,ranks:ranks};
+ cfg.charge=true;
+ afficherTour(t);
+ const live=matchs.some(m=>m.comp.status.type.state==='in');
+ if(t===tourActif){window.__matchEnCours=live;
+  const futur=matchs.filter(m=>m.comp.status.type.state==='pre'&&m.comp.timeValid).map(m=>new Date(m.comp.date).getTime()).filter(x=>x>Date.now());
+  window.__prochainMatch=futur.length?Math.min(...futur):null}
+ if(rankRes.status!=='fulfilled')throw new Error('rankings');
+}
+function afficherTour(t){
+ const cfg=TOURS[t],d=cfg.donnees;if(!d)return;
+ const fav=getFav(cfg.favCle,'');
+ $('favtitre-'+t).textContent='⭐ '+(fav||'Mon joueur favori');
+ if(d.ranks.length){
+  const sansAccent=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const nomsChinois=['wang','zhang','li','liu','chen','yang','huang','zhou','wu','xu','sun','hu','zhu','gao','lin','he','guo','ma','luo','liang','song','zheng','xie','han','tang','feng','yu','dong','xiao','cheng','cao','yuan','deng','fu','shen','zeng','peng','lu','su','jiang','cai','jia','ding','wei','xue','ye','yan','pan','du','dai','xia','zhong','tian','ren','fan','fang','shi','yao','tan','liao','zou','xiong','jin','hao','kong','bai','cui','kang','mao','qiu','qin','gu','hou','shao','meng','long','wan','duan','lei','qian','yin','yi','chang','mo','lai','gong','wen'];
+  const joueurs=d.ranks.slice(0,100).map(r=>{
+   let prenom=(r.athlete.firstName||'').trim(),nom=(r.athlete.lastName||'').trim();
+   if(!nom){const mots=r.athlete.displayName.trim().split(/\s+/);nom=mots[mots.length-1];prenom=mots.slice(0,-1).join(' ')}
+   if(nomsChinois.includes(sansAccent(prenom))&&!nomsChinois.includes(sansAccent(nom))){const tmp=prenom;prenom=nom;nom=tmp}
+   return {valeur:r.athlete.displayName,nom:nom,prenom:prenom,rang:r.current,
+    affiche:nom+', '+prenom,cle:sansAccent(nom)+' '+sansAccent(prenom)}})
+   .sort((a,b)=>a.cle.localeCompare(b.cle,'fr'));
+  const champ=$('recherchefav-'+t),liste=$('listefav-'+t),compte=$('favcompte-'+t);
+  const remplir=()=>{const q=sansAccent(champ?champ.value.trim():'');
+   const filtres=q?joueurs.filter(j=>sansAccent(j.valeur+' '+j.affiche).includes(q)):joueurs;
+   if(compte)compte.textContent=q?(filtres.length?filtres.length+' résultat'+(filtres.length>1?'s':'')+' pour « '+champ.value.trim()+' » : touche un nom pour le choisir comme favori.':'Aucun joueur trouvé pour « '+champ.value.trim()+' ».'):'Joueurs en ordre alphabétique par nom de famille ('+joueurs.length+') : touche un nom pour le choisir comme favori.';
+   const aucun='<button type="button" class="favitem'+(!fav?' choisi':'')+'" data-valeur=""><span>Aucun favori</span>'+(!fav?'<span>⭐</span>':'')+'</button>';
+   liste.innerHTML=aucun+(filtres.length?filtres.map(j=>'<button type="button" class="favitem'+(j.valeur===fav?' choisi':'')+'" data-valeur="'+esc(j.valeur)+'"><span><b>'+esc(j.nom)+'</b>, '+esc(j.prenom)+'</span><span class="muted">n° '+j.rang+(j.valeur===fav?' ⭐':'')+'</span></button>').join(''):'<p class="muted" style="padding:.6rem">Aucun résultat. Efface la recherche pour revoir toute la liste alphabétique.</p>');
+   liste.querySelectorAll('.favitem').forEach(b=>b.onclick=()=>{setFav(cfg.favCle,b.dataset.valeur);afficherTour(t)})};
+  if(champ)champ.oninput=remplir;
+  remplir();
+ }
+ const favMatchs=fav?d.matchs.filter(m=>estFav(t,m.comp)):[];
+ const favDone=favMatchs.filter(m=>m.comp.status.type.completed).slice(-2);
+ const favNext=favMatchs.filter(m=>!m.comp.status.type.completed).slice(0,2);
+ $('favmatchs-'+t).innerHTML=fav?([...favDone,...favNext].map(m=>ligneMatch(t,m)).join('')||'<p class="muted">Aucun match récent ou à venir pour '+esc(fav)+' dans les tournois affichés.</p>'):'<p class="muted">Choisis un joueur : ses matchs seront mis en avant ici et dans les listes.</p>';
+ const live=d.matchs.filter(m=>m.comp.status.type.state==='in');
+ const done=d.matchs.filter(m=>m.comp.status.type.completed).slice(-15).reverse();
+ $('resultats-'+t).innerHTML=(live.length||done.length)?[...live,...done].map(m=>ligneMatch(t,m)).join(''):'Aucun résultat récent dans les tournois affichés.';
+ const next=d.matchs.filter(m=>m.comp.status.type.state==='pre'&&new Date(m.comp.date).getTime()>Date.now()-6*3600e3).slice(0,20);
+ $('programme-'+t).innerHTML=next.length?next.map(m=>ligneMatch(t,m)).join(''):'<p class="muted">Aucun match à venir avec joueurs connus pour le moment. Les prochains tournois sont ci-dessous ; les affiches apparaîtront ici dès qu\'ESPN les publiera.</p>';
+ const maintenant=Date.now();
+ const aVenir=d.tournois.filter(e=>new Date(e.endDate||e.date).getTime()>=maintenant).slice(0,8);
+ $('tournois-'+t).innerHTML=aVenir.length?aVenir.map(e=>{
+  const debut=new Date(e.date),fin=new Date(e.endDate||e.date);
+  const enCours=debut.getTime()<=maintenant;
+  const lieu=(e.venue&&e.venue.fullName)||'';
+  const cal=enCours?'':calBouton({uid:'tennis-tournoi-'+t+'-'+e.id+'@pages-sport.ben',
+   titre:'🎾 '+e.name+' ('+cfg.nom+')',jourEntier:dateParisISO(debut),
+   description:'Tournoi de tennis '+cfg.nom+' · '+e.name+'\nSource : L’Arena de Ben (données ESPN).',
+   lieu:lieu});
+  return `<div class="row"><span><b>${esc(e.name)}</b>${lieu?'<br><span class="muted">'+esc(lieu)+'</span>':''}</span><span class="muted">${enCours?'🔴 En cours':'Du '+fmtD(debut)}<br>au ${fmtD(fin)}</span></div>${cal}`}).join('')
+  :'<p class="muted">Aucun tournoi en cours ou à venir dans les trois prochaines semaines selon ESPN.</p>';
+ if(d.ranks.length){
+  const top=d.ranks.slice(0,30);
+  const favRank=fav?d.ranks.find(r=>r.athlete.displayName===fav):null;
+  const lignes=top.map(r=>`<tr class="${r.athlete.displayName===fav?'hl':''}"><td>${r.current}</td><td>${esc(r.athlete.displayName)}</td><td class="n"><b>${Math.round(r.points).toLocaleString('fr-FR')}</b></td></tr>`).join('');
+  const extra=(favRank&&favRank.current>30)?`<tr class="hl"><td>${favRank.current}</td><td>${esc(favRank.athlete.displayName)}</td><td class="n"><b>${Math.round(favRank.points).toLocaleString('fr-FR')}</b></td></tr>`:'';
+  $('classement-'+t).innerHTML='<table><tr><th>#</th><th>Joueur</th><th class="n">Points</th></tr>'+lignes+extra+'</table><p class="muted">Top 30 ESPN, récupéré à l\'ouverture de la page.</p>';
+ }else $('classement-'+t).innerHTML='<p class="err">Classement impossible à récupérer pour le moment.</p>';
+}
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));
+ for(const t in TOURS)$(TOURS[t].bloc).hidden=TOURS[t].bloc!==b.dataset.cible;
+ tourActif=b.dataset.cible==='bloc-wta'?'wta':'atp';
+ if(!TOURS[tourActif].charge)refreshAll(jobs);
+ else afficherTour(tourActif)});
+const jobs=[()=>chargerTour(tourActif)];
+$('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);
+
+initRegionalEvenements({"zone": "regzone", "titre": "Régional · Tennis", "date": "27 décembre 2026", "source": "Ligue Hauts-de-France de tennis, Ligue Île-de-France FFT, clubs UST Tourcoing et Pontault-Combault UMS", "favCle": "fav-regional-tennis", "favDefaut": "Union Sportive Tourquennoise Tennis", "dureeMin": 240, "sections": [{"titre": "⭐ Hauts-de-France", "note": "Championnat régional par équipes Seniors 2027 : divisions DQDN, DR1 à DR4 messieurs et DQDN, DR1, DR2 dames. Poules pas encore diffusées au 27 décembre 2026 (diffusion DQDN le 18 janvier 2027, autres divisions le 19 février 2027) : aucun classement inventé.", "clubs": ["Union Sportive Tourquennoise Tennis"], "evenements": [["2027-03-20", "", "Tournoi adulte U.S. Tourcoing", "Tourcoing", "Senior, moquette, jusqu'au 11 avril 2027"], ["2027-04-11", "", "Championnat régional Seniors messieurs, journée 1", "Hauts-de-France", "Puis 2, 23, 30 mai et 13 juin 2027"], ["2027-04-18", "", "Championnat régional Seniors dames, journée 1", "Hauts-de-France", "Puis 6, 16 mai, 6 et 20 juin 2027"], ["2027-05-06", "", "Championnat individuel Seniors / Seniors+", "Marcq-en-Barœul", "Du 6 au 9 mai 2027"]]}, {"titre": "⭐ Île-de-France", "note": "Prénationale Seniors 2027 : messieurs 30 équipes en 5 poules de 6, dames 24 équipes en 4 poules de 6, composition nominative des poules non publiée au 27 décembre 2026.", "clubs": ["Pontault-Combault UMS Tennis"], "evenements": [["2027-02-18", "", "TMC Femmes et Hommes 15/4-15/1", "Pontault-Combault", "18-19 février 2027"], ["2027-04-25", "", "Prénationale Île-de-France, journée 1", "Île-de-France", "Puis 2, 23, 30 mai et 6 juin 2027"]]}]});
+</script></body></html>

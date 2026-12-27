@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Régional · Water-polo · L'Arena de Ben">
+<title>Régional · Water-polo · L'Arena de Ben</title><link rel="icon" href="icone-water-polo.svg"><link rel="apple-touch-icon" href="icone-water-polo.svg"><link rel="stylesheet" href="style.css?v=80"></head><body>
+<header><h1 class="titre-principal">⭐ Régional · Water-polo · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><a class="retour-accueil" href="water-polo.html">← Water-polo</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html">Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html">Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html">Cyclisme</option><option value="water-polo.html" selected>Water-polo</option><option value="boxe.html">Boxe</option><option value="mma.html">MMA</option><option value="athletisme.html">Athlétisme</option><option value="coupe-du-monde.html">Coupe du monde</option><option value="coupe-europe.html">Coupe d'Europe</option><option value="jeux-olympiques.html">Jeux olympiques</option></select></label></nav></header>
+<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
+<main><p class="majbar"><span class="muted" id="majdate">Données du 27 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
+<p class="muted" id="msg"></p>
+<p><button type="button" class="bouton-regional" data-regional="bloc-regional-hdf">⭐ Régional</button></p><div class="choix"><button class="onglet onglet-top14 actif" data-cible="bloc-wpm">🤽 Pro A masculine</button><button class="onglet onglet-top14" data-cible="bloc-wpf">🤽 Élite féminine</button><button class="onglet onglet-top14" data-cible="bloc-wpedf">🇫🇷 Équipe de France</button><button class="onglet onglet-regional" data-cible="bloc-regional-hdf">⭐ Régionale Hauts-de-France</button><button class="onglet onglet-regional" data-cible="bloc-regional-idf">⭐ Régionale Île-de-France</button></div>
+<div id="bloc-wpm"></div><div id="bloc-wpf" hidden></div><div id="bloc-wpedf" hidden></div>
+<p class="muted">Données relevées le 27 décembre 2026 et affichées avec leur date : aucune source fiable ne permet de les récupérer automatiquement dans le navigateur du visiteur pour l'instant, elles seront rafraîchies après chaque journée ou chaque soirée. Aucun résultat en direct n'est inventé.</p><div id="bloc-regional-hdf" hidden><div id="reghdf"><p class="muted">Chargement des championnats régionaux…</p></div></div><div id="bloc-regional-idf" hidden><div id="regidf"><p class="muted">Chargement des championnats régionaux…</p></div></div></main>
+<script src="commun.js?v=80"></script><script src="regional-waterpolo-hdf.js?v=80"></script><script src="regional-waterpolo-idf.js?v=80"></script><script>
+
+function ligneEvt(m,cfg){
+ const fav=getFav(cfg.favCle,'');const hl=fav&&(m.h===fav||m.a===fav||(m.noms||[]).includes(fav));
+ const joue=m.hs!==null&&m.hs!==undefined;
+ let score='',badge='';
+ if(joue){const c1=m.hs===m.as?'draw':(m.hs>m.as?'win':'loss');const c2=m.hs===m.as?'draw':(m.as>m.hs?'win':'loss');
+  score='<b class="'+c1+'">'+m.hs+'</b> – <b class="'+c2+'">'+m.as+'</b>';
+  if(fav&&hl&&(m.h===fav||m.a===fav)){const moi=m.h===fav?m.hs:m.as,autre=m.h===fav?m.as:m.hs;
+   badge=' <b class="'+(moi>autre?'win':moi<autre?'loss':'draw')+' badge">'+(moi>autre?'VICTOIRE':moi<autre?'DÉFAITE':'NUL')+'</b>'}}
+ const d=m.date?new Date(m.date):null;
+ const quand=m.quand||(d?fmtD(d)+(joue?'':' · '+fmtT(d)):'');
+ let cal='';
+ if(!joue&&d&&d.getTime()>Date.now())cal=calBouton({uid:cfg.id+'-'+calSlug(m.h+'-'+m.a)+'-'+m.date+'@pages-sport.ben',
+  titre:m.h+' – '+m.a,debut:d,dureeMin:cfg.duree||120,
+  description:cfg.nom+(m.chaine?'\n📺 '+m.chaine:'')+'\nSource : L’Arena de Ben. Si l’horaire change, cet événement ne se mettra pas à jour tout seul.',
+  lieu:m.lieu||''});
+ return '<div class="row'+(hl?' favrow':'')+'"'+(hl?' style="font-weight:700"':'')+'><span>'+esc(m.h)+' – '+esc(m.a)+badge+(score?'<br>'+score:'')+(m.detail?'<br><span class="muted">'+esc(m.detail)+'</span>':'')+(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')+'</span><span class="muted">'+esc(quand)+'</span></div>'+cal}
+function blocEquipes(cfg){
+ const fav=getFav(cfg.favCle,cfg.favDefaut||'');
+ const opts=['<option value="">Aucune équipe favorite</option>'].concat(cfg.equipes.map(e=>'<option value="'+esc(e)+'"'+(e===fav?' selected':'')+'>'+esc(e)+'</option>')).join('');
+ const fm=fav?cfg.resultats.concat(cfg.programme).filter(m=>m.h===fav||m.a===fav):[];
+ const favHtml=fav?(fm.length?fm.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun match récent ou à venir dans les données affichées pour '+esc(fav)+'.</p>'):'<p class="muted">Choisis ton équipe favorite : ses matchs seront mis en avant ici et dans les listes.</p>';
+ const cl=cfg.classement?'<section class="card"><h2>Classement</h2><table><tr><th>#</th><th>Équipe</th><th class="n">J</th><th class="n">V</th><th class="n">N</th><th class="n">D</th><th class="n">Diff.</th><th class="n">Pts</th></tr>'+
+  cfg.classement.map((r,i)=>'<tr'+(r[0]===fav?' class="hl"':'')+'><td>'+(i+1)+'</td><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n">'+esc(r[5])+'</td><td class="n"><b>'+r[6]+'</b></td></tr>').join('')+'</table>'+(cfg.classementNote?'<p class="muted">'+esc(cfg.classementNote)+'</p>':'')+'</section>':'';
+ return '<section class="card fav"><div class="big">⭐ Mon équipe favorite</div><p><label>Mon équipe favorite '+esc(cfg.nom)+' : <select id="fav-'+cfg.id+'">'+opts+'</select></label></p><div>'+favHtml+'</div></section>'
+ +'<section class="card"><h2>Derniers résultats</h2>'+(cfg.resultats.length?cfg.resultats.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun résultat récent dans les données affichées.</p>')+'</section>'
+ +'<section class="card"><h2>Prochains matchs</h2>'+(cfg.programme.length?cfg.programme.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun match à venir dans les données affichées.</p>')+'</section>'+cl}
+function brancherEquipes(cfg,rerendre){const s=$('fav-'+cfg.id);if(s)s.onchange=()=>{setFav(cfg.favCle,s.value);rerendre()}}
+function sansAccent(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function blocCombattants(cfg){
+ const fav=getFav(cfg.favCle,cfg.favDefaut||'');
+ const fm=fav?cfg.resultats.concat(cfg.programme).filter(m=>m.h===fav||m.a===fav||(m.noms||[]).includes(fav)):[];
+ const favHtml=fav?(fm.length?fm.map(m=>ligneEvt(m,cfg)).join(''):'<p class="muted">Aucun combat récent ou à venir dans les données affichées pour '+esc(fav)+'.</p>'):'<p class="muted">Choisis ton combattant favori : ses combats seront mis en avant ici et dans les listes.</p>';
+ return '<section class="card fav"><div class="big">⭐ Mon combattant favori</div>'
+ +'<p><label for="rech-'+cfg.id+'">Rechercher un combattant par nom</label><br><input type="search" id="rech-'+cfg.id+'" placeholder="Tape un nom…" autocomplete="off" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></p>'
+ +'<p class="muted" id="favcompte-'+cfg.id+'"></p><div class="favliste" id="favliste-'+cfg.id+'"></div><div>'+favHtml+'</div></section>'
+ +'<section class="card"><h2>Derniers résultats marquants</h2>'+cfg.resultats.map(m=>ligneEvt(m,cfg)).join('')+'</section>'
+ +'<section class="card"><h2>Prochains combats et soirées</h2>'+cfg.programme.map(m=>ligneEvt(m,cfg)).join('')+'</section>'
+ +(cfg.extra||'')}
+function brancherCombattants(cfg,rerendre){
+ const rech=$('rech-'+cfg.id),liste=$('favliste-'+cfg.id),compte=$('favcompte-'+cfg.id);if(!rech||!liste)return;
+ const noms=cfg.combattants.slice().sort((a,b)=>a.localeCompare(b,'fr'));
+ function affiche(){
+  const q=sansAccent(rech.value.trim());
+  const filtres=q?noms.filter(n=>sansAccent(n).includes(q)):noms;
+  const fav=getFav(cfg.favCle,cfg.favDefaut||'');
+  compte.textContent=filtres.length+' combattant'+(filtres.length>1?'s':'')+(q?' trouvé'+(filtres.length>1?'s':''):'');
+  liste.innerHTML=('<button type="button" class="favitem'+(!fav?' choisi':'')+'" data-nom="">Aucun favori</button>')
+   +(filtres.length?filtres.map(n=>'<button type="button" class="favitem'+(n===fav?' choisi':'')+'" data-nom="'+esc(n)+'"><span>'+esc(n)+'</span>'+(n===fav?'<span>⭐</span>':'')+'</button>').join(''):'<p class="muted filtre-vide">Aucun combattant trouvé avec ce nom.</p>');
+  liste.querySelectorAll('.favitem').forEach(b=>b.onclick=()=>{setFav(cfg.favCle,b.dataset.nom);rerendre()});
+ }
+ rech.oninput=affiche;affiche()}
+
+const WPM={"id": "wpm", "nom": "Pro A masculine", "favCle": "fav-waterpolo-masculin", "favDefaut": "Douaisis Agglo Water-Polo", "duree": 90, "equipes": ["Cercle des Nageurs de Marseille", "Team Strasbourg SNS-ASPTT", "Taverny Sports Nautiques 95", "Douaisis Agglo Water-Polo", "Olympic Nice Natation", "Pays d'Aix Natation", "Sète Natation", "Montpellier Water-Polo", "Union Saint-Bruno Bordeaux Waterpolo", "AS Monaco Natation"], "resultats": [{"h": "Cercle des Nageurs de Marseille", "a": "Team Strasbourg SNS-ASPTT", "hs": 18, "as": 17, "quand": "phase aller"}, {"h": "Taverny Sports Nautiques 95", "a": "Douaisis Agglo Water-Polo", "hs": 14, "as": 9, "quand": "phase aller"}, {"h": "Olympic Nice Natation", "a": "Pays d'Aix Natation", "hs": 17, "as": 18, "quand": "phase aller"}, {"h": "Union Saint-Bruno Bordeaux Waterpolo", "a": "Sète Natation", "hs": 19, "as": 17, "quand": "phase aller"}, {"h": "Montpellier Water-Polo", "a": "AS Monaco Natation", "hs": 15, "as": 10, "quand": "phase aller"}], "programme": [{"date": "2027-02-06T20:00:00+01:00", "h": "Montpellier Water-Polo", "a": "Cercle des Nageurs de Marseille", "hs": null, "as": null, "detail": "Phase retour, horaire relevé le 27 décembre 2026"}, {"date": "2027-03-20T20:00:00+01:00", "h": "Cercle des Nageurs de Marseille", "a": "Taverny Sports Nautiques 95", "hs": null, "as": null}, {"date": "2027-04-03T20:00:00+02:00", "h": "Team Strasbourg SNS-ASPTT", "a": "Cercle des Nageurs de Marseille", "hs": null, "as": null}], "classement": [["Cercle des Nageurs de Marseille", 9, 9, 0, 0, "—", 27], ["Team Strasbourg SNS-ASPTT", 9, 7, 0, 2, "—", 21], ["Taverny Sports Nautiques 95", 9, 6, 1, 2, "—", 20], ["Douaisis Agglo Water-Polo", 9, 5, 1, 3, "—", 17], ["Olympic Nice Natation", 9, 5, 0, 4, "—", 15], ["Pays d'Aix Natation", 9, 4, 0, 5, "—", 13], ["Sète Natation", 9, 2, 1, 6, "—", 8], ["Montpellier Water-Polo", 9, 2, 0, 7, "—", 6], ["Union Saint-Bruno Bordeaux Waterpolo", 9, 2, 0, 7, "—", 6], ["AS Monaco Natation", 9, 0, 1, 8, "—", 2]], "classementNote": "Classement de la phase aller au 14 décembre 2026, relevé le 27 décembre 2026 : Marseille champion d'automne invaincu, Taverny troisième. Coupe de France, Final Four du Trophée Pierre Garsau : Marseille, Strasbourg, Pays d'Aix et Sète."};
+const WPF={"id": "wpf", "nom": "Élite féminine", "favCle": "fav-waterpolo-feminin", "favDefaut": "Lille UC Métropole Water-Polo", "duree": 90, "equipes": ["Cercle des Nageurs de Marseille", "Lille UC Métropole Water-Polo", "Grand Nancy Aquatique Club", "Union Saint-Bruno Bordeaux Waterpolo", "Olympic Nice Natation", "Granville Water-Polo", "Toulon Water-Polo", "Taverny Sports Nautiques 95", "La Libellule de Paris", "Sporting Club des Nageurs Choisy-le-Roi"], "resultats": [{"h": "Lille UC Métropole Water-Polo", "a": "Union Saint-Bruno Bordeaux Waterpolo", "hs": 21, "as": 5, "quand": "déc. 2026"}, {"h": "Taverny Sports Nautiques 95", "a": "Grand Nancy Aquatique Club", "hs": 7, "as": 18, "quand": "déc. 2026"}, {"h": "La Libellule de Paris", "a": "Toulon Water-Polo", "hs": 11, "as": 15, "quand": "déc. 2026"}, {"h": "Lille UC Métropole Water-Polo", "a": "Granville Water-Polo", "hs": 14, "as": 15, "quand": "5 déc. 2026"}], "programme": [{"date": "2027-01-09T18:00:00+01:00", "h": "Cercle des Nageurs de Marseille", "a": "Toulon Water-Polo", "hs": null, "as": null, "lieu": "Bassin Pierre-Garsau, Marseille"}, {"date": "2027-01-09T19:30:00+01:00", "h": "Taverny Sports Nautiques 95", "a": "Sporting Club des Nageurs Choisy-le-Roi", "hs": null, "as": null}, {"date": "2027-01-09T20:00:00+01:00", "h": "Grand Nancy Aquatique Club", "a": "Granville Water-Polo", "hs": null, "as": null}, {"date": "2027-01-09T20:00:00+01:00", "h": "Union Saint-Bruno Bordeaux Waterpolo", "a": "La Libellule de Paris", "hs": null, "as": null, "lieu": "Piscine Judaïque Jean-Boiteux, Bordeaux"}, {"date": "2027-01-16T19:00:00+01:00", "h": "Lille UC Métropole Water-Polo", "a": "Cercle des Nageurs de Marseille", "hs": null, "as": null, "lieu": "Piscine Marx-Dormoy, Lille", "detail": "Choc entre les deux premières du classement"}], "classement": [["Cercle des Nageurs de Marseille", 9, 9, 0, 0, "+233", 27], ["Lille UC Métropole Water-Polo", 8, 7, 0, 1, "+93", 21], ["Grand Nancy Aquatique Club", 8, 6, 0, 2, "+105", 18], ["Union Saint-Bruno Bordeaux Waterpolo", 8, 5, 0, 3, "-18", 15], ["Olympic Nice Natation", 9, 5, 0, 4, "+9", 15], ["Granville Water-Polo", 9, 5, 0, 4, "-20", 15], ["Toulon Water-Polo", 9, 3, 0, 6, "-41", 9], ["Taverny Sports Nautiques 95", 8, 1, 0, 7, "-92", 3], ["La Libellule de Paris", 8, 1, 0, 7, "-102", 3], ["Sporting Club des Nageurs Choisy-le-Roi", 8, 0, 0, 8, "-167", 0]], "classementNote": "Classement relevé le 27 décembre 2026 : Marseille invaincue en tête, Lille deuxième avec un match en moins, Nancy troisième."}
+function rendreWPM(){$('bloc-wpm').innerHTML=blocEquipes(WPM);brancherEquipes(WPM,rendreWPM)}
+function rendreWPF(){$('bloc-wpf').innerHTML=blocEquipes(WPF);brancherEquipes(WPF,rendreWPF)}
+rendreWPM();rendreWPF();
+const WPEDF={id:'wpedf',nom:'Équipe de France water-polo',favCle:'fav-waterpolo-edf',duree:90};
+const wpEdfProg=[
+ {date:'2027-01-13T20:00:00+01:00',h:'France',a:'Australie',hs:null,as:null,lieu:'Piscine Georges-Vallerey, Paris',detail:'Match amical masculin de préparation'},
+ {date:'2027-01-18T14:00:00+01:00',h:'France',a:'Portugal',hs:null,as:null,lieu:'Istanbul, Turquie',detail:'Coupe du monde Division 2 masculine',chaine:'YouTube'},
+ {date:'2027-01-19T15:30:00+01:00',h:'France',a:'Malte',hs:null,as:null,lieu:'Istanbul, Turquie',detail:'Coupe du monde Division 2 masculine',chaine:'YouTube'},
+ {date:'2027-01-20T20:00:00+01:00',h:'France',a:'Roumanie',hs:null,as:null,lieu:'Istanbul, Turquie',detail:'Coupe du monde Division 2 masculine',chaine:'YouTube'}];
+$('bloc-wpedf').innerHTML='<section class="card"><h2>🇫🇷 Équipe de France</h2>'
++'<p class="muted">Les Bleus préparent la Division 2 de la Coupe du monde à Istanbul du 18 au 24 janvier 2027, avec un amical contre l’Australie à Paris le 13 janvier. Les Bleues ont disputé leur Division 2 à Coimbra en décembre 2026 et visent la phase finale à Athènes du 24 au 28 février 2027. Programme relevé le 27 décembre 2026.</p>'
++'<h3>Prochains matchs des Bleus</h3>'+wpEdfProg.map(m=>ligneEvt(m,WPEDF)).join('')
++'<div class="row"><span><b>Dernier résultat connu</b> · Grèce – France<br><b class="loss">12</b> – <b class="win">14</b></span><span class="muted">3 sept. 2026</span></div></section>';
+
+document.querySelectorAll('.onglet').forEach(b=>b.onclick=()=>{document.querySelectorAll('.onglet').forEach(x=>x.classList.toggle('actif',x===b));document.querySelectorAll('[id^="bloc-"]').forEach(x=>x.hidden=x.id!==b.dataset.cible);if(window.__onglet)b.dataset.cible&&window.__onglet(b.dataset.cible)});
+$('maj').onclick=()=>{$('majdate').textContent='Données du 27 décembre 2026'};
+
+const __regCfg={'bloc-regional-hdf':["regional-waterpolo-hdf.js?v=80", "reghdf", "REGIONAL_WATERPOLO_HDF", "fav-regional-waterpolo-hdf", "R\u00e9gionale Hauts-de-France \u00b7 Water-polo", 90],'bloc-regional-idf':["regional-waterpolo-idf.js?v=80", "regidf", "REGIONAL_WATERPOLO_IDF", "fav-regional-waterpolo-idf", "R\u00e9gionale \u00cele-de-France \u00b7 Water-polo", 90]};
+const __regCharges={};
+async function __chargerRegional(id){const c=__regCfg[id];const zone=document.getElementById(c[1]);try{if(!window[c[2]])await chargeScript(c[0]);if(!window[c[2]])throw new Error('données absentes');initRegional({zone:c[1],data:window[c[2]],favCle:c[3],favDefaut:window[c[2]].favDefaut,titre:c[4],dureeMin:c[5]})}catch(e){zone.innerHTML='<p class="err">Contenu régional impossible à charger pour le moment. Vérifie ta connexion puis touche à nouveau l\'onglet régional.</p>'}}
+const __ancienOnglet=window.__onglet;
+window.__onglet=c=>{if(__regCfg[c])__chargerRegional(c);if(__ancienOnglet)__ancienOnglet(c)};
+</script></body></html>

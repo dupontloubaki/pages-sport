@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Régional · Basket · L'Arena de Ben">
+<title>Régional · Basket · L'Arena de Ben</title><link rel="icon" href="icone-nba.svg"><link rel="apple-touch-icon" href="icone-nba.svg"><link rel="stylesheet" href="style.css?v=80"></head><body>
+<header><h1 class="titre-principal">⭐ Régional · Basket · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><a class="retour-accueil" href="nba.html">← Basket</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html" selected>Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html">Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html">Cyclisme</option><option value="water-polo.html">Water-polo</option><option value="boxe.html">Boxe</option><option value="mma.html">MMA</option><option value="athletisme.html">Athlétisme</option><option value="coupe-du-monde.html">Coupe du monde</option><option value="coupe-europe.html">Coupe d'Europe</option><option value="jeux-olympiques.html">Jeux olympiques</option></select></label></nav></header>
+<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
+<main><p><button type="button" class="bouton-regional" onclick="document.getElementById('tab-regional-hdf').click()">⭐ Régional</button></p><div class="choix" role="tablist" aria-label="Basket">
+<button type="button" class="onglet actif" id="tab-nba" role="tab" aria-selected="true">🏀 NBA</button>
+<button type="button" class="onglet onglet-regional" id="tab-regional-hdf" role="tab" aria-selected="false">⭐ Régionale Hauts-de-France</button>
+<button type="button" class="onglet onglet-regional" id="tab-regional-idf" role="tab" aria-selected="false">⭐ Régionale Île-de-France</button>
+<button type="button" class="onglet onglet-6nations" id="tab-france" role="tab" aria-selected="false">🇫🇷 Équipe de France</button>
+</div>
+<div id="zone-nba"><p class="majbar"><span class="muted" id="majdate">Données du 24 décembre 2026</span><button id="maj">↻ Mettre à jour</button></p>
+<p class="muted" id="msg">Récupération des données…</p><section class="card fav"><div class="big" id="favtitre">⭐ San Antonio Spurs</div><p><label>Mon équipe favorite : <select id="choixfav"></select></label></p><p id="favclassement"></p><div id="spurs">Chargement…</div><p><button class="calsaison" id="cal-saison-nba"></button></p><p class="muted" id="cal-saison-nba-msg">Un seul fichier avec tous les matchs à venir de ton équipe favorite. Instantané : un report ou un changement d'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>
+<section class="card fav"><div class="big" id="joueurtitre">⭐ Victor Wembanyama</div><p class="muted" id="joueurinfo">San Antonio Spurs</p>
+<p><button id="voirjoueur">Voir les stats de mon joueur</button> <button id="choisirjoueur">Choisir un autre joueur</button></p>
+<div id="choixjoueurzone" hidden><p><label>Équipe du joueur : <select id="equipejoueur"></select></label></p>
+<p><label>Mon joueur favori : <select id="choixjoueur"><option value="">Choisis d'abord une équipe…</option></select></label></p>
+<p class="muted">L'effectif de l'équipe choisie se charge seulement à ce moment-là, pour garder la page légère.</p></div>
+<div id="statsjoueur"><p class="muted">Stats non chargées : touche « Voir les stats de mon joueur ».</p></div></section>
+<section class="card"><h2>Classement des joueurs</h2>
+<p><button id="voirclassementjoueurs">Classement des joueurs</button></p>
+<div id="classementjoueurszone" hidden>
+<p><label>Statistique : <select id="statclassement">
+<option value="offensive.avgPoints">Points par match</option>
+<option value="general.avgRebounds">Rebonds par match</option>
+<option value="offensive.avgAssists">Passes décisives par match</option>
+<option value="defensive.avgBlocks">Contres par match</option>
+<option value="defensive.avgSteals">Interceptions par match</option>
+<option value="general.avgMinutes">Minutes par match</option>
+<option value="offensive.fieldGoalPct">% tirs</option>
+<option value="offensive.threePointFieldGoalPct">% tirs à 3 pts</option>
+<option value="offensive.freeThrowPct">% lancers francs</option>
+</select></label></p>
+<div id="classementjoueurs"><p class="muted">Classement non chargé.</p></div>
+<p><button id="toutclassementjoueurs" hidden>Voir tout le classement</button></p>
+</div></section>
+<section class="card"><h2>Résultats récents</h2><div id="resultats">Chargement…</div></section>
+<section class="card"><h2>Prochains matchs</h2><p><button class="caltout" id="cal-tous-nba">📅 Ajouter tous les matchs NBA à venir au calendrier</button></p><p class="muted" id="cal-tous-nba-msg">Un seul fichier avec tous les matchs NBA à venir de la saison régulière programmée, toutes équipes confondues, récupérés au tap. Instantané : un report ou un changement d'horaire ultérieur ne mettra pas les événements à jour tout seul.</p><div id="programme">Chargement…</div></section>
+<section class="card"><h2>Classement Ouest</h2><div id="ouest">Chargement…</div></section>
+<section class="card"><h2>Classement Est</h2><div id="est">Chargement…</div></section>
+<section class="card"><h2>Tous les résultats de la saison</h2><p><button id="saison">Charger tous les résultats de la saison</button></p><div id="saisonzone"></div></section>
+<p class="muted">📺 Diffusion en France : beIN SPORTS, Prime Video et NBA League Pass selon les matchs (Noël et Finales sur beIN SPORTS).</p><p class="muted">Source : ESPN, données récupérées par ton navigateur à l'ouverture de la page.</p></div><div id="zone-regional-hdf" hidden><p class="muted">Chargement des championnats régionaux…</p></div><div id="zone-regional-idf" hidden><p class="muted">Chargement des championnats régionaux…</p></div><div id="zone-france" hidden></div></main>
+<script src="commun.js?v=80"></script><script>window.SPORT_PATH='basketball/nba';
+const equipesNBA=['Atlanta Hawks','Boston Celtics','Brooklyn Nets','Charlotte Hornets','Chicago Bulls','Cleveland Cavaliers','Dallas Mavericks','Denver Nuggets','Detroit Pistons','Golden State Warriors','Houston Rockets','Indiana Pacers','LA Clippers','Los Angeles Lakers','Memphis Grizzlies','Miami Heat','Milwaukee Bucks','Minnesota Timberwolves','New Orleans Pelicans','New York Knicks','Oklahoma City Thunder','Orlando Magic','Philadelphia 76ers','Phoenix Suns','Portland Trail Blazers','Sacramento Kings','San Antonio Spurs','Toronto Raptors','Utah Jazz','Washington Wizards'];
+let favNBA=getFav('fav-nba','San Antonio Spurs');
+remplirChoix('choixfav',equipesNBA.map(e=>[e,e]),favNBA,v=>{favNBA=v;setFav('fav-nba',v);refreshAll(jobs)});
+async function scoreboard(){$('favtitre').textContent='⭐ '+favNBA;$('cal-saison-nba').textContent='📅 Ajouter la saison de '+favNBA+' au calendrier';window.FAV_NOM=favNBA;const ev=await scoreboardDays('basketball/nba',[-2,-1,0,1,2,3]),done=ev.filter(e=>e.status.type.completed),next=ev.filter(e=>!e.status.type.completed);
+ $('resultats').innerHTML=done.length?done.map(e=>matchRow(e,matchEquipe(e,favNBA))).join(''):'Aucun résultat récent.';
+ $('programme').innerHTML=next.length?next.map(e=>matchRow(e,matchEquipe(e,favNBA))).join(''):'Aucun match programmé.';
+ const sp=ev.filter(e=>matchEquipe(e,favNBA),null,()=>favNBA);
+ $('spurs').innerHTML=sp.map(e=>matchRow(e,true)).join('')||'Aucun match récent ou à venir dans la fenêtre.';}
+async function standings(){const d=await getJSON('https://site.api.espn.com/apis/v2/sports/basketball/nba/standings');
+ for(const conf of d.children){const id=conf.name.includes('West')?'ouest':'est';
+  const rows=[...conf.standings.entries].sort((a,b)=>(a.stats.find(x=>x.name==='playoffSeed')?.value||99)-(b.stats.find(x=>x.name==='playoffSeed')?.value||99)).map((e,i)=>{const s=Object.fromEntries(e.stats.map(x=>[x.name,x.displayValue]));
+   if(e.team.displayName===favNBA)$('favclassement').textContent='Classement : '+(i+1)+(i===0?'er':'e')+' de la conférence '+(id==='ouest'?'Ouest':'Est')+' · bilan '+s.wins+'-'+s.losses;return `<tr class="${e.team.displayName===favNBA?'hl':''}"><td>${i+1}</td><td>${esc(e.team.displayName)}</td><td class="n">${esc(s.wins)}-${esc(s.losses)}</td></tr>`}).join('');
+  $(id).innerHTML='<table><tr><th>#</th><th>Équipe</th><th class="n">V-D</th></tr>'+rows+'</table>';}}
+/* Joueur favori (basket uniquement) : rien n'est chargé à l'ouverture.
+   Les stats se récupèrent au tap, l'effectif d'une seule équipe au moment du choix. */
+const cacheClassementJoueurs={};
+let joueurFav={id:'5104157',nom:'Victor Wembanyama',equipe:'San Antonio Spurs',poste:''};
+try{const j=JSON.parse(getFav('fav-joueur-nba',''));if(j&&j.id&&j.nom)joueurFav=j}catch(e){}
+function afficheJoueurFav(){$('joueurtitre').textContent='⭐ '+joueurFav.nom;
+ $('joueurinfo').textContent=[joueurFav.equipe,joueurFav.poste].filter(Boolean).join(' · ')}
+afficheJoueurFav();
+
+/* Rangs du joueur favori pour les 9 statistiques : récupérés au même tap que
+   ses stats, en parallèle, via la même route statistics/byathlete que le
+   classement des joueurs (CORS * vérifié le 26 déc. 2026). Un appel par
+   statistique, car le tri ESPN applique sa qualification propre à chacune
+   (317 joueurs en points, 131 en % tirs…) ; les réponses alimentent le même
+   cache que la carte classement, donc aucun appel en double dans la visite. */
+const stats9Joueur=[['PTS','Points / match','offensive.avgPoints'],['REB','Rebonds / match','general.avgRebounds'],['AST','Passes / match','offensive.avgAssists'],['BLK','Contres / match','defensive.avgBlocks'],['STL','Interceptions / match','defensive.avgSteals'],['MIN','Minutes / match','general.avgMinutes'],['FG%','% tirs','offensive.fieldGoalPct'],['3P%','% tirs à 3 pts','offensive.threePointFieldGoalPct'],['FT%','% lancers francs','offensive.freeThrowPct']];
+async function chargeRangsJoueur(idJoueur){
+ await Promise.allSettled(stats9Joueur.map(async t=>{
+  const cle=t[2],span=document.querySelector('[data-rang="'+cle+'"]');
+  try{if(!cacheClassementJoueurs[cle]){
+    const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&limit=400&page=1&sort='+encodeURIComponent(cle+':desc'));
+    if(!d.athletes||!d.athletes.length)throw new Error('classement vide');
+    cacheClassementJoueurs[cle]=d}
+   if(String(joueurFav.id)!==String(idJoueur)||!span)return;
+   const ath=cacheClassementJoueurs[cle].athletes;
+   const rang=ath.findIndex(a=>String(a.athlete.id)===String(idJoueur));
+   span.textContent=rang>=0?((rang+1)+(rang===0?'er':'e')+' / '+ath.length):'non qualifié';
+  }catch(e){if(span&&String(joueurFav.id)===String(idJoueur))span.textContent='classement indisponible'}}))}
+async function statsJoueur(){
+ const zone=$('statsjoueur'),btn=$('voirjoueur');
+ btn.disabled=true;btn.textContent='Chargement des stats…';
+ zone.innerHTML='<p class="muted">Chargement des stats de '+esc(joueurFav.nom)+'…</p>';
+ try{const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/'+joueurFav.id+'/stats');
+  const cat=(d.categories||[]).find(c=>c.name==='averages');
+  if(!cat||!cat.statistics||!cat.statistics.length)throw new Error('aucune moyenne');
+  const saison=cat.statistics.reduce((a,b)=>((b.season&&b.season.year)||0)>=((a.season&&a.season.year)||0)?b:a);
+  const L=cat.labels,S=saison.stats,v=k=>{const i=L.indexOf(k);return i>=0?S[i]:null};
+  const pct=k=>{const x=v(k);if(x===null||x===undefined||x==='')return null;const n=parseFloat(x);return isNaN(n)?x:(n<=1?Math.round(n*1000)/10+' %':x+' %')};
+  const rangSpan=t=>'<br><span class="muted" data-rang="'+t[2]+'">classement…</span>';
+  const tuiles=stats9Joueur.slice(0,6)
+   .filter(t=>v(t[0])!==null&&v(t[0])!==undefined&&v(t[0])!=='')
+   .map(t=>'<div class="stat"><b>'+esc(v(t[0]))+'</b>'+t[1]+rangSpan(t)+'</div>');
+  stats9Joueur.slice(6).forEach(t=>{const x=pct(t[0]);if(x!==null)tuiles.push('<div class="stat"><b>'+esc(x)+'</b>'+t[1]+rangSpan(t)+'</div>')});
+  zone.innerHTML='<p class="muted">Moyennes de la saison '+esc(saison.season?saison.season.displayName:'en cours')+(v('GP')?' · '+esc(v('GP'))+' matchs joués':'')+' · récupérées le '+esc(fmtFull(new Date()))+', source ESPN.</p><div class="grid">'+tuiles.join('')+'</div>';
+  btn.textContent='Mettre à jour les stats';
+  chargeRangsJoueur(joueurFav.id);
+ }catch(e){zone.innerHTML='<p class="err">Stats de '+esc(joueurFav.nom)+' impossibles à récupérer pour le moment. Le reste de la page n\'est pas touché : réessaie avec le bouton ci-dessus.</p>';
+  btn.textContent='Réessayer les stats'}
+ btn.disabled=false}
+$('voirjoueur').onclick=statsJoueur;
+let effectifCharge='';
+/* Identifiants ESPN des 30 équipes, en dur : la route « teams?limit=100 » ne renvoie
+   aucun en-tête CORS, le navigateur la bloque (échec constaté le 26 déc. 2026).
+   La route roster, elle, répond avec Access-Control-Allow-Origin: *. */
+const idsEquipesNBA={'Atlanta Hawks':'1','Boston Celtics':'2','Brooklyn Nets':'17','Charlotte Hornets':'30','Chicago Bulls':'4','Cleveland Cavaliers':'5','Dallas Mavericks':'6','Denver Nuggets':'7','Detroit Pistons':'8','Golden State Warriors':'9','Houston Rockets':'10','Indiana Pacers':'11','LA Clippers':'12','Los Angeles Lakers':'13','Memphis Grizzlies':'29','Miami Heat':'14','Milwaukee Bucks':'15','Minnesota Timberwolves':'16','New Orleans Pelicans':'3','New York Knicks':'18','Oklahoma City Thunder':'25','Orlando Magic':'19','Philadelphia 76ers':'20','Phoenix Suns':'21','Portland Trail Blazers':'22','Sacramento Kings':'23','San Antonio Spurs':'24','Toronto Raptors':'28','Utah Jazz':'26','Washington Wizards':'27'};
+async function chargeEffectif(equipe){
+ const sel=$('choixjoueur');
+ sel.innerHTML='<option value="">Chargement de l\'effectif…</option>';
+ try{const idEquipe=idsEquipesNBA[equipe];
+  if(!idEquipe)throw new Error('équipe introuvable');
+  const r=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+idEquipe+'/roster');
+  const ath=(r.athletes||[]).slice().sort((a,b)=>a.displayName.localeCompare(b.displayName,'fr'));
+  if(!ath.length)throw new Error('effectif vide');
+  effectifCharge=equipe;
+  sel.innerHTML='<option value="">Choisis ton joueur…</option>'+ath.map(a=>'<option value="'+esc(a.id)+'"'+(String(a.id)===String(joueurFav.id)?' selected':'')+'>'+esc(a.displayName)+'</option>').join('');
+  sel.onchange=()=>{const a=ath.find(x=>String(x.id)===sel.value);if(!a)return;
+   joueurFav={id:String(a.id),nom:a.displayName,equipe:equipe,poste:(a.position&&(a.position.displayName||a.position.name))||''};
+   setFav('fav-joueur-nba',JSON.stringify(joueurFav));afficheJoueurFav();statsJoueur()};
+ }catch(e){sel.innerHTML='<option value="">Effectif impossible à charger, réessaie</option>'}}
+remplirChoix('equipejoueur',equipesNBA.map(e=>[e,e]),joueurFav.equipe||favNBA,v=>chargeEffectif(v));
+$('choisirjoueur').onclick=()=>{const z=$('choixjoueurzone');z.hidden=!z.hidden;
+ $('choisirjoueur').textContent=z.hidden?'Choisir un autre joueur':'Masquer le choix du joueur';
+ if(!z.hidden&&effectifCharge!==$('equipejoueur').value)chargeEffectif($('equipejoueur').value)};
+/* Classement des joueurs : rien à l'ouverture, un appel ESPN au tap par statistique.
+   Route statistics/byathlete vérifiée le 26 déc. 2026 avec l'origine du site :
+   Access-Control-Allow-Origin: *. Le tri côté ESPN applique sa qualification
+   propre à chaque statistique (surtout pour les pourcentages). */
+let classementJoueursComplet=false,classementJoueursActuel=null;
+function valeurStatJoueur(a,cle){const [cat,nom]=cle.split('.');
+ const c=(a.categories||[]).find(x=>x.name===cat);if(!c)return'';
+ const noms=(classementJoueursActuel.categories.find(x=>x.name===cat)||{}).names||[];
+ const i=noms.indexOf(nom);if(i<0)return'';
+ const v=c.totals[i];return cle.endsWith('Pct')?String(v).replace('.',',')+' %':String(v).replace('.',',')}
+function afficheClassementJoueurs(){
+ const d=classementJoueursActuel,cle=$('statclassement').value,zone=$('classementjoueurs');
+ if(!d)return;
+ const ath=d.athletes||[],saison=d.currentSeason?d.currentSeason.displayName.replace('-','-20'):'en cours';
+ const rangFav=ath.findIndex(a=>String(a.athlete.id)===String(joueurFav.id));
+ const visibles=classementJoueursComplet?ath:ath.slice(0,25);
+ const lignes=visibles.map((a,i)=>{const eq=(a.athlete.teams&&a.athlete.teams[0]&&a.athlete.teams[0].displayName)||a.athlete.teamName||'';
+  return '<tr class="'+(String(a.athlete.id)===String(joueurFav.id)?'hl':'')+'"><td>'+(i+1)+'</td><td>'+esc(a.athlete.displayName)+(eq?'<br><span class="muted">'+esc(eq)+'</span>':'')+'</td><td class="n"><b>'+esc(valeurStatJoueur(a,cle))+'</b></td></tr>'}).join('');
+ let favLigne='';
+ if(rangFav>=0&&!classementJoueursComplet&&rangFav>=25){const a=ath[rangFav];
+  favLigne='<p>⭐ '+esc(joueurFav.nom)+' : <b>'+(rangFav+1)+'e</b> avec '+esc(valeurStatJoueur(a,cle))+'.</p>'}
+ else if(rangFav<0)favLigne='<p class="muted">⭐ '+esc(joueurFav.nom)+' n\'est pas dans ce classement (qualification ESPN pour cette statistique).</p>';
+ zone.innerHTML='<p class="muted">Saison '+esc(saison)+' · '+ath.length+' joueurs qualifiés selon ESPN · récupéré le '+esc(fmtFull(new Date()))+', source ESPN.</p>'+favLigne+
+  '<table><tr><th>#</th><th>Joueur</th><th class="n">'+esc($('statclassement').selectedOptions[0].textContent)+'</th></tr>'+lignes+'</table>';
+ const btn=$('toutclassementjoueurs');btn.hidden=ath.length<=25;
+ btn.textContent=classementJoueursComplet?'Réduire au top 25':'Voir tout le classement ('+ath.length+' joueurs)'}
+async function chargeClassementJoueurs(){
+ const cle=$('statclassement').value,zone=$('classementjoueurs');
+ if(cacheClassementJoueurs[cle]){classementJoueursActuel=cacheClassementJoueurs[cle];afficheClassementJoueurs();return}
+ zone.innerHTML='<p class="muted">Chargement du classement…</p>';$('toutclassementjoueurs').hidden=true;
+ try{const d=await getJSON('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&limit=400&page=1&sort='+encodeURIComponent(cle+':desc'));
+  if(!d.athletes||!d.athletes.length)throw new Error('classement vide');
+  cacheClassementJoueurs[cle]=d;classementJoueursActuel=d;afficheClassementJoueurs();
+ }catch(e){zone.innerHTML='<p class="err">Classement des joueurs impossible à récupérer pour le moment. Le reste de la page n\'est pas touché : change de statistique ou réessaie.</p>'}}
+$('voirclassementjoueurs').onclick=()=>{const z=$('classementjoueurszone');z.hidden=!z.hidden;
+ $('voirclassementjoueurs').textContent=z.hidden?'Classement des joueurs':'Masquer le classement des joueurs';
+ if(!z.hidden)chargeClassementJoueurs()};
+$('statclassement').onchange=()=>{classementJoueursComplet=false;chargeClassementJoueurs()};
+$('toutclassementjoueurs').onclick=()=>{classementJoueursComplet=!classementJoueursComplet;afficheClassementJoueurs()};
+$('cal-saison-nba').onclick=async()=>{const btn=$('cal-saison-nba'),zone=$('cal-saison-nba-msg'),libelle=btn.textContent;
+ btn.disabled=true;btn.textContent='Récupération du calendrier de '+favNBA+'…';
+ try{const id=idsEquipesNBA[favNBA];if(!id)throw new Error('équipe introuvable');
+  const d=await getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+id+'/schedule');
+  const ev=(d.events||[]).filter(e=>new Date(e.date).getTime()>Date.now()&&!(e.competitions[0].status&&e.competitions[0].status.type.completed)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!ev.length)throw new Error('aucun match à venir');
+  calTelecharger(ev.map(e=>calEvenementESPN(e,'NBA',150)),'nba-'+calSlug(favNBA)+'-saison.ics','NBA · '+favNBA);
+  zone.textContent='✅ '+ev.length+' matchs à venir de '+favNBA+' dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Instantané du '+fmtFull(new Date())+' : un report ou un changement d\'horaire ultérieur ne mettra pas ces événements à jour tout seul.';
+ }catch(e){zone.textContent='❌ Récupération impossible pour le moment, aucun fichier créé. Réessaie dans un instant.'}
+ btn.disabled=false;btn.textContent=libelle};
+$('cal-tous-nba').onclick=async()=>{const btn=$('cal-tous-nba'),zone=$('cal-tous-nba-msg'),libelle=btn.textContent;
+ btn.disabled=true;zone.textContent='Récupération de tous les matchs NBA à venir…';
+ try{
+  const ids=Object.values(idsEquipesNBA),vus=new Map();let fait=0;
+  for(let i=0;i<ids.length;i+=6){
+   const lot=ids.slice(i,i+6);
+   const res=await Promise.allSettled(lot.map(id=>getJSON('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/'+id+'/schedule')));
+   if(res.some(r=>r.status!=='fulfilled'))throw new Error('récupération incomplète');
+   res.forEach(r=>{(r.value.events||[]).forEach(e=>{
+     const st=e.competitions[0].status&&e.competitions[0].status.type;
+     if(new Date(e.date).getTime()>Date.now()&&!(st&&st.completed)&&!(st&&st.state==='in'))vus.set(e.id,e)})});
+   fait+=lot.length;btn.textContent='Récupération… '+Math.round(fait/ids.length*100)+' %'}
+  const ev=[...vus.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  if(!ev.length)throw new Error('aucun match à venir trouvé');
+  calTelecharger(ev.map(e=>calEvenementESPN(e,'NBA',150)),'nba-tous-les-matchs.ics','NBA · tous les matchs à venir');
+  zone.textContent='✅ '+ev.length+' matchs NBA à venir dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Instantané du '+fmtFull(new Date())+' : un report ou un changement d\'horaire ultérieur ne mettra pas ces événements à jour tout seul.';
+ }catch(e){zone.textContent='❌ Récupération impossible ou incomplète pour le moment, aucun fichier créé. Réessaie dans un instant.'}
+ btn.disabled=false;btn.textContent=libelle};
+boutonSaison('saison','saisonzone','basketball/nba','2026-10-20',null,e=>matchEquipe(e,favNBA),null,()=>favNBA);
+const jobs=[scoreboard,standings];
+$('maj').onclick=()=>refreshAll(jobs);refreshAll(jobs);autoRefresh(jobs);</script><script>
+(function(){
+var zones={nba:document.getElementById('zone-nba'),'regional-hdf':document.getElementById('zone-regional-hdf'),'regional-idf':document.getElementById('zone-regional-idf'),france:document.getElementById('zone-france')};
+var charge={};
+var regCfg={'regional-hdf':['regional-basket-hdf.js?v=80','zone-regional-hdf','REGIONAL_BASKET_HDF','fav-regional-basket-hdf','Régionale Hauts-de-France · Basket'],'regional-idf':['regional-basket-idf.js?v=80','zone-regional-idf','REGIONAL_BASKET_IDF','fav-regional-basket-idf','Régionale Île-de-France · Basket']};
+function activer(nom){
+ ['nba','regional-hdf','regional-idf','france'].forEach(function(n){
+  zones[n].hidden=n!==nom;
+  var b=document.getElementById('tab-'+n);
+  b.classList.toggle('actif',n===nom);
+  b.setAttribute('aria-selected',n===nom?'true':'false');
+ });
+ if(nom!=='nba'&&!charge[nom]){
+  charge[nom]=true;
+  zones[nom].innerHTML='<p class="muted">Chargement…</p>';
+  var c=regCfg[nom];
+  var promesse=c?chargeScript(c[0]).then(function(){
+    initRegional({zone:c[1],data:window[c[2]],favCle:c[3],favDefaut:window[c[2]].favDefaut,titre:c[4],dureeMin:120});
+    if(nom==='regional-hdf')return chargeScript('regional-basket.js?v=80').then(function(){window.ajouteProsBasket(c[1])});
+   }):chargeScript('regional-basket.js?v=80').then(function(){window.initBasketFrance()});
+  promesse.catch(function(){zones[nom].innerHTML='<p class="err">Impossible de charger ces données.</p>';charge[nom]=false});
+ }
+}
+['nba','regional-hdf','regional-idf','france'].forEach(function(n){
+ document.getElementById('tab-'+n).addEventListener('click',function(){activer(n)});
+});
+})();
+</script></body></html>

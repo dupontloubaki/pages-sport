@@ -403,7 +403,8 @@ const CFG={
 };
 document.addEventListener('DOMContentLoaded',()=>{
  const fichier=location.pathname.split('/').pop();
- const cfg=CFG[fichier];if(!cfg)return;
+ const regionalDedie=fichier.indexOf('-regional.html')>0;
+ const cfg=CFG[regionalDedie?fichier.replace('-regional.html','.html'):fichier];if(!cfg)return;
  const main=document.querySelector('main');if(!main)return;
  const anciens={};
  document.querySelectorAll('.onglet').forEach(b=>{const c=b.dataset.cible||(b.id||'').replace(/^tab-/,'');if(c)anciens[c]=b});
@@ -412,8 +413,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  const classes={france:'onglet onglet-6nations',regional:'onglet onglet-regional',principal:'onglet onglet-top14'};
  const boutons={},cont={};
  ['france','regional','principal'].forEach((cle,i)=>{
-  const b=document.createElement('button');b.type='button';b.className=classes[cle];b.textContent=libelles[cle];b.dataset.vue=cle;b.setAttribute('role','tab');
-  b.addEventListener('click',()=>activer(cle));nav.appendChild(b);boutons[cle]=b;
+  let b;
+  if(cle==='regional'&&!regionalDedie){b=document.createElement('a');b.href=fichier.replace('.html','-regional.html');b.className=classes[cle];b.textContent=libelles[cle];b.dataset.vue=cle}
+  else{b=document.createElement('button');b.type='button';b.className=classes[cle];b.textContent=libelles[cle];b.dataset.vue=cle;b.setAttribute('role','tab');
+  b.addEventListener('click',()=>activer(cle))}
+  nav.appendChild(b);boutons[cle]=b;
   const d=document.createElement('div');d.className='arena-vue';d.id='arena-vue-'+cle;d.hidden=i!==0;cont[cle]=d;
  });
  const ancre=main.querySelector('.choix')||main.querySelector('.bouton-regional');
@@ -493,7 +497,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const b1=document.createElement('button');b1.type='button';b1.className='bouton-retour-regions';b1.textContent='← Toutes les régions';
   b1.addEventListener('click',()=>{regionalChoix=null;appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
   const b2=document.createElement('button');b2.type='button';b2.className='bouton-retour-sport';b2.textContent='← Retour au sport';
-  b2.addEventListener('click',()=>activer('france'));
+  b2.addEventListener('click',()=>{if(regionalDedie)location.href=fichier.replace('-regional.html','.html');else activer('france')});
   retourRegions.appendChild(b1);retourRegions.appendChild(b2);
   const bar=cont.regional.querySelector('.arena-sous');
   if(bar){bar.hidden=true;cont.regional.insertBefore(tuilesRegions,bar);cont.regional.insertBefore(retourRegions,bar)}
@@ -525,7 +529,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  main.querySelectorAll('.choix:not(.arena3):not(.arena-sous)').forEach(e=>{e.hidden=true;e.style.display='none';e.setAttribute('aria-hidden','true')});
  document.querySelectorAll('.bouton-regional').forEach(b=>{const p=b.closest('p');(p||b).remove()});
  construireTuilesRegional();
- activer('france');
+ if(regionalDedie){nav.hidden=true;activer('regional')}
+ else activer('france');
 });
 })();
 
@@ -538,7 +543,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   const ancre=decodeURIComponent((location.hash||'').slice(1));
   const info=ARENA_COUPES[ancre];if(!info)return;
   const fichier=location.pathname.split('/').pop();
-  if(info.fichier!==fichier)return;
+  if(info.vue==='regional'&&fichier===info.fichier){location.href=info.fichier.replace('.html','-regional.html')+'#'+ancre;return}
+  if(info.fichier!==fichier&&fichier!==info.fichier.replace('.html','-regional.html'))return;
   const cont=document.getElementById('arena-vue-'+info.vue);
   const bouton=document.querySelector('.arena3 [data-vue="'+info.vue+'"]');
   if(!cont||!bouton)return;

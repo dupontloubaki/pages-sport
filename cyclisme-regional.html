@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="Régional · Cyclisme · L'Arena de Ben">
+<title>Régional · Cyclisme · L'Arena de Ben</title><link rel="icon" href="icone-cyclisme.svg"><link rel="apple-touch-icon" href="icone-cyclisme.svg"><link rel="stylesheet" href="style.css?v=80"></head><body>
+<header><h1 class="titre-principal">⭐ Régional · Cyclisme · L'Arena de Ben</h1><nav class="nav-sport"><a class="retour-accueil" href="index.html">← Accueil</a><a class="retour-accueil" href="cyclisme.html">← Cyclisme</a><label class="choix-sport"><span class="sr-only">Choisir un sport</span><select aria-label="Choisir un sport" onchange="if(this.value)location.href=this.value"><option value="nba.html">Basket</option><option value="rugby.html">Rugby</option><option value="foot.html">Foot</option><option value="f1.html">Formule 1</option><option value="motogp.html">MotoGP</option><option value="tennis.html">Tennis</option><option value="volley.html">Volley</option><option value="handball.html">Handball</option><option value="cyclisme.html" selected>Cyclisme</option><option value="water-polo.html">Water-polo</option><option value="boxe.html">Boxe</option><option value="mma.html">MMA</option><option value="athletisme.html">Athlétisme</option><option value="coupe-du-monde.html">Coupe du monde</option><option value="coupe-europe.html">Coupe d'Europe</option><option value="jeux-olympiques.html">Jeux olympiques</option></select></label></nav></header>
+<div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
+<main><p><button type="button" class="bouton-regional" data-regional="regional">⭐ Régional</button></p>
+<section class="card fav"><div class="big">Grandes courses en France et en Belgique</div>
+<p class="muted" data-info>Calendrier 2027 : 82 courses WorldTour, ProSeries et grandes courses 1.1/2.1 disputées en France et en Belgique uniquement. Données relevées le 26 décembre 2026, dates UCI susceptibles d'évoluer.</p>
+<p><label>Mon coureur / ma coureuse favori : <select id="choixfav"></select></label></p>
+<p id="favtitre" class="big"></p>
+<p><button class="caltout" id="cal-toutes">📅 Ajouter toutes les courses 2027 au calendrier (82 courses)</button></p>
+<p class="muted" id="cal-msg">Événements en journée entière au premier jour de chaque course : les heures de départ ne sont pas encore connues. Instantané : si une date change, les événements importés ne se mettront pas à jour tout seuls.</p></section>
+<section class="card" id="filtres-cyclisme"><h2>Filtrer : course / coureur</h2>
+<p class="muted" data-info>Choisis une course, un coureur ou une coureuse, ou les deux. Les résultats affichés viennent uniquement des données relevées le 26 décembre 2026 : podiums 2026 des grandes courses France/Belgique et classement général final du Tour de France 2026. Aucun programme 2027 de coureur n'est inventé.</p>
+<div class="filtres-cyclisme">
+<div><label for="recherche-course"><b>Course</b></label><input id="recherche-course" type="search" autocomplete="off" placeholder="Course…"><div id="liste-courses" class="favliste filtreliste" hidden></div></div>
+<div><label for="recherche-coureur"><b>Coureur / coureuse</b></label><input id="recherche-coureur" type="search" autocomplete="off" placeholder="Coureur…"><div id="liste-coureurs" class="favliste filtreliste" hidden></div></div>
+</div>
+<p><button id="effacer-filtres" class="filtre-effacer" type="button">Effacer les filtres</button></p>
+<div id="resultat-filtres" aria-live="polite"><p class="muted">Aucun filtre choisi.</p></div>
+</section>
+<section class="card"><h2>Calendrier 2027 · France et Belgique</h2>
+<div class="row course" data-i="0"><span><b>Grand Prix Cycliste de Marseille La Marseillaise</b><br><span class="muted">France · 1.1 hommes · Marseille</span></span><span class="muted">31/01</span></div>
+<div class="row course" data-i="1"><span><b>Étoile de Bessèges - Tour du Gard</b><br><span class="muted">France · 2.1 hommes · Gard</span></span><span class="muted">03/02 → 07/02</span></div>
+<div class="row course" data-i="2"><span><b>CIC Tour de la Provence</b><br><span class="muted">France · 2.1 hommes · Provence</span></span><span class="muted">12/02 → 14/02</span></div>
+<div class="row course" data-i="3"><span><b>Classic Var</b><br><span class="muted">France · 1.1 hommes · Var</span></span><span class="muted">20/02</span></div>
+<div class="row course" data-i="4"><span><b>Tour des Alpes-Maritimes</b><br><span class="muted">France · 1.1 hommes · Alpes-Maritimes</span></span><span class="muted">21/02</span></div>
+<div class="row course" data-i="5"><span><b>Faun-Ardèche Classic</b><br><span class="muted">France · 1.Pro hommes · Guilherand-Granges</span></span><span class="muted">27/02</span></div>
+<div class="row course" data-i="6"><span><b>Omloop Het Nieuwsblad</b><br><span class="muted">Belgique · WorldTour hommes · Gand → Ninove</span></span><span class="muted">27/02</span></div>
+<div class="row course" data-i="7"><span><b>Omloop Het Nieuwsblad Femmes</b><br><span class="muted">Belgique · WorldTour femmes · Gand → Ninove</span></span><span class="muted">27/02</span></div>
+<div class="row course" data-i="8"><span><b>Faun Drôme Classic</b><br><span class="muted">France · 1.Pro hommes · Étoile-sur-Rhône</span></span><span class="muted">28/02</span></div>
+<div class="row course" data-i="9"><span><b>Kuurne-Bruxelles-Kuurne</b><br><span class="muted">Belgique · 1.Pro hommes · Kuurne</span></span><span class="muted">28/02</span></div>
+<div class="row course" data-i="10"><span><b>Samyn Ladies</b><br><span class="muted">Belgique · 1.1 femmes · Dour</span></span><span class="muted">01/03</span></div>
+<div class="row course" data-i="11"><span><b>Ename Samyn Classic</b><br><span class="muted">Belgique · 1.1 hommes · Dour</span></span><span class="muted">02/03</span></div>
+<div class="row course" data-i="12"><span><b>Paris-Nice</b><br><span class="muted">France · WorldTour hommes · Paris → Nice</span></span><span class="muted">07/03 → 14/03</span></div>
+<div class="row course" data-i="13"><span><b>IXINA Leeuw-Oetingen</b><br><span class="muted">Belgique · 1.Pro femmes · Oetingen</span></span><span class="muted">10/03</span></div>
+<div class="row course" data-i="14"><span><b>Danilith Nokere Koerse</b><br><span class="muted">Belgique · 1.Pro hommes · Nokere</span></span><span class="muted">17/03</span></div>
+<div class="row course" data-i="15"><span><b>Danilith Nokere Koerse Femmes</b><br><span class="muted">Belgique · 1.Pro femmes · Nokere</span></span><span class="muted">17/03</span></div>
+<div class="row course" data-i="16"><span><b>Grand Prix de Denain - Porte du Hainaut</b><br><span class="muted">France · 1.Pro hommes · Denain</span></span><span class="muted">18/03</span></div>
+<div class="row course" data-i="17"><span><b>Bredene Koksijde Classic</b><br><span class="muted">Belgique · 1.Pro hommes · Bredene → Koksijde</span></span><span class="muted">19/03</span></div>
+<div class="row course" data-i="18"><span><b>Cholet - Pays de la Loire</b><br><span class="muted">France · 1.1 hommes · Cholet</span></span><span class="muted">21/03</span></div>
+<div class="row course" data-i="19"><span><b>Ronde van Brugge - Tour de Bruges</b><br><span class="muted">Belgique · WorldTour hommes · Bruges</span></span><span class="muted">24/03</span></div>
+<div class="row course" data-i="20"><span><b>Ronde van Brugge - Tour de Bruges Femmes</b><br><span class="muted">Belgique · WorldTour femmes · Bruges</span></span><span class="muted">25/03</span></div>
+<div class="row course" data-i="21"><span><b>E3 Saxo Classic</b><br><span class="muted">Belgique · WorldTour hommes · Harelbeke</span></span><span class="muted">26/03</span></div>
+<div class="row course" data-i="22"><span><b>In Flanders Fields - Middelkerke-Wevelgem (ex-Gand-Wevelgem)</b><br><span class="muted">Belgique · WorldTour hommes · Middelkerke → Wevelgem</span></span><span class="muted">28/03</span></div>
+<div class="row course" data-i="23"><span><b>In Flanders Fields Femmes (ex-Gand-Wevelgem)</b><br><span class="muted">Belgique · WorldTour femmes · Wevelgem</span></span><span class="muted">28/03</span></div>
+<div class="row course" data-i="24"><span><b>La Roue Tourangelle</b><br><span class="muted">France · 1.1 hommes · Tours</span></span><span class="muted">28/03</span></div>
+<div class="row course" data-i="25"><span><b>Paris-Camembert</b><br><span class="muted">France · 1.1 hommes · Livarot</span></span><span class="muted">30/03</span></div>
+<div class="row course" data-i="26"><span><b>Dwars door Vlaanderen - À travers la Flandre</b><br><span class="muted">Belgique · WorldTour hommes · Waregem</span></span><span class="muted">31/03</span></div>
+<div class="row course" data-i="27"><span><b>Dwars door Vlaanderen Femmes</b><br><span class="muted">Belgique · WorldTour femmes · Waregem</span></span><span class="muted">31/03</span></div>
+<div class="row course" data-i="28"><span><b>Classic Velox Adélie de Vitré</b><br><span class="muted">France · 1.1 hommes · Vitré</span></span><span class="muted">02/04</span></div>
+<div class="row course" data-i="29"><span><b>Tour des Flandres</b><br><span class="muted">Belgique · WorldTour hommes · Monument · Bruges → Audenarde</span></span><span class="muted">04/04</span></div>
+<div class="row course" data-i="30"><span><b>Tour des Flandres Femmes</b><br><span class="muted">Belgique · WorldTour femmes · Monument · Audenarde</span></span><span class="muted">04/04</span></div>
+<div class="row course" data-i="31"><span><b>Région Pays de la Loire Tour</b><br><span class="muted">France · 2.Pro hommes · Pays de la Loire</span></span><span class="muted">06/04 → 09/04</span></div>
+<div class="row course" data-i="32"><span><b>Scheldeprijs</b><br><span class="muted">Belgique · 1.Pro hommes · Schoten</span></span><span class="muted">07/04</span></div>
+<div class="row course" data-i="33"><span><b>Scheldeprijs Femmes</b><br><span class="muted">Belgique · 1.Pro femmes · Schoten</span></span><span class="muted">07/04</span></div>
+<div class="row course" data-i="34"><span><b>Paris-Roubaix Hauts-de-France</b><br><span class="muted">France · WorldTour hommes · Monument · Compiègne → Roubaix</span></span><span class="muted">11/04</span></div>
+<div class="row course" data-i="35"><span><b>Paris-Roubaix Femmes Hauts-de-France</b><br><span class="muted">France · WorldTour femmes · Monument · Denain → Roubaix</span></span><span class="muted">11/04</span></div>
+<div class="row course" data-i="36"><span><b>Ronde van Limburg</b><br><span class="muted">Belgique · 1.1 hommes · Tongres</span></span><span class="muted">14/04</span></div>
+<div class="row course" data-i="37"><span><b>De Brabantse Pijl - Flèche Brabançonne</b><br><span class="muted">Belgique · 1.Pro hommes · Louvain → Overijse</span></span><span class="muted">16/04</span></div>
+<div class="row course" data-i="38"><span><b>De Brabantse Pijl Femmes</b><br><span class="muted">Belgique · 1.Pro femmes · Lennik → Overijse</span></span><span class="muted">16/04</span></div>
+<div class="row course" data-i="39"><span><b>Classic Grand Besançon Doubs</b><br><span class="muted">France · 1.1 hommes · Besançon</span></span><span class="muted">16/04</span></div>
+<div class="row course" data-i="40"><span><b>Tour du Jura Cycliste</b><br><span class="muted">France · 1.1 hommes · Jura</span></span><span class="muted">17/04</span></div>
+<div class="row course" data-i="41"><span><b>La Flèche Wallonne</b><br><span class="muted">Belgique · WorldTour hommes · Huy</span></span><span class="muted">21/04</span></div>
+<div class="row course" data-i="42"><span><b>La Flèche Wallonne Femmes</b><br><span class="muted">Belgique · WorldTour femmes · Huy</span></span><span class="muted">21/04</span></div>
+<div class="row course" data-i="43"><span><b>Liège-Bastogne-Liège</b><br><span class="muted">Belgique · WorldTour hommes · Monument · Liège</span></span><span class="muted">25/04</span></div>
+<div class="row course" data-i="44"><span><b>Liège-Bastogne-Liège Femmes</b><br><span class="muted">Belgique · WorldTour femmes · Monument · Bastogne → Liège</span></span><span class="muted">25/04</span></div>
+<div class="row course" data-i="45"><span><b>Grand Prix du Morbihan</b><br><span class="muted">France · 1.Pro hommes · Plumelec</span></span><span class="muted">08/05</span></div>
+<div class="row course" data-i="46"><span><b>Tro-Bro Léon</b><br><span class="muted">France · 1.Pro hommes · Lannilis</span></span><span class="muted">09/05</span></div>
+<div class="row course" data-i="47"><span><b>Tour du Finistère</b><br><span class="muted">France · 1.1 hommes · Quimper</span></span><span class="muted">15/05</span></div>
+<div class="row course" data-i="48"><span><b>Boucles de l'Aulne - Châteaulin</b><br><span class="muted">France · 1.1 hommes · Châteaulin</span></span><span class="muted">16/05</span></div>
+<div class="row course" data-i="49"><span><b>Antwerp Port Epic</b><br><span class="muted">Belgique · 1.1 hommes · Anvers</span></span><span class="muted">17/05</span></div>
+<div class="row course" data-i="50"><span><b>Classique Dunkerque</b><br><span class="muted">France · 1.Pro hommes · Dunkerque</span></span><span class="muted">18/05</span></div>
+<div class="row course" data-i="51"><span><b>4 Jours de Dunkerque</b><br><span class="muted">France · 2.Pro hommes · Hauts-de-France</span></span><span class="muted">19/05 → 23/05</span></div>
+<div class="row course" data-i="52"><span><b>Boucles de la Mayenne</b><br><span class="muted">France · 2.Pro hommes · Laval</span></span><span class="muted">27/05 → 30/05</span></div>
+<div class="row course" data-i="53"><span><b>Tour de Wallonie</b><br><span class="muted">Belgique · 2.Pro hommes · Wallonie</span></span><span class="muted">31/05 → 04/06</span></div>
+<div class="row course" data-i="54"><span><b>Mercan'Tour Classic Alpes-Maritimes</b><br><span class="muted">France · 1.1 hommes · Alpes-Maritimes</span></span><span class="muted">02/06</span></div>
+<div class="row course" data-i="55"><span><b>Brussels Cycling Classic</b><br><span class="muted">Belgique · 1.Pro hommes · Bruxelles</span></span><span class="muted">06/06</span></div>
+<div class="row course" data-i="56"><span><b>Tour Auvergne-Rhône-Alpes (ex-Critérium du Dauphiné)</b><br><span class="muted">France · WorldTour hommes · Auvergne-Rhône-Alpes</span></span><span class="muted">06/06 → 13/06</span></div>
+<div class="row course" data-i="57"><span><b>Circuit Franco-Belge</b><br><span class="muted">Belgique/France · 1.Pro hommes · Tournai → Mont-de-l'Enclus</span></span><span class="muted">09/06</span></div>
+<div class="row course" data-i="58"><span><b>CIC Tour Féminin des Pyrénées</b><br><span class="muted">France · 2.Pro femmes · Pyrénées</span></span><span class="muted">10/06 → 13/06</span></div>
+<div class="row course" data-i="59"><span><b>Baloise Belgium Tour (Tour de Belgique)</b><br><span class="muted">Belgique · 2.Pro hommes · Belgique</span></span><span class="muted">16/06 → 20/06</span></div>
+<div class="row course" data-i="60"><span><b>Route d'Occitanie</b><br><span class="muted">France · 2.1 hommes · Occitanie</span></span><span class="muted">17/06 → 19/06</span></div>
+<div class="row course" data-i="61"><span><b>Tour de France</b><br><span class="muted">France · WorldTour hommes · Grand Tour · France</span></span><span class="muted">02/07 → 25/07</span></div>
+<div class="row course" data-i="62"><span><b>Baloise Ladies Tour</b><br><span class="muted">Belgique · 2.1 femmes · Belgique</span></span><span class="muted">14/07 → 18/07</span></div>
+<div class="row course" data-i="63"><span><b>Tour de l'Ain</b><br><span class="muted">France · 2.1 hommes · Ain</span></span><span class="muted">26/07 → 29/07</span></div>
+<div class="row course" data-i="64"><span><b>Tour de France Femmes avec Zwift</b><br><span class="muted">France · WorldTour femmes · Grand Tour · France</span></span><span class="muted">30/07 → 07/08</span></div>
+<div class="row course" data-i="65"><span><b>La Polynormande</b><br><span class="muted">France · 1.1 hommes · Saint-Martin-de-Landelles</span></span><span class="muted">15/08</span></div>
+<div class="row course" data-i="66"><span><b>Tour du Limousin-Périgord</b><br><span class="muted">France · 2.1 hommes · Limousin</span></span><span class="muted">17/08 → 20/08</span></div>
+<div class="row course" data-i="67"><span><b>Renewi Tour</b><br><span class="muted">Belgique/Pays-Bas · WorldTour hommes · Belgique et Pays-Bas</span></span><span class="muted">18/08 → 22/08</span></div>
+<div class="row course" data-i="68"><span><b>GP Lucien Van Impe</b><br><span class="muted">Belgique · 1.Pro femmes · Lede</span></span><span class="muted">19/08</span></div>
+<div class="row course" data-i="69"><span><b>Classic Lorient Agglomération</b><br><span class="muted">France · WorldTour femmes · Plouay</span></span><span class="muted">21/08</span></div>
+<div class="row course" data-i="70"><span><b>Bretagne Classic - CIC</b><br><span class="muted">France · WorldTour hommes · Plouay</span></span><span class="muted">22/08</span></div>
+<div class="row course" data-i="71"><span><b>Championnats du monde de cyclisme UCI Haute-Savoie Mont-Blanc</b><br><span class="muted">France · Championnats du monde · Haute-Savoie · 📺 France Télévisions</span></span><span class="muted">24/08 → 05/09</span></div>
+<div class="row course" data-i="72"><span><b>Grand Prix de Fourmies / La Voix du Nord</b><br><span class="muted">France · 1.Pro hommes · Fourmies</span></span><span class="muted">12/09</span></div>
+<div class="row course" data-i="73"><span><b>La Choralis Fourmies Féminine</b><br><span class="muted">France · 1.Pro femmes · Fourmies</span></span><span class="muted">12/09</span></div>
+<div class="row course" data-i="74"><span><b>Grand Prix de Wallonie</b><br><span class="muted">Belgique · 1.Pro hommes · Wallonie</span></span><span class="muted">15/09</span></div>
+<div class="row course" data-i="75"><span><b>Flandrien Classic</b><br><span class="muted">Belgique · 1.Pro hommes · Flandre</span></span><span class="muted">18/09</span></div>
+<div class="row course" data-i="76"><span><b>Grand Prix d'Isbergues - Pas-de-Calais</b><br><span class="muted">France · 1.1 hommes · Isbergues</span></span><span class="muted">19/09</span></div>
+<div class="row course" data-i="77"><span><b>Paris-Chauny</b><br><span class="muted">France · 1.1 hommes · Chauny</span></span><span class="muted">26/09</span></div>
+<div class="row course" data-i="78"><span><b>Tour de Vendée</b><br><span class="muted">France · 1.1 hommes · La Roche-sur-Yon</span></span><span class="muted">03/10</span></div>
+<div class="row course" data-i="79"><span><b>Binche-Chimay-Binche</b><br><span class="muted">Belgique · 1.1 hommes · Binche</span></span><span class="muted">05/10</span></div>
+<div class="row course" data-i="80"><span><b>Paris-Tours</b><br><span class="muted">France · 1.Pro hommes · Chartres → Tours</span></span><span class="muted">10/10</span></div>
+<div class="row course" data-i="81"><span><b>Chrono des Nations</b><br><span class="muted">France · 1.1 hommes et femmes · Les Herbiers</span></span><span class="muted">17/10</span></div>
+</section>
+<section class="card"><h2>Résultats 2026 · grandes courses France/Belgique</h2>
+<div class="row resultat"><span>Omloop Het Nieuwsblad</span><span><b class="win">Mathieu van der Poel</b></span></div>
+<div class="row resultat"><span>Omloop Het Nieuwsblad Femmes</span><span><b class="win">Demi Vollering</b></span></div>
+<div class="row resultat"><span>Paris-Nice</span><span><b class="win">Jonas Vingegaard</b></span></div>
+<div class="row resultat"><span>Tour de Bruges</span><span><b class="win">Dylan Groenewegen</b></span></div>
+<div class="row resultat"><span>E3 Saxo Classic</span><span><b class="win">Mathieu van der Poel</b></span></div>
+<div class="row resultat"><span>Gand-Wevelgem</span><span><b class="win">Jasper Philipsen</b></span></div>
+<div class="row resultat"><span>Gand-Wevelgem Femmes</span><span><b class="win">Lorena Wiebes</b></span></div>
+<div class="row resultat"><span>À travers la Flandre</span><span><b class="win">Filippo Ganna</b></span></div>
+<div class="row resultat"><span>À travers la Flandre Femmes</span><span><b class="win">Marlen Reusser</b></span></div>
+<div class="row resultat"><span>Tour des Flandres</span><span><b class="win">Tadej Pogačar</b></span></div>
+<div class="row resultat"><span>Tour des Flandres Femmes</span><span><b class="win">Demi Vollering</b></span></div>
+<div class="row resultat"><span>Paris-Roubaix</span><span><b class="win">Wout van Aert</b></span></div>
+<div class="row resultat"><span>Paris-Roubaix Femmes</span><span><b class="win">Franziska Koch</b></span></div>
+<div class="row resultat"><span>Flèche Brabançonne Femmes</span><span><b class="win">Célia Gery</b></span></div>
+<div class="row resultat"><span>Scheldeprijs Femmes</span><span><b class="win">Charlotte Kool</b></span></div>
+<div class="row resultat"><span>La Flèche Wallonne</span><span><b class="win">Paul Seixas</b></span></div>
+<div class="row resultat"><span>La Flèche Wallonne Femmes</span><span><b class="win">Demi Vollering</b></span></div>
+<div class="row resultat"><span>Liège-Bastogne-Liège</span><span><b class="win">Tadej Pogačar</b></span></div>
+<div class="row resultat"><span>Liège-Bastogne-Liège Femmes</span><span><b class="win">Demi Vollering</b></span></div>
+<div class="row resultat"><span>Tour Auvergne-Rhône-Alpes (ex-Dauphiné)</span><span><b class="win">Isaac del Toro</b></span></div>
+<div class="row resultat"><span>Tour de France</span><span><b class="win">Tadej Pogačar</b></span></div>
+<div class="row resultat"><span>Tour de France Femmes</span><span><b class="win">Demi Vollering</b></span></div>
+<div class="row resultat"><span>Renewi Tour</span><span><b class="win">Jasper Philipsen</b></span></div>
+<div class="row resultat"><span>Classic Lorient Agglomération</span><span><b class="win">Elisa Balsamo</b></span></div>
+<div class="row resultat"><span>Bretagne Classic</span><span><b class="win">Alex Aranburu</b></span></div>
+<div class="row resultat"><span>Paris-Tours</span><span><b class="win">Per Strand Hagenes</b></span></div>
+</section>
+<section class="card"><h2>Tour de France 2026 · classement général final</h2>
+<div class="row resultat"><span>1. Tadej Pogačar <span class="muted">(UAE Team Emirates-XRG)</span></span><span class="muted">73 h 56′ 26″</span></div>
+<div class="row resultat"><span>2. Remco Evenepoel <span class="muted">(Red Bull-Bora-Hansgrohe)</span></span><span class="muted">+ 6′ 26″</span></div>
+<div class="row resultat"><span>3. Isaac del Toro <span class="muted">(UAE Team Emirates-XRG)</span></span><span class="muted">+ 9′ 42″</span></div>
+<div class="row resultat"><span>4. Paul Seixas <span class="muted">(Decathlon CMA CGM)</span></span><span class="muted">+ 11′ 56″</span></div>
+<div class="row resultat"><span>5. Lenny Martinez <span class="muted">(Bahrain Victorious)</span></span><span class="muted">+ 13′ 02″</span></div>
+<div class="row resultat"><span>6. Mattias Skjelmose <span class="muted">(Lidl-Trek)</span></span><span class="muted">+ 14′ 59″</span></div>
+<div class="row resultat"><span>7. Juan Ayuso <span class="muted">(Lidl-Trek)</span></span><span class="muted">+ 17′ 48″</span></div>
+<div class="row resultat"><span>8. Richard Carapaz <span class="muted">(EF Education-EasyPost)</span></span><span class="muted">+ 20′ 00″</span></div>
+<div class="row resultat"><span>9. Tom Pidcock <span class="muted">(Pinarello-Q36.5)</span></span><span class="muted"></span></div>
+<div class="row resultat"><span>10. Jordan Jegat <span class="muted">(TotalEnergies)</span></span><span class="muted">+ 33′ 21″</span></div>
+<p class="muted">Maillot vert : Mads Pedersen · Maillot à pois : Richard Carapaz · Maillot blanc : Isaac del Toro.</p></section>
+<p class="muted">Données vérifiées le 26 décembre 2026 (calendrier UCI 2027, résultats 2026). Aucune source automatique fiable pour un direct visiteur : page datée, à rafraîchir après chaque grande course.</p>
+<script src="commun.js?v=80"></script><script>
+const COURSES=[["Grand Prix Cycliste de Marseille La Marseillaise", "2027-01-31", "", "France", "1.1 hommes", "Marseille"], ["Étoile de Bessèges - Tour du Gard", "2027-02-03", "2027-02-07", "France", "2.1 hommes", "Gard"], ["CIC Tour de la Provence", "2027-02-12", "2027-02-14", "France", "2.1 hommes", "Provence"], ["Classic Var", "2027-02-20", "", "France", "1.1 hommes", "Var"], ["Tour des Alpes-Maritimes", "2027-02-21", "", "France", "1.1 hommes", "Alpes-Maritimes"], ["Faun-Ardèche Classic", "2027-02-27", "", "France", "1.Pro hommes", "Guilherand-Granges"], ["Omloop Het Nieuwsblad", "2027-02-27", "", "Belgique", "WorldTour hommes", "Gand → Ninove"], ["Omloop Het Nieuwsblad Femmes", "2027-02-27", "", "Belgique", "WorldTour femmes", "Gand → Ninove"], ["Faun Drôme Classic", "2027-02-28", "", "France", "1.Pro hommes", "Étoile-sur-Rhône"], ["Kuurne-Bruxelles-Kuurne", "2027-02-28", "", "Belgique", "1.Pro hommes", "Kuurne"], ["Samyn Ladies", "2027-03-01", "", "Belgique", "1.1 femmes", "Dour"], ["Ename Samyn Classic", "2027-03-02", "", "Belgique", "1.1 hommes", "Dour"], ["Paris-Nice", "2027-03-07", "2027-03-14", "France", "WorldTour hommes", "Paris → Nice"], ["IXINA Leeuw-Oetingen", "2027-03-10", "", "Belgique", "1.Pro femmes", "Oetingen"], ["Danilith Nokere Koerse", "2027-03-17", "", "Belgique", "1.Pro hommes", "Nokere"], ["Danilith Nokere Koerse Femmes", "2027-03-17", "", "Belgique", "1.Pro femmes", "Nokere"], ["Grand Prix de Denain - Porte du Hainaut", "2027-03-18", "", "France", "1.Pro hommes", "Denain"], ["Bredene Koksijde Classic", "2027-03-19", "", "Belgique", "1.Pro hommes", "Bredene → Koksijde"], ["Cholet - Pays de la Loire", "2027-03-21", "", "France", "1.1 hommes", "Cholet"], ["Ronde van Brugge - Tour de Bruges", "2027-03-24", "", "Belgique", "WorldTour hommes", "Bruges"], ["Ronde van Brugge - Tour de Bruges Femmes", "2027-03-25", "", "Belgique", "WorldTour femmes", "Bruges"], ["E3 Saxo Classic", "2027-03-26", "", "Belgique", "WorldTour hommes", "Harelbeke"], ["In Flanders Fields - Middelkerke-Wevelgem (ex-Gand-Wevelgem)", "2027-03-28", "", "Belgique", "WorldTour hommes", "Middelkerke → Wevelgem"], ["In Flanders Fields Femmes (ex-Gand-Wevelgem)", "2027-03-28", "", "Belgique", "WorldTour femmes", "Wevelgem"], ["La Roue Tourangelle", "2027-03-28", "", "France", "1.1 hommes", "Tours"], ["Paris-Camembert", "2027-03-30", "", "France", "1.1 hommes", "Livarot"], ["Dwars door Vlaanderen - À travers la Flandre", "2027-03-31", "", "Belgique", "WorldTour hommes", "Waregem"], ["Dwars door Vlaanderen Femmes", "2027-03-31", "", "Belgique", "WorldTour femmes", "Waregem"], ["Classic Velox Adélie de Vitré", "2027-04-02", "", "France", "1.1 hommes", "Vitré"], ["Tour des Flandres", "2027-04-04", "", "Belgique", "WorldTour hommes · Monument", "Bruges → Audenarde"], ["Tour des Flandres Femmes", "2027-04-04", "", "Belgique", "WorldTour femmes · Monument", "Audenarde"], ["Région Pays de la Loire Tour", "2027-04-06", "2027-04-09", "France", "2.Pro hommes", "Pays de la Loire"], ["Scheldeprijs", "2027-04-07", "", "Belgique", "1.Pro hommes", "Schoten"], ["Scheldeprijs Femmes", "2027-04-07", "", "Belgique", "1.Pro femmes", "Schoten"], ["Paris-Roubaix Hauts-de-France", "2027-04-11", "", "France", "WorldTour hommes · Monument", "Compiègne → Roubaix"], ["Paris-Roubaix Femmes Hauts-de-France", "2027-04-11", "", "France", "WorldTour femmes · Monument", "Denain → Roubaix"], ["Ronde van Limburg", "2027-04-14", "", "Belgique", "1.1 hommes", "Tongres"], ["De Brabantse Pijl - Flèche Brabançonne", "2027-04-16", "", "Belgique", "1.Pro hommes", "Louvain → Overijse"], ["De Brabantse Pijl Femmes", "2027-04-16", "", "Belgique", "1.Pro femmes", "Lennik → Overijse"], ["Classic Grand Besançon Doubs", "2027-04-16", "", "France", "1.1 hommes", "Besançon"], ["Tour du Jura Cycliste", "2027-04-17", "", "France", "1.1 hommes", "Jura"], ["La Flèche Wallonne", "2027-04-21", "", "Belgique", "WorldTour hommes", "Huy"], ["La Flèche Wallonne Femmes", "2027-04-21", "", "Belgique", "WorldTour femmes", "Huy"], ["Liège-Bastogne-Liège", "2027-04-25", "", "Belgique", "WorldTour hommes · Monument", "Liège"], ["Liège-Bastogne-Liège Femmes", "2027-04-25", "", "Belgique", "WorldTour femmes · Monument", "Bastogne → Liège"], ["Grand Prix du Morbihan", "2027-05-08", "", "France", "1.Pro hommes", "Plumelec"], ["Tro-Bro Léon", "2027-05-09", "", "France", "1.Pro hommes", "Lannilis"], ["Tour du Finistère", "2027-05-15", "", "France", "1.1 hommes", "Quimper"], ["Boucles de l'Aulne - Châteaulin", "2027-05-16", "", "France", "1.1 hommes", "Châteaulin"], ["Antwerp Port Epic", "2027-05-17", "", "Belgique", "1.1 hommes", "Anvers"], ["Classique Dunkerque", "2027-05-18", "", "France", "1.Pro hommes", "Dunkerque"], ["4 Jours de Dunkerque", "2027-05-19", "2027-05-23", "France", "2.Pro hommes", "Hauts-de-France"], ["Boucles de la Mayenne", "2027-05-27", "2027-05-30", "France", "2.Pro hommes", "Laval"], ["Tour de Wallonie", "2027-05-31", "2027-06-04", "Belgique", "2.Pro hommes", "Wallonie"], ["Mercan'Tour Classic Alpes-Maritimes", "2027-06-02", "", "France", "1.1 hommes", "Alpes-Maritimes"], ["Brussels Cycling Classic", "2027-06-06", "", "Belgique", "1.Pro hommes", "Bruxelles"], ["Tour Auvergne-Rhône-Alpes (ex-Critérium du Dauphiné)", "2027-06-06", "2027-06-13", "France", "WorldTour hommes", "Auvergne-Rhône-Alpes"], ["Circuit Franco-Belge", "2027-06-09", "", "Belgique/France", "1.Pro hommes", "Tournai → Mont-de-l'Enclus"], ["CIC Tour Féminin des Pyrénées", "2027-06-10", "2027-06-13", "France", "2.Pro femmes", "Pyrénées"], ["Baloise Belgium Tour (Tour de Belgique)", "2027-06-16", "2027-06-20", "Belgique", "2.Pro hommes", "Belgique"], ["Route d'Occitanie", "2027-06-17", "2027-06-19", "France", "2.1 hommes", "Occitanie"], ["Tour de France", "2027-07-02", "2027-07-25", "France", "WorldTour hommes · Grand Tour", "France"], ["Baloise Ladies Tour", "2027-07-14", "2027-07-18", "Belgique", "2.1 femmes", "Belgique"], ["Tour de l'Ain", "2027-07-26", "2027-07-29", "France", "2.1 hommes", "Ain"], ["Tour de France Femmes avec Zwift", "2027-07-30", "2027-08-07", "France", "WorldTour femmes · Grand Tour", "France"], ["La Polynormande", "2027-08-15", "", "France", "1.1 hommes", "Saint-Martin-de-Landelles"], ["Tour du Limousin-Périgord", "2027-08-17", "2027-08-20", "France", "2.1 hommes", "Limousin"], ["Renewi Tour", "2027-08-18", "2027-08-22", "Belgique/Pays-Bas", "WorldTour hommes", "Belgique et Pays-Bas"], ["GP Lucien Van Impe", "2027-08-19", "", "Belgique", "1.Pro femmes", "Lede"], ["Classic Lorient Agglomération", "2027-08-21", "", "France", "WorldTour femmes", "Plouay"], ["Bretagne Classic - CIC", "2027-08-22", "", "France", "WorldTour hommes", "Plouay"], ["Championnats du monde de cyclisme UCI Haute-Savoie Mont-Blanc", "2027-08-24", "2027-09-05", "France", "Championnats du monde", "Haute-Savoie · 📺 France Télévisions"], ["Grand Prix de Fourmies / La Voix du Nord", "2027-09-12", "", "France", "1.Pro hommes", "Fourmies"], ["La Choralis Fourmies Féminine", "2027-09-12", "", "France", "1.Pro femmes", "Fourmies"], ["Grand Prix de Wallonie", "2027-09-15", "", "Belgique", "1.Pro hommes", "Wallonie"], ["Flandrien Classic", "2027-09-18", "", "Belgique", "1.Pro hommes", "Flandre"], ["Grand Prix d'Isbergues - Pas-de-Calais", "2027-09-19", "", "France", "1.1 hommes", "Isbergues"], ["Paris-Chauny", "2027-09-26", "", "France", "1.1 hommes", "Chauny"], ["Tour de Vendée", "2027-10-03", "", "France", "1.1 hommes", "La Roche-sur-Yon"], ["Binche-Chimay-Binche", "2027-10-05", "", "Belgique", "1.1 hommes", "Binche"], ["Paris-Tours", "2027-10-10", "", "France", "1.Pro hommes", "Chartres → Tours"], ["Chrono des Nations", "2027-10-17", "", "France", "1.1 hommes et femmes", "Les Herbiers"]];
+function evenementCourse(c){return {uid:'cyclisme-2027-'+c[1]+'-'+calSlug(c[0])+'@pages-sport.ben',titre:c[0]+' · Cyclisme',jourEntier:c[1],description:c[0]+'\n'+c[3]+' · '+c[4]+'\n'+c[5]+(c[2]?'\nDu '+c[1]+' au '+c[2]:'')+'\nHeure de départ non encore connue : événement en journée entière. Source : L’Arena de Ben, calendrier UCI 2027 relevé le 26 décembre 2026. Si la date change, cet événement ne se mettra pas à jour tout seul.',lieu:c[5]}}
+document.querySelectorAll('.course').forEach(row=>{const c=COURSES[+row.dataset.i];if(c)row.insertAdjacentHTML('afterend',calBouton(evenementCourse(c)))});
+document.getElementById('cal-toutes').onclick=()=>{calTelecharger(COURSES.map(evenementCourse),'cyclisme-2027-france-belgique.ics','Cyclisme 2027 France et Belgique');document.getElementById('cal-msg').textContent='✅ '+COURSES.length+' courses 2027 dans le fichier téléchargé, en journée entière au premier jour de chaque course. Ouvre-le pour les ajouter à ton calendrier.'};
+const COUREURS=['Tadej Pogačar','Mathieu van der Poel','Wout van Aert','Remco Evenepoel','Jonas Vingegaard','Paul Seixas','Isaac del Toro','Jasper Philipsen','Julian Alaphilippe','Lenny Martinez','Demi Vollering','Pauline Ferrand-Prévot','Lotte Kopecky','Lorena Wiebes','Marianne Vos','Kasia Niewiadoma-Phinney','Elisa Longo Borghini','Cédrine Kerbaol'];
+let favStocke=localStorage.getItem('fav-cyclisme');let fav=favStocke===null?'Paul Seixas':favStocke;
+const sel=document.getElementById('choixfav');
+const aucun=document.createElement('option');aucun.value='';aucun.textContent='Aucun favori';sel.appendChild(aucun);
+COUREURS.forEach(e=>{const o=document.createElement('option');o.value=o.textContent=e;sel.appendChild(o)});
+if(fav&&!COUREURS.includes(fav))fav='Paul Seixas';sel.value=fav;
+function applique(){document.getElementById('favtitre').textContent=fav?'⭐ '+fav:'⭐ Aucun favori';
+ document.querySelectorAll('.resultat').forEach(el=>{const on=!!fav&&el.textContent.includes(fav);el.classList.toggle('favrow',on);el.style.fontWeight=on?'700':''})}
+sel.onchange=()=>{fav=sel.value;localStorage.setItem('fav-cyclisme',fav);applique()};
+applique();
+const RESULTATS2026=[
+['Omloop Het Nieuwsblad','Mathieu van der Poel','Tim van Dijke','Florian Vermeersch'],
+['Omloop Het Nieuwsblad Femmes','Demi Vollering','Katarzyna Niewiadoma-Phinney','Lorena Wiebes'],
+['Paris-Nice','Jonas Vingegaard','Daniel Felipe Martínez','Georg Steinhauser'],
+['Ronde van Brugge - Tour de Bruges','Dylan Groenewegen','Jasper Philipsen','Max Kanter'],
+['E3 Saxo Classic','Mathieu van der Poel','Per Strand Hagenes','Florian Vermeersch'],
+['In Flanders Fields - Middelkerke-Wevelgem (ex-Gand-Wevelgem)','Jasper Philipsen','Tobias Lund Andresen','Christophe Laporte'],
+['In Flanders Fields Femmes (ex-Gand-Wevelgem)','Lorena Wiebes','Fleur Moors','Karlijn Swinkels'],
+['Dwars door Vlaanderen - À travers la Flandre','Filippo Ganna','Wout van Aert','Søren Wærenskjold'],
+['Dwars door Vlaanderen Femmes','Marlen Reusser','Demi Vollering','Lieke Nooijen'],
+['Tour des Flandres','Tadej Pogačar','Mathieu van der Poel','Remco Evenepoel'],
+['Tour des Flandres Femmes','Demi Vollering','Pauline Ferrand-Prévot','Puck Pieterse'],
+['Paris-Roubaix Hauts-de-France','Wout van Aert','Tadej Pogačar','Jasper Stuyven'],
+['Paris-Roubaix Femmes Hauts-de-France','Franziska Koch','Marianne Vos','Pauline Ferrand-Prévot'],
+['De Brabantse Pijl Femmes','Célia Gery','Mischa Bredewold','Silvia Persico'],
+['Scheldeprijs Femmes','Charlotte Kool','Nienke Veenhoven','Elisa Balsamo'],
+['La Flèche Wallonne','Paul Seixas','Mauro Schmid','Ben Tulett'],
+['La Flèche Wallonne Femmes','Demi Vollering','Puck Pieterse','Paula Blasi'],
+['Liège-Bastogne-Liège','Tadej Pogačar','Paul Seixas','Remco Evenepoel'],
+['Liège-Bastogne-Liège Femmes','Demi Vollering','Puck Pieterse','Katarzyna Niewiadoma-Phinney'],
+['Tour Auvergne-Rhône-Alpes (ex-Critérium du Dauphiné)','Isaac del Toro','Luke Tuckwell','Juan Ayuso'],
+['Tour de France','Tadej Pogačar','Remco Evenepoel','Isaac del Toro'],
+['Tour de France Femmes avec Zwift','Demi Vollering','Katarzyna Niewiadoma-Phinney','Elisa Longo Borghini'],
+['Renewi Tour','Jasper Philipsen','Jenno Berckmoes','Olav Kooij'],
+['Classic Lorient Agglomération','Elisa Balsamo','Mischa Bredewold','Franziska Koch'],
+['Bretagne Classic - CIC','Alex Aranburu','Alexander Kamp Egested','Alessandro Borgo'],
+['Paris-Tours','Per Strand Hagenes','Jasper Stuyven','Christophe Laporte']];
+const TOUR2026=[['Tadej Pogačar',1,'73 h 56′ 26″'],['Remco Evenepoel',2,'+ 6′ 26″'],['Isaac del Toro',3,'+ 9′ 42″'],['Paul Seixas',4,'+ 11′ 56″'],['Lenny Martinez',5,'+ 13′ 02″'],['Mattias Skjelmose',6,'+ 14′ 59″'],['Juan Ayuso',7,'+ 17′ 48″'],['Richard Carapaz',8,'+ 20′ 00″'],['Tom Pidcock',9,''],['Jordan Jegat',10,'+ 33′ 21″']];
+const COUREURS_FILTRE=[...new Set([...COUREURS,...RESULTATS2026.flatMap(r=>r.slice(1)),...TOUR2026.map(r=>r[0]),'Mads Pedersen'])].sort((a,b)=>a.split(' ').slice(-1)[0].localeCompare(b.split(' ').slice(-1)[0],'fr')||a.localeCompare(b,'fr'));
+let courseChoisie=null,coureurChoisi=null;
+const sansAccents=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const dateCourse=c=>fmtISO(c[1])+(c[2]?' → '+fmtISO(c[2]):'');
+function ligneResultat(course,vainqueur){return '<div class="row resultat"><span>'+esc(course)+'</span><span><b class="win">'+esc(vainqueur)+'</b></span></div>'}
+function podiumHTML(r){const medailles=['🥇','🥈','🥉'];return '<p><b>Podium 2026</b></p>'+r.slice(1).map((nom,i)=>'<div class="row resultat"><span>'+medailles[i]+' '+(i+1)+(i===0?'er':'e')+'</span><span><b class="win">'+esc(nom)+'</b></span></div>').join('')}
+function afficheFiltres(){
+ const zone=document.getElementById('resultat-filtres');
+ if(courseChoisie===null&&!coureurChoisi){zone.innerHTML='<p class="muted">Aucun filtre choisi.</p>';return}
+ let html='';
+ if(courseChoisie!==null){
+  const c=COURSES[courseChoisie],r=RESULTATS2026.find(x=>x[0]===c[0]);
+  html+='<h3>🚴 '+esc(c[0])+'</h3><div class="row"><span>'+esc(c[3])+' · '+esc(c[4])+'<br><span class="muted">'+esc(c[5])+'</span></span><span class="muted">'+esc(dateCourse(c))+'</span></div>'+calBouton(evenementCourse(c));
+  html+=r?podiumHTML(r):'<p class="muted">Podium 2026 non relevé dans les données du 26 décembre 2026.</p>';
+ }
+ if(coureurChoisi){
+  const podiums=RESULTATS2026.map(r=>[r[0],r.indexOf(coureurChoisi)]).filter(x=>x[1]>0);
+  const tour=TOUR2026.find(r=>r[0]===coureurChoisi);
+  html+='<h3>⭐ '+esc(coureurChoisi)+'</h3>';
+  html+=podiums.length?'<p><b>Podiums 2026 relevés en France/Belgique</b></p>'+podiums.map(([course,place])=>'<div class="row resultat"><span>'+esc(course)+'</span><span><b class="win">'+['🥇','🥈','🥉'][place-1]+' '+place+(place===1?'er':'e')+'</b></span></div>').join(''):'<p class="muted">Aucun podium 2026 relevé en France/Belgique dans les données du 26 décembre 2026.</p>';
+  if(tour)html+='<div class="row resultat"><span>Tour de France 2026 · classement général final</span><span><b class="win">'+tour[1]+(tour[1]===1?'er':'e')+'</b>'+(tour[2]?' <span class="muted">'+esc(tour[2])+'</span>':'')+'</span></div>';
+  if(coureurChoisi==='Mads Pedersen')html+='<div class="row resultat"><span>Tour de France 2026</span><span><b class="win">Maillot vert</b></span></div>';
+  if(coureurChoisi==='Richard Carapaz')html+='<div class="row resultat"><span>Tour de France 2026</span><span><b class="win">Maillot à pois</b></span></div>';
+  if(coureurChoisi==='Isaac del Toro')html+='<div class="row resultat"><span>Tour de France 2026</span><span><b class="win">Maillot blanc</b></span></div>';
+ }
+ if(courseChoisie!==null&&coureurChoisi){
+  const c=COURSES[courseChoisie],r=RESULTATS2026.find(x=>x[0]===c[0]),place=r?r.indexOf(coureurChoisi):0;
+  const tour=c[0]==='Tour de France'?TOUR2026.find(x=>x[0]===coureurChoisi):null;
+  html+='<h3>Course + coureur</h3>';
+  if(place>0)html+='<div class="row resultat"><span>'+esc(c[0])+' 2026 · '+esc(coureurChoisi)+'</span><span><b class="win">'+['🥇','🥈','🥉'][place-1]+' '+place+(place===1?'er':'e')+' du podium</b></span></div>';
+  else if(tour)html+='<div class="row resultat"><span>'+esc(coureurChoisi)+' · Tour de France 2026</span><span><b class="win">'+tour[1]+(tour[1]===1?'er':'e')+' du général</b></span></div>';
+  else html+='<p class="muted">Pas de résultat relevé pour ce coureur sur cette course dans les données du 26 décembre 2026.</p>';
+ }
+ zone.innerHTML=html;
+}
+function remplitListeCourses(){
+ const q=sansAccents(document.getElementById('recherche-course').value.trim());
+ const liste=document.getElementById('liste-courses');
+ const choix=COURSES.map((c,i)=>[c,i]).filter(([c])=>!q||sansAccents(c[0]+' '+c[3]+' '+c[4]+' '+c[5]).includes(q));
+ liste.innerHTML=choix.length?choix.map(([c,i])=>'<button type="button" class="favitem'+(i===courseChoisie?' choisi':'')+'" data-course="'+i+'"><span>'+esc(c[0])+'<br><span class="muted">'+esc(dateCourse(c))+' · '+esc(c[4])+'</span></span></button>').join(''):'<p class="muted filtre-vide">Aucune course trouvée.</p>';
+ liste.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{courseChoisie=+b.dataset.course;document.getElementById('recherche-course').value=COURSES[courseChoisie][0];liste.hidden=true;afficheFiltres()});
+}
+function remplitListeCoureurs(){
+ const q=sansAccents(document.getElementById('recherche-coureur').value.trim());
+ const liste=document.getElementById('liste-coureurs');
+ const choix=COUREURS_FILTRE.filter(n=>!q||sansAccents(n).includes(q));
+ liste.innerHTML=choix.length?choix.map(n=>'<button type="button" class="favitem'+(n===coureurChoisi?' choisi':'')+'" data-coureur="'+esc(n)+'"><span>'+esc(n)+'</span></button>').join(''):'<p class="muted filtre-vide">Aucun coureur trouvé.</p>';
+ liste.querySelectorAll('[data-coureur]').forEach(b=>b.onclick=()=>{coureurChoisi=b.dataset.coureur;document.getElementById('recherche-coureur').value=coureurChoisi;liste.hidden=true;afficheFiltres()});
+}
+const rechCourse=document.getElementById('recherche-course'),rechCoureur=document.getElementById('recherche-coureur');
+rechCourse.addEventListener('focus',()=>{remplitListeCourses();document.getElementById('liste-courses').hidden=false});
+rechCourse.addEventListener('input',()=>{courseChoisie=null;remplitListeCourses();document.getElementById('liste-courses').hidden=false;afficheFiltres()});
+rechCoureur.addEventListener('focus',()=>{remplitListeCoureurs();document.getElementById('liste-coureurs').hidden=false});
+rechCoureur.addEventListener('input',()=>{coureurChoisi=null;remplitListeCoureurs();document.getElementById('liste-coureurs').hidden=false;afficheFiltres()});
+document.getElementById('effacer-filtres').onclick=()=>{courseChoisie=null;coureurChoisi=null;rechCourse.value='';rechCoureur.value='';document.getElementById('liste-courses').hidden=true;document.getElementById('liste-coureurs').hidden=true;afficheFiltres()};
+afficheFiltres();
+
+</script><div id="regional" hidden><div id="regzone"></div></div><script>initRegionalEvenements({zone:'regzone',titre:'Régional · Cyclisme',date:'27 décembre 2026',source:'Calendrier UCI 2027 relevé dans L’Arena',favCle:'fav-regional-cyclisme',favDefaut:'',dureeMin:240,sections:[{titre:'⭐ Hauts-de-France',note:'Grandes courses disputées dans la région, dates du calendrier 2027 de la page.',clubs:[],evenements:[['2027-03-18','','Grand Prix de Denain - Porte du Hainaut','Denain','1.Pro hommes'],['2027-04-11','','Paris-Roubaix Hauts-de-France','Compiègne → Roubaix','WorldTour hommes · Monument'],['2027-04-11','','Paris-Roubaix Femmes Hauts-de-France','Denain → Roubaix','WorldTour femmes · Monument'],['2027-05-18','','Classique Dunkerque','Dunkerque','1.Pro hommes'],['2027-05-19','','4 Jours de Dunkerque','Hauts-de-France','2.Pro hommes, jusqu’au 23 mai 2027'],['2027-09-12','','Grand Prix de Fourmies / La Voix du Nord','Fourmies','1.Pro hommes'],['2027-09-26','','Paris-Chauny','Chauny','1.1 hommes']]},{titre:'⭐ Île-de-France',note:'Départ francilien de Paris-Nice ; championnats d’Île-de-France : lieux pas encore attribués au 27 décembre 2026.',clubs:[],evenements:[['2027-03-07','','Paris-Nice, départ en Île-de-France','Paris → Nice','WorldTour hommes, jusqu’au 14 mars 2027']]}]});</script></main></body></html>

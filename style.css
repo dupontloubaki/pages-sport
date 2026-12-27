@@ -172,3 +172,6 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .tuile-discipline .sport-icone{font-size:1.45rem;line-height:1}
 .tuile-discipline.actif{border-color:#f2762e;background:#451a03}
 @media(min-width:700px){.grille-disciplines{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Page régionale dédiée (v80) */
+.arena3 a.onglet{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
