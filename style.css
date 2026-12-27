@@ -225,9 +225,9 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .calsaison,.caltout{padding:7px 12px;min-height:40px;font-size:.9rem}
 [hidden]{display:none!important}
 
-/* Logo Kaya Sports validé par Ben (v92) */
+/* Logo Kaya Sports validé par Ben (v92), réduit v93 à la même hauteur que le logo KAYAPHOTO du bandeau sponsor (230px de large ≈ 65px de haut, 150px ≈ 43px sur téléphone ; logo Kaya Sports 1200x328, donc 239px / 156px de large pour la même hauteur) */
 .titre-logo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo-kaya-sports{display:block;width:min(430px,88vw);height:auto;border-radius:12px}
-.logo-kaya-sports-petit{width:min(300px,62vw)}
+.logo-kaya-sports{display:block;width:min(239px,88vw);height:auto;border-radius:8px}
+.logo-kaya-sports-petit{width:min(239px,88vw)}
 .titre-page-sport{white-space:normal}
-@media(max-width:600px){.titre-logo{gap:10px}.logo-kaya-sports{width:min(340px,88vw)}.logo-kaya-sports-petit{width:min(230px,58vw)}.titre-page-sport{font-size:1.35rem}}
+@media(max-width:600px){.titre-logo{gap:10px}.logo-kaya-sports{width:min(156px,58vw)}.logo-kaya-sports-petit{width:min(156px,58vw)}.titre-page-sport{font-size:1.35rem}}
