@@ -127,3 +127,27 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 #sports .sport-picto{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;box-sizing:border-box}
 .credits-pictos{font-size:.72rem;line-height:1.35;margin:10px 2px 0}
 .credits-pictos a{color:#7dd3fc}
+
+
+/* Onglets France / Régional / compétition principale (v77) */
+.arena3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.arena3 .onglet{min-height:52px;padding:10px 4px;font-size:.98rem;line-height:1.2;overflow-wrap:break-word}
+.arena-sous{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.arena-sous .onglet{min-height:46px;padding:9px 4px;font-size:.95rem;line-height:1.2;overflow-wrap:break-word}
+@media(max-width:600px){.arena3 .onglet{flex:none}.arena-sous .onglet{flex:none}}
+
+/* Accueil : favoris séparés des autres sports (v77) */
+.titre-section-accueil{margin:16px 0 8px;font-size:1.15rem}
+#section-favoris{border:2px solid #f59e0b;border-radius:16px;background:rgba(245,158,11,.08);padding:4px 10px 10px;margin:14px 0}
+#section-favoris .titre-section-accueil{color:#fbbf24}
+.grille-sports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.grille-sports .sportcard{margin:0;min-width:0}
+.grille-sports .sportcard a.btn{height:100%;min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px;padding:8px 4px;font-size:.85rem;line-height:1.15;overflow-wrap:break-word}
+.grille-sports .sport-icone{font-size:1.45rem;line-height:1;position:relative;z-index:0}
+.grille-sports .sport-nom{max-width:100%;overflow-wrap:break-word}
+.grille-sports .sport-picto{width:38px;height:38px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;box-sizing:border-box}
+.grille-sports .etoile{right:1px;top:1px;transform:none;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#94a3b8;font-size:.95rem;line-height:1;opacity:.85}
+.grille-sports .etoile[aria-pressed="true"]{color:#ffd21f;background:transparent;border:0;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.grille-sports[data-nb="1"],.grille-sports[data-nb="2"],.grille-sports[data-nb="3"],.grille-sports[data-nb="4"],.grille-sports[data-nb="5"],.grille-sports[data-nb="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grille-sports[data-nb="7"],.grille-sports[data-nb="8"],.grille-sports[data-nb="9"],.grille-sports[data-nb="10"],.grille-sports[data-nb="11"],.grille-sports[data-nb="12"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:700px){.grille-sports{grid-template-columns:repeat(4,minmax(0,1fr))}.grille-sports .sportcard a.btn{min-height:96px;font-size:1.05rem}}

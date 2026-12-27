@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="L'Arena de Ben"><meta name="apple-mobile-web-app-title" content="L'Arena de Ben"><meta property="og:title" content="L'Arena de Ben">
-<title>L'Arena de Ben</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=76"></head><body>
+<title>L'Arena de Ben</title><link rel="icon" href="icone.svg"><link rel="apple-touch-icon" href="icone.svg"><link rel="stylesheet" href="style.css?v=77"></head><body>
 <header><h1 class="titre-principal">🏟️ L'Arena de Ben</h1></header>
 <div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par <strong>KAYAPHOTO</strong><br>Photographie de sport</span></a></div>
 <main><p class="muted">Résultats, programme et classements, mis à jour à chaque ouverture de page.</p>
-<div id="sports">
+<section id="section-favoris" hidden><h2 class="titre-section-accueil">⭐ Mes favoris</h2><div id="sports-favoris" class="grille-sports"></div></section><section id="section-tous"><h2 class="titre-section-accueil" id="titre-tous">Tous les sports</h2><div id="sports" class="grille-sports">
 <div class="sportcard" data-sport="nba" data-nom="Basket"><a class="btn" href="nba.html"><img class="sport-picto" src="picto-basket.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Basket</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Basket en favori">☆</button></div>
 <div class="sportcard" data-sport="rugby" data-nom="Rugby"><a class="btn" href="rugby.html"><img class="sport-picto" src="picto-rugby.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Rugby</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Rugby en favori">☆</button></div>
 <div class="sportcard" data-sport="foot" data-nom="Foot"><a class="btn" href="foot.html"><img class="sport-picto" src="picto-foot.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Foot</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Foot en favori">☆</button></div>
@@ -19,7 +19,7 @@
 <div class="sportcard" data-sport="athletisme" data-nom="Athlétisme"><a class="btn" href="athletisme.html"><img class="sport-picto" src="picto-athletisme.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Athlétisme</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Athlétisme en favori">☆</button></div>
 <div class="sportcard" data-sport="coupe-du-monde" data-nom="Coupe du monde"><a class="btn" href="coupe-du-monde.html"><span class="sport-icone">🏆</span><span class="sport-nom">Coupe du monde</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Coupe du monde en favori">☆</button></div>
 <div class="sportcard" data-sport="coupe-europe" data-nom="Coupe d'Europe"><a class="btn" href="coupe-europe.html"><span class="sport-icone">⭐</span><span class="sport-nom">Coupe d'Europe</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Coupe d'Europe en favori">☆</button></div>
-</div><p class="muted credits-pictos">Pictogrammes sportifs : Wikimedia Commons, domaine public pour basket, rugby, foot, tennis, volley, handball, cyclisme, water-polo, boxe et athlétisme ; Formule 1 et MotoGP par Citius Altius Fortius, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a> ; MMA par DaniDF1995, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a>. Pictogrammes officiels des Jeux et logos des fédérations : protégés, non utilisés.</p></main>
+</div></section><p class="muted credits-pictos">Pictogrammes sportifs : Wikimedia Commons, domaine public pour basket, rugby, foot, tennis, volley, handball, cyclisme, water-polo, boxe et athlétisme ; Formule 1 et MotoGP par Citius Altius Fortius, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a> ; MMA par DaniDF1995, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a>. Pictogrammes officiels des Jeux et logos des fédérations : protégés, non utilisés.</p></main>
 <script>
 (function(){
 var cle='sports-favoris-accueil';
@@ -47,18 +47,21 @@ function enregistrer(){
  document.cookie=cle+'='+encodeURIComponent(favoris.join(','))+'; Max-Age=31536000; Path='+chemin+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
 }
 function afficher(){
- cartes.slice().sort(function(a,b){
-  var af=favoris.indexOf(a.dataset.sport)>=0?0:1;
-  var bf=favoris.indexOf(b.dataset.sport)>=0?0:1;
-  return af-bf||ordre[a.dataset.sport]-ordre[b.dataset.sport];
- }).forEach(function(carte){
+ var zoneFav=document.getElementById('sports-favoris');
+ var sectionFav=document.getElementById('section-favoris');
+ var titreTous=document.getElementById('titre-tous');
+ var nbFav=0,nbAutres=0;
+ cartes.slice().sort(function(a,b){return ordre[a.dataset.sport]-ordre[b.dataset.sport]}).forEach(function(carte){
   var actif=favoris.indexOf(carte.dataset.sport)>=0;
   var bouton=carte.querySelector('.etoile');
   bouton.textContent=actif?'★':'☆';
   bouton.setAttribute('aria-pressed',actif?'true':'false');
   bouton.setAttribute('aria-label',(actif?'Retirer ':'Mettre ')+carte.dataset.nom+(actif?' des favoris':' en favori'));
-  zone.appendChild(carte);
+  if(actif){zoneFav.appendChild(carte);nbFav++}else{zone.appendChild(carte);nbAutres++}
  });
+ zoneFav.dataset.nb=nbFav;zone.dataset.nb=nbAutres;
+ sectionFav.hidden=nbFav===0;
+ titreTous.textContent=nbFav?'Tous les autres sports':'Tous les sports';
 }
 cartes.forEach(function(carte){
  carte.querySelector('.etoile').addEventListener('click',function(){

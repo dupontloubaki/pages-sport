@@ -380,3 +380,101 @@ document.addEventListener('click',e=>{
  const bloc=document.getElementById(cible);
  if(bloc){bloc.hidden=false;bloc.scrollIntoView({behavior:'smooth',block:'start'})}
 });
+
+
+/* Réorganisation v77 : Équipe de France, Régional, compétition principale */
+(function(){
+const REG2=[{label:'⭐ Hauts-de-France'},{label:'⭐ Île-de-France'}];
+function reg2(a,b,oa,ob){return{blocs:[a,b],sous:[{label:REG2[0].label,sel:a,old:oa},{label:REG2[1].label,sel:b,old:ob}]}}
+const CFG={
+'nba.html':{principalLabel:'🏀 NBA',france:{blocs:['#zone-france'],old:'france'},regional:reg2('#zone-regional-hdf','#zone-regional-idf','regional-hdf','regional-idf'),principal:{blocs:['#zone-nba'],old:'nba'}},
+'rugby.html':{principalLabel:'🏉 Top 14',france:{blocs:['#bloc-6nations'],old:'bloc-6nations'},regional:reg2('#bloc-regional','#bloc-regional-idf','bloc-regional','bloc-regional-idf'),principal:{blocs:['#bloc-top14'],old:'bloc-top14'}},
+'foot.html':{principalLabel:'⚽ Ligue 1',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026, à rafraîchir après chaque rassemblement.</p><div class="row"><span><b>Coupe du monde féminine 2027</b><br><span class="muted">France qualifiée, groupe F : Islande, Cameroun, Jamaïque</span></span><span class="muted">24 juin – 25 juillet 2027 · Brésil</span></div><div class="row"><span><b>Euro masculin 2028</b><br><span class="muted">France non qualifiée dans les données relevées</span></span><span class="muted">9 juin – 9 juillet 2028 · Royaume-Uni et Irlande</span></div><p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a> · <a href="coupe-europe.html">Voir la page Coupe d\'Europe</a></p></section>'},regional:reg2('#bloc-regional','#bloc-regional-idf','bloc-regional','bloc-regional-idf'),principal:{blocs:['#bloc-ligue1'],old:'bloc-ligue1'}},
+'handball.html':{principalLabel:'🤾 Championnats',france:{blocs:['#bloc-edf'],old:'bloc-edf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),principal:{blocs:['#bloc-starligue','#bloc-lfh'],sous:[{label:'🤾 StarLigue',sel:'#bloc-starligue',old:'bloc-starligue'},{label:'🤾 Ligue Butagaz Énergie',sel:'#bloc-lfh',old:'bloc-lfh'}]}},
+'volley.html':{principalLabel:'🏐 Volstar',france:{blocs:['#bloc-edf'],old:'bloc-edf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),principal:{blocs:['#bloc-volm','#bloc-volf'],sous:[{label:'🏐 Alterna Volstar',sel:'#bloc-volm',old:'bloc-volm'},{label:'🏐 Saforelle Volstar',sel:'#bloc-volf',old:'bloc-volf'}]}},
+'water-polo.html':{principalLabel:'🤽 Pro A / Élite',france:{blocs:['#bloc-wpedf'],old:'bloc-wpedf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),principal:{blocs:['#bloc-wpm','#bloc-wpf'],sous:[{label:'🤽 Pro A masculine',sel:'#bloc-wpm',old:'bloc-wpm'},{label:'🤽 Élite féminine',sel:'#bloc-wpf',old:'bloc-wpf'}]}},
+'tennis.html':{principalLabel:'🎾 ATP / WTA',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026.</p><div class="row"><span><b>Coupe Davis, France – Chili</b><br><span class="muted">Épreuve mondiale par équipes</span></span><span class="muted">6-7 février 2027 · Caen</span></div><div class="row"><span><b>Billie Jean King Cup</b><br><span class="muted">France à l\'échelon régional en 2027</span></span><span class="muted">2027</span></div><p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a></p></section>'},regional:{blocs:['#regional']},principal:{blocs:['#bloc-atp','#bloc-wta'],sous:[{label:'🎾 ATP',sel:'#bloc-atp',old:'bloc-atp'},{label:'🎾 WTA',sel:'#bloc-wta',old:'bloc-wta'}]}},
+'mma.html':{franceLabel:'🇫🇷 France',principalLabel:'🌍 International',france:{blocs:['#bloc-mmafr'],old:'bloc-mmafr'},regional:{blocs:['#regional']},principal:{blocs:['#bloc-mmaint'],old:'bloc-mmaint'}},
+'boxe.html':{franceLabel:'🇫🇷 Français en vue',principalLabel:'🥊 Grandes soirées',france:{extraire:{sel:'#bloc-boxe section',texte:'Français en vue'}},regional:{blocs:['#regional']},principal:{blocs:['#bloc-boxe']}},
+'athletisme.html':{principalLabel:'🏃 Disciplines',france:{extraire:{sel:'main > section.card',texte:'Équipe de France'}},regional:{blocs:['#regional']},principal:{reste:true}},
+'cyclisme.html':{franceLabel:'🇫🇷 France',principalLabel:'🚴 Grandes courses',france:{html:'<section class="card"><h2>🇫🇷 France</h2><p class="muted">Pas d\'équipe de France permanente en cyclisme sur route : les Bleus se retrouvent aux championnats du monde et d\'Europe. Données relevées les 26 et 27 décembre 2026.</p><div class="row"><span><b>Championnats du monde UCI Haute-Savoie Mont-Blanc</b><br><span class="muted">Course en ligne hommes élite 29 août, femmes élite 5 septembre</span></span><span class="muted">24 août – 5 septembre 2027 · Haute-Savoie</span></div><div class="row"><span><b>Championnats d\'Europe sur route UEC</b></span><span class="muted">28 septembre – 3 octobre 2027 · Herning, Danemark</span></div><p class="muted">Les grandes courses disputées en France sont dans l\'onglet Grandes courses, avec le filtre par course et par coureur.</p></section>'},regional:{blocs:['#regional']},principal:{reste:true}},
+'f1.html':{franceLabel:'🇫🇷 Français',principalLabel:'🏎️ Formule 1',france:{html:'<section class="card"><h2>🇫🇷 Français</h2><p class="muted">Pas d\'équipe de France en Formule 1 : voici les Français du classement 2026, données relevées le 24 décembre 2026.</p><div class="row"><span><b>Isack Hadjar</b> <span class="muted">Red Bull</span></span><span class="muted">8e · 130 points</span></div><div class="row"><span><b>Pierre Gasly</b> <span class="muted">Alpine</span></span><span class="muted">10e · 54 points</span></div><div class="row"><span><b>Alpine</b> <span class="muted">constructeurs</span></span><span class="muted">6e · 89 points</span></div></section>'},regional:{blocs:['#regional']},principal:{reste:true}},
+'motogp.html':{franceLabel:'🇫🇷 Français',principalLabel:'🏍️ MotoGP',france:{html:'<section class="card"><h2>🇫🇷 Français</h2><p class="muted">Pas d\'équipe de France en MotoGP : voici les Français du classement 2026, données relevées le 24 décembre 2026.</p><div class="row"><span><b>Fabio Quartararo</b></span><span class="muted">14e · 87 points</span></div><div class="row"><span><b>Johann Zarco</b></span><span class="muted">17e · 66 points</span></div><div class="row"><span><b>Grand Prix de France</b><br><span class="chan">📺 Canal+</span></span><span class="muted">16 mai 2027 · Le Mans</span></div></section>'},regional:{blocs:['#regional']},principal:{reste:true}}
+};
+document.addEventListener('DOMContentLoaded',()=>{
+ const fichier=location.pathname.split('/').pop();
+ const cfg=CFG[fichier];if(!cfg)return;
+ const main=document.querySelector('main');if(!main)return;
+ const anciens={};
+ document.querySelectorAll('.onglet').forEach(b=>{const c=b.dataset.cible||(b.id||'').replace(/^tab-/,'');if(c)anciens[c]=b});
+ const nav=document.createElement('div');nav.className='choix arena3';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Équipe de France, Régional, compétition principale');
+ const libelles={france:cfg.franceLabel||'🇫🇷 Équipe de France',regional:'⭐ Régional',principal:cfg.principalLabel};
+ const classes={france:'onglet onglet-6nations',regional:'onglet onglet-regional',principal:'onglet onglet-top14'};
+ const boutons={},cont={};
+ ['france','regional','principal'].forEach((cle,i)=>{
+  const b=document.createElement('button');b.type='button';b.className=classes[cle];b.textContent=libelles[cle];b.dataset.vue=cle;b.setAttribute('role','tab');
+  b.addEventListener('click',()=>activer(cle));nav.appendChild(b);boutons[cle]=b;
+  const d=document.createElement('div');d.className='arena-vue';d.id='arena-vue-'+cle;d.hidden=i!==0;cont[cle]=d;
+ });
+ const ancre=main.querySelector('.choix')||main.querySelector('.bouton-regional');
+ if(ancre){const parent=ancre.closest('p')&&ancre.classList.contains('bouton-regional')?ancre.closest('p'):ancre;parent.parentNode.insertBefore(nav,parent)}
+ else main.insertBefore(nav,main.firstChild);
+ let apres=nav;
+ ['france','regional','principal'].forEach(cle=>{apres.parentNode.insertBefore(cont[cle],apres.nextSibling);apres=cont[cle]});
+ function deplacer(cle){
+  const spec=cfg[cle];
+  if(spec.html)cont[cle].innerHTML=spec.html;
+  if(spec.extraire){const el=Array.prototype.slice.call(document.querySelectorAll(spec.extraire.sel)).find(e=>e.textContent.indexOf(spec.extraire.texte)>=0);if(el)cont[cle].appendChild(el)}
+  (spec.blocs||[]).forEach(sel=>{const el=document.querySelector(sel);if(el)cont[cle].appendChild(el)});
+  if(spec.reste){Array.prototype.slice.call(main.children).forEach(el=>{
+   if(el===nav||cont.france===el||cont.regional===el||cont.principal===el)return;
+   if(el.tagName==='SCRIPT')return;
+   if(el.classList.contains('majbar')||el.id==='msg'||el.classList.contains('choix'))return;
+   if(el.querySelector&&el.querySelector('.bouton-regional'))return;
+   if(el.id==='regional')return;
+   if(el.tagName==='P'&&el.classList.contains('muted'))return;
+   cont[cle].appendChild(el);
+  })}
+ }
+ deplacer('france');deplacer('regional');deplacer('principal');
+ const sousIdx={regional:0,principal:0},sousBoutons={};
+ function appliquerSous(cle){
+  const items=cfg[cle].sous;if(!items)return;
+  items.forEach((it,i)=>{const el=document.querySelector(it.sel);if(el)el.hidden=i!==sousIdx[cle];
+   if(sousBoutons[cle]&&sousBoutons[cle][i]){sousBoutons[cle][i].classList.toggle('actif',i===sousIdx[cle]);sousBoutons[cle][i].setAttribute('aria-selected',i===sousIdx[cle]?'true':'false')}});
+ }
+ function activerSous(cle,i,declencher){
+  sousIdx[cle]=i;const it=cfg[cle].sous[i];
+  if(declencher&&it.old&&anciens[it.old])anciens[it.old].click();
+  appliquerSous(cle);
+ }
+ ['regional','principal'].forEach(cle=>{
+  const items=cfg[cle].sous;if(!items||items.length<2)return;
+  const bar=document.createElement('div');bar.className='choix arena-sous';bar.setAttribute('role','tablist');
+  sousBoutons[cle]=items.map((it,i)=>{const b=document.createElement('button');b.type='button';b.className='onglet '+(cle==='regional'?'onglet-regional':'onglet-top14');b.textContent=it.label;b.setAttribute('role','tab');
+   b.addEventListener('click',()=>{activerSous(cle,i,true);reappliquer(cle)});bar.appendChild(b);return b});
+  cont[cle].insertBefore(bar,cont[cle].firstChild);
+ });
+ function reappliquer(cleActif){
+  ['france','regional','principal'].forEach(cle=>{
+   cont[cle].hidden=cle!==cleActif;
+   boutons[cle].classList.toggle('actif',cle===cleActif);
+   boutons[cle].setAttribute('aria-selected',cle===cleActif?'true':'false');
+   (cfg[cle].blocs||[]).forEach(sel=>{const el=document.querySelector(sel);if(el)el.hidden=false});
+   appliquerSous(cle);
+  });
+  if(cleActif==='regional'&&!cont.regional.textContent.trim()){
+   cont.regional.innerHTML='<p class="err">Contenu régional impossible à afficher pour le moment. Touche à nouveau l\'onglet Régional.</p>';
+  }
+ }
+ function activer(cle){
+  const spec=cfg[cle];
+  if(spec.sous)activerSous(cle,sousIdx[cle]||0,true);
+  else if(spec.old&&anciens[spec.old])anciens[spec.old].click();
+  reappliquer(cle);
+ }
+ main.querySelectorAll('.choix:not(.arena3):not(.arena-sous)').forEach(e=>{e.hidden=true;e.style.display='none';e.setAttribute('aria-hidden','true')});
+ document.querySelectorAll('.bouton-regional').forEach(b=>{const p=b.closest('p');(p||b).remove()});
+ activer('france');
+});
+})();
