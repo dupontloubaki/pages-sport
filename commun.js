@@ -865,13 +865,11 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
        trouves.set('Tennis|'+(info?info.nom:''),{sport:'Tennis',chaine});}
    }})());
    await Promise.allSettled(jobs);
-   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=104">🔴 Matchs en direct</a>';return}
-   let html='';const sportsVus=new Set();
-   for(const {sport} of trouves.values()){
-    if(sportsVus.has(sport))continue;sportsVus.add(sport);
-    html+='<a class="bouton-direct" href="direct.html?v=104#direct-'+esc(sport.toLowerCase())+'">🔴 '+esc(sport)+' en direct</a>';
-   }
-   dz.innerHTML=html;
+   if(!trouves.size){dz.innerHTML='<a class="bouton-direct" href="direct.html?v=105">🔴 Matchs en direct</a>';return}
+   const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
+   dz.innerHTML=sports.length>1
+    ?'<a class="bouton-direct" href="direct.html?v=105">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=105#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){/* en cas d'échec, le bouton Matchs en direct reste */}
   majDirectEnCours=false;
  }
@@ -883,7 +881,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   let dz=document.querySelector('.direct-zone');
   if(!dz){
    dz=document.createElement('div');dz.className='direct-zone';
-   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=104">🔴 Matchs en direct</a>';
+   dz.innerHTML='<a class="bouton-direct" href="direct.html?v=105">🔴 Matchs en direct</a>';
    contact.parentNode.insertBefore(dz,contact.nextSibling);
   }
   majBoutonsDirect(dz);
