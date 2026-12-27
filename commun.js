@@ -460,7 +460,31 @@ document.addEventListener('DOMContentLoaded',()=>{
   cont[cle].insertBefore(bar,cont[cle].firstChild);
  });
  /* Tuiles régions v79 : clic Régional -> tuiles de chaque région, tap -> équipes */
- let regionalChoix=null,tuilesRegions=null,retourRegions=null;
+ let regionalChoix=null,tuilesRegions=null,retourRegions=null,toutesRegions=null;
+ const REGIONS_FR=['Auvergne-Rhône-Alpes','Bourgogne-Franche-Comté','Bretagne','Centre-Val de Loire','Corse','Grand Est','Hauts-de-France','Île-de-France','Normandie','Nouvelle-Aquitaine','Occitanie','Pays de la Loire','Provence-Alpes-Côte d\'Azur','Guadeloupe','Guyane','Martinique','Mayotte','La Réunion'];
+ function sectionRegionSynthetique(nom){
+  const sport=fichier.replace('-regional.html','').replace('.html','');
+  const d=(window.ARENA_REGIONS_DATA&&ARENA_REGIONS_DATA[sport]&&ARENA_REGIONS_DATA[sport][nom])||null;
+  const sec=document.createElement('section');sec.className='card region-synthetique';
+  let h='<h2>⭐ '+esc(nom)+'</h2>';
+  if(d){
+   if(d.ligue)h+='<div class="row"><span><b>Ligue régionale</b></span><span>'+esc(d.ligue)+'</span></div>';
+   if(d.championnat)h+='<div class="row"><span><b>Compétition régionale principale</b></span><span>'+esc(d.championnat)+'</span></div>';
+   if(d.clubs&&d.clubs.length)h+='<h3>Clubs / équipes en vue</h3>'+d.clubs.map(c=>'<div class="row"><span>'+esc(c)+'</span></div>').join('');
+   if(d.note)h+='<p class="muted">'+esc(d.note)+'</p>';
+  }
+  h+='<p class="muted">Classements, résultats et prochains matchs détaillés pas encore relevés pour cette région dans les données du 27 décembre 2026 : aucun faux classement affiché. Hauts-de-France et Île-de-France sont complets ; les autres régions seront relevées sport par sport.</p>';
+  sec.innerHTML=h;sec.hidden=true;cont.regional.appendChild(sec);return sec;
+ }
+ function toutesLesRegions(){
+  if(toutesRegions)return toutesRegions;
+  const existantes=sectionsRegionales();
+  const parNom={};existantes.forEach(r=>{parNom[r.label]=r});
+  toutesRegions=REGIONS_FR.map(nom=>parNom[nom]||{label:nom,el:sectionRegionSynthetique(nom),synthetique:true});
+  /* sections existantes hors liste (ex. France / Belgique F1) gardées à la fin */
+  existantes.forEach(r=>{if(REGIONS_FR.indexOf(r.label)<0)toutesRegions.push(r)});
+  return toutesRegions;
+ }
  function sectionsRegionales(){
   if(cfg.regional.sous)return cfg.regional.sous.map(it=>({label:it.label.replace(/^⭐\s*/,''),el:document.querySelector(it.sel)}));
   const zone=cont.regional.querySelector('#regzone')||cont.regional.querySelector('#regional')||cont.regional;
@@ -474,7 +498,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
  function appliquerRegional(){
   if(!tuilesRegions)return;
-  const regs=sectionsRegionales();
+  const regs=toutesLesRegions();
   tuilesRegions.hidden=regionalChoix!==null;
   retourRegions.hidden=regionalChoix===null;
   regs.forEach((r,i)=>{if(r.el)r.el.hidden=regionalChoix!==i});
@@ -482,17 +506,20 @@ document.addEventListener('DOMContentLoaded',()=>{
   const bar=cont.regional.querySelector('.arena-sous');if(bar)bar.hidden=true;
  }
  function construireTuilesRegional(){
-  const regs=sectionsRegionales();if(!regs.length)return;
+  const regs=toutesLesRegions();if(!regs.length)return;
   tuilesRegions=document.createElement('div');tuilesRegions.className='tuiles-regions';
-  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Choisis ta région pour voir ses équipes.</p>';
+  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Choisis ta région pour voir ses équipes. Hauts-de-France et Île-de-France complets, autres régions relevées au fur et à mesure.</p><p><label>Rechercher une région<br><input type="search" class="recherche-region" placeholder="Ex. Bretagne" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p>';
   const grille=document.createElement('div');grille.className='grille-regions';
   regs.forEach((r,i)=>{
    const b=document.createElement('button');b.type='button';b.className='tuile-region';b.dataset.region=i;
    b.innerHTML='<span class="tuile-region-icone">⭐</span><span class="tuile-region-nom">'+esc(r.label)+'</span><span class="tuile-region-sous">Voir les équipes</span>';
-   b.addEventListener('click',()=>{regionalChoix=i;if(cfg.regional.sous)activerSous('regional',i,true);appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
+   b.addEventListener('click',()=>{regionalChoix=i;if(cfg.regional.sous&&!r.synthetique){const idx=cfg.regional.sous.findIndex(it=>it.label.replace(/^⭐\s*/,'')===r.label);if(idx>=0)activerSous('regional',idx,true)}appliquerRegional();if(cont.regional.scrollIntoView)cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
    grille.appendChild(b);
   });
   tuilesRegions.appendChild(grille);
+  const rech=tuilesRegions.querySelector('.recherche-region');
+  if(rech)rech.addEventListener('input',()=>{const q=rech.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+   grille.querySelectorAll('.tuile-region').forEach((b,i)=>{const nom=regs[i].label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');b.hidden=!!q&&nom.indexOf(q)<0})});
   retourRegions=document.createElement('div');retourRegions.className='retour-regions';retourRegions.hidden=true;
   const b1=document.createElement('button');b1.type='button';b1.className='bouton-retour-regions';b1.textContent='← Toutes les régions';
   b1.addEventListener('click',()=>{regionalChoix=null;appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
