@@ -234,3 +234,10 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .diffusion{max-width:900px;margin:8px auto 0;padding:0 16px}.diffusion p{margin:0;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:9px 14px;font-size:.9rem;line-height:1.45;color:#dbeafe}@media(max-width:600px){.diffusion{padding:0 10px}.diffusion p{font-size:.85rem}}
 .billetbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;min-height:36px;font-size:.88rem;font-weight:700;background:#9a3412;color:#fff;border-radius:10px;text-decoration:none;overflow-wrap:break-word}
 .calzone{display:flex;gap:8px;flex-wrap:wrap}.calzone .calbtn{flex:1 1 0;min-width:0}
+/* Bandeau du haut resserré v97 à la demande de Ben : encadré sponsor en ligne compacte, paddings réduits */
+header{padding:7px 16px;gap:4px 16px}
+.sponsor-lien{flex-direction:row;gap:9px;padding:4px 12px;border-radius:11px}
+.sponsor-logo{width:124px}
+.sponsor-texte{font-size:.74rem;line-height:1.15}
+.sponsor-sport{font-size:.8rem;line-height:1.15}
+@media(max-width:600px){header{padding:6px 12px;gap:4px 10px}.sponsor{margin:0}.sponsor-lien{gap:6px;padding:3px 8px;border-radius:10px;width:min(370px,100%)}.sponsor-logo{width:84px}.sponsor-texte{font-size:.62rem}.sponsor-sport{font-size:.68rem}}
