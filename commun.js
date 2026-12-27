@@ -491,7 +491,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(declencher&&it.old&&anciens[it.old])anciens[it.old].click();
   appliquerSous(cle);
  }
- ['regional','principal'].forEach(cle=>{
+ /* v90 : pas de raccourcis Hauts-de-France / Île-de-France, les tuiles régions suffisent */
+ ['principal'].forEach(cle=>{
   const items=cfg[cle].sous;if(!items||items.length<2)return;
   const bar=document.createElement('div');bar.className='choix arena-sous';bar.setAttribute('role','tablist');
   sousBoutons[cle]=items.map((it,i)=>{const b=document.createElement('button');b.type='button';b.className='onglet '+(cle==='regional'?'onglet-regional':'onglet-top14');b.textContent=it.label;b.setAttribute('role','tab');
