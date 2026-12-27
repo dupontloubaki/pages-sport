@@ -62,3 +62,12 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 .info-btn:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
 .info-panel{margin:8px 0 4px}
 .regchoix{margin:14px 0 0}
+
+/* Filtres cyclisme course + coureur */
+.filtres-cyclisme{display:grid;grid-template-columns:1fr;gap:14px;margin:12px 0}
+.filtres-cyclisme label{display:block;margin-bottom:6px}
+.filtres-cyclisme input[type="search"]{width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem}
+.filtreliste{max-height:320px;margin-top:8px}
+.filtre-vide{padding:12px;margin:0}
+.filtre-effacer{min-height:44px;padding:9px 18px;background:#334155}
+@media(min-width:700px){.filtres-cyclisme{grid-template-columns:1fr 1fr}}
