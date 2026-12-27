@@ -71,3 +71,9 @@ select{background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:8
 .filtre-vide{padding:12px;margin:0}
 .filtre-effacer{min-height:44px;padding:9px 18px;background:#334155}
 @media(min-width:700px){.filtres-cyclisme{grid-template-columns:1fr 1fr}}
+
+/* Titre principal : en premier, tout en haut, même place sur toutes les pages */
+header{padding:18px 16px 14px;border-bottom:3px solid #f2762e}
+.titre-principal{margin:0;font-size:1.9rem;line-height:1.15;font-weight:900;color:#fff;letter-spacing:.01em;overflow-wrap:break-word}
+.titre-principal::first-letter{color:#fbbf24}
+@media(max-width:600px){header{padding:16px 12px 12px}.titre-principal{font-size:1.65rem}}
