@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    h+='<div id="'+zoneId+'"></div>';
    if(detail.limite)h+='<p class="muted">'+esc(detail.limite)+'</p>';
    sec.innerHTML=h;sec.hidden=true;cont.regional.appendChild(sec);
-   initRegional({zone:zoneId,data:detail,favCle:'fav-'+sport+'-'+calSlug(nom),favDefaut:detail.favDefaut,titre:nom+' · '+(sport==='foot'?'Foot':'Rugby'),dureeMin:120});
+   initRegional({zone:zoneId,data:detail,favCle:'fav-'+sport+'-'+calSlug(nom),favDefaut:detail.favDefaut,titre:nom+' · '+(sport==='foot'?'Foot':sport==='nba'?'Basket':'Rugby'),dureeMin:120});
    return sec;
   }
   h+='<p class="muted">Classements, résultats et prochains matchs détaillés pas encore relevés pour cette région dans les données du 27 décembre 2026 : aucun faux classement affiché. Hauts-de-France et Île-de-France sont complets ; les autres régions seront relevées sport par sport.</p>';
