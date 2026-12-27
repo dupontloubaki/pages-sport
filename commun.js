@@ -13,10 +13,10 @@ async function scoreboardDays(path,offsets){const all=[];let ok=0;
  const futur=ev.filter(e=>!e.status.type.completed&&e.status.type.state!=='in').map(e=>new Date(e.date).getTime());
  window.__prochainMatch=futur.length?Math.min(...futur):null;return ev}
 function channels(comp){const names=new Set();(comp.broadcasts||[]).forEach(b=>(b.names||[]).forEach(x=>names.add(x)));return [...names].join(' · ')}
-function ouvrirCanal(){const web='https://www.canalplus.com/';
- if(/Android/i.test(navigator.userAgent)){location.href='intent://#Intent;package=com.canal.android.canal;S.browser_fallback_url='+encodeURIComponent(web)+';end'}
+function ouvrirCanal(){const web='https://www.canalplus.com/live/';
+ if(/Android/i.test(navigator.userAgent)){location.href='intent://www.canalplus.com/live/#Intent;scheme=https;package=com.canal.android.canal;S.browser_fallback_url='+encodeURIComponent(web)+';end'}
  else window.open(web,'_blank','noopener')}
-function boutonCanal(chaine){return /canal\+/i.test(String(chaine||''))?'<button type="button" class="canalbtn" onclick="ouvrirCanal()">📺 Ouvrir Canal+</button>':''}
+function boutonCanal(chaine){return /canal\+/i.test(String(chaine||''))?'<button type="button" class="canalbtn" onclick="ouvrirCanal()">📺 Direct Canal+</button>':''}
 function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.status.type.completed,live=e.status.type.state==='in';
  const scores=c.competitors.map(x=>parseFloat(x.score));
  const t=c.competitors.map((x,i)=>{let cls='';
@@ -30,7 +30,7 @@ function matchRow(e,hl,chaine,entourer,favNom){const c=e.competitions[0],done=e.
  const ch=chaine||channels(c);
  const domEspn=(c.competitors.find(x=>x.homeAway==='home')||c.competitors[0]).team.displayName;
  const cal=(!done&&!live&&new Date(e.date).getTime()>Date.now())?calBouton(calEvenementESPN(e,CAL_COMPETITIONS[window.SPORT_PATH]||'Sport',CAL_DUREES[window.SPORT_PATH]||120,ch),billetteriePour(domEspn,sportBilletterie(window.SPORT_PATH))):'';
- const canalLive=live?'<div class="calzone">'+boutonCanal(ch)+'</div>':'';
+ const canalLive=(live&&boutonCanal(ch))?'<div class="calzone">'+boutonCanal(ch)+'</div>':'';
  return `<div class="row${hl?' favrow':''}" ${hl?'style="font-weight:700"':''}><span>${t}${badge}${ch?'<br><span class="chan">📺 '+esc(ch)+'</span>':''}</span><span class="muted">${when}</span></div>${cal}${canalLive}${done||live?'<div class="compo"><button class="compobtn" onclick="toggleCompo(this,\''+e.id+'\')">👥 Compositions</button><div class="compozone" hidden></div></div>':''}`}
 async function refreshAll(jobs,silencieux){const btn=$('maj');if(!silencieux){btn.disabled=true;btn.textContent='Mise à jour…'}let ok=0;
  const res=await Promise.allSettled(jobs.map(j=>j()));
@@ -255,7 +255,7 @@ function billetteriePour(nom,sport){const t=BILLETTERIE_KAYA[sport];return t?t[n
 function sportBilletterie(txt){txt=String(txt||'');if(/rugby/i.test(txt))return 'rugby';if(/foot|soccer/i.test(txt))return 'foot';if(/basket/i.test(txt))return 'basket';return null}
 function calBouton(ev,billet){
  window.__calEvenements[ev.uid]=ev;
- return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Calendrier</button>'+(billet?'<a class="billetbtn" href="'+esc(billet)+'" target="_blank" rel="noopener">🎟️ Billetterie</a>':'')+boutonCanal(ev.description)+'</div>'}
+ return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Calendrier</button>'+(billet?'<a class="billetbtn" href="'+esc(billet)+'" target="_blank" rel="noopener">🎟️ Billetterie</a>':'')+'</div>'}
 function calUn(uid){const ev=window.__calEvenements[uid];if(ev)calTelecharger([ev],calSlug(ev.titre)+'.ics',ev.titre)}
 function calEvenementESPN(e,competition,dureeMin,chaine){
  const c=e.competitions[0];
@@ -834,11 +834,10 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   if(fichier==='direct.html')return;
   const contact=document.querySelector('.contact-lecteur');if(!contact)return;
   const dz=document.createElement('div');dz.className='direct-zone';
-  dz.innerHTML='<a class="bouton-direct" href="direct.html?v=100">🔴 Matchs en direct</a>';
+  dz.innerHTML='<a class="bouton-direct" href="direct.html?v=101">🔴 Matchs en direct</a>';
   contact.parentNode.insertBefore(dz,contact.nextSibling);
   const div=document.createElement('div');div.className='diffusion';
-  const canalPages=['rugby.html','f1.html','motogp.html','mma.html'];
-  div.innerHTML='<p><span class="chan">📺 Diffusion</span> · '+esc(texte)+'</p>'+(canalPages.includes(fichier)?'<p>'+boutonCanal('Canal+')+'</p>':'');
+  div.innerHTML='<p><span class="chan">📺 Diffusion</span> · '+esc(texte)+'</p>';
   if(texte)dz.parentNode.insertBefore(div,dz.nextSibling);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherDiffusion);
