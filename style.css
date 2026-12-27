@@ -84,3 +84,16 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 .retour-accueil{flex:0 0 auto;color:#fbbf24;font-weight:700;text-decoration:none;border:1px solid #475569;border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}
 .choix-sport{flex:1 1 auto;min-width:0}
 .choix-sport select{width:100%;min-height:44px;padding:10px 12px;font-weight:600;border-radius:999px}
+
+/* Accueil : taille des tuiles adaptée au nombre de sports (12 sports, v71) */
+#sports{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sports .sportcard a.btn{min-height:86px;padding:10px 8px;font-size:.95rem;align-items:center;text-align:center;gap:4px}
+#sports .sport-icone{font-size:1.45rem}
+#sports .sport-nom{overflow-wrap:break-word;line-height:1.15}
+#sports .etoile{right:2px;top:2px;transform:none;width:38px;height:38px;font-size:1.45rem}
+@media(min-width:700px){#sports{grid-template-columns:repeat(4,minmax(0,1fr))}#sports .sportcard a.btn{min-height:96px;font-size:1.05rem}}
+/* Règle d'adaptation selon le nombre de sports, posée par l'accueil en data-nb */
+#sports[data-nb="1"],#sports[data-nb="2"],#sports[data-nb="3"],#sports[data-nb="4"],#sports[data-nb="5"],#sports[data-nb="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sports[data-nb="13"],#sports[data-nb="14"],#sports[data-nb="15"],#sports[data-nb="16"],#sports[data-nb="17"],#sports[data-nb="18"],#sports[data-nb="19"],#sports[data-nb="20"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#sports[data-nb="13"] .sportcard a.btn,#sports[data-nb="14"] .sportcard a.btn,#sports[data-nb="15"] .sportcard a.btn,#sports[data-nb="16"] .sportcard a.btn,#sports[data-nb="17"] .sportcard a.btn,#sports[data-nb="18"] .sportcard a.btn,#sports[data-nb="19"] .sportcard a.btn,#sports[data-nb="20"] .sportcard a.btn{min-height:76px;font-size:.85rem;padding:8px 4px}
+#sports .sportcard:last-child{grid-column:auto}
