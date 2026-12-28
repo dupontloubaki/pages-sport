@@ -972,8 +972,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=121">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=121#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=122">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=122#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1239,10 +1239,28 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    zone.innerHTML='';
    const styleChamp='width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #f2762e;border-radius:10px;padding:11px 12px;font-size:1rem;margin-top:4px';
    selects.forEach(orig=>{
+    /* Joueur favori NBA (Ben, 28 déc. 2026) : l'équipe du joueur est déjà
+       choisie (Spurs par défaut) mais l'effectif n'était chargé qu'au tap
+       sur « Choisir un autre joueur » dans la carte d'origine, masquée par
+       la fusion : la copie dans l'encart restait bloquée sur « Choisis
+       d'abord une équipe… ». On charge l'effectif dès l'affichage de
+       l'encart ; le menu copié se reconstruit quand les joueurs arrivent
+       (signature options), Wembanyama sélectionné par défaut. */
+    if(orig.id==='choixjoueur'){
+     if(orig.options.length>1)delete orig.dataset.effectifDemande;
+     else if(window.chargerEffectifJoueurNBA){
+      const eq=document.getElementById('equipejoueur');
+      const equipe=eq?eq.value:'';
+      if(equipe&&orig.dataset.effectifDemande!==equipe){
+       orig.dataset.effectifDemande=equipe;
+       window.chargerEffectifJoueurNBA(equipe);
+      }
+     }
+    }
     const lab=orig.closest('label');
     let texte=lab?lab.childNodes[0].textContent.trim():'';
     if(orig.id==='zone-niveaux-basket-choixfav')texte='Mon équipe française favorite :';
-    else if(!texte||texte.length<3)texte=/joueur/.test(orig.id)?'Mon joueur favori :':/equipejoueur/.test(orig.id)?'Équipe du joueur favori :':'Mon équipe favorite :';
+    else if(!texte||texte.length<3)texte=/equipejoueur/.test(orig.id)?'Équipe du joueur :':/joueur/.test(orig.id)?'Mon joueur favori :':'Mon équipe favorite :';
     const p=document.createElement('p');
     const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
     const sel=document.createElement('select');sel.className='choix-favori-visible';sel.style.cssText=styleChamp;
@@ -1254,6 +1272,13 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
      if(n.tagName==='OPTGROUP'){const g=document.createElement('optgroup');g.label=n.label;[...n.children].forEach(o=>{const c=document.createElement('option');c.value=o.value;c.textContent=o.textContent;g.appendChild(c)});sel.appendChild(g)}
      else if(n.tagName==='OPTION'){const c=document.createElement('option');c.value=n.value;c.textContent=n.textContent;sel.appendChild(c)}});
     sel.value=orig.value;
+    if(orig.id==='choixjoueur')sel.addEventListener('focus',()=>{
+     if(orig.options.length<=1&&window.chargerEffectifJoueurNBA){
+      const eq=document.getElementById('equipejoueur');
+      delete orig.dataset.effectifDemande;
+      if(eq&&eq.value){orig.dataset.effectifDemande=eq.value;window.chargerEffectifJoueurNBA(eq.value)}
+     }
+    });
     sel.addEventListener('change',()=>{
      orig.value=sel.value;
      orig.dispatchEvent(new Event('change',{bubbles:true}));
