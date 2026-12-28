@@ -1023,9 +1023,13 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    'athletisme.html':{tuile:'🗄️ Épreuves passées · résultats et détails des épreuves',titre:'🗄️ Épreuves passées',sous:'Résultats et détails des épreuves, épreuve par épreuve.',aria:'Épreuves passées',hash:'#epreuves-passees'}
   };
   const libellePasses=LIBELLES_PASSES[fichier]||{tuile:'🗄️ Tournois passés · résultats et détails des matchs',titre:'🗄️ Tournois passés',sous:'Résultats et détails des matchs, tournoi par tournoi.',aria:'Tournois passés',hash:'#tournois-passes'};
+  /* F1 et MotoGP : des courses, pas des tournois (Ben, 28 déc. 2026).
+     Cyclisme : courses. Athlétisme : épreuves. Autres sports : tournois. */
+  const MOT_PROCHAIN={'f1.html':'Prochain Grand Prix','motogp.html':'Prochain Grand Prix','cyclisme.html':'Prochaine course','athletisme.html':'Prochaine épreuve'}[fichier]||'Prochain tournoi';
+  const MOT_MATCH={'f1.html':'prochaine course','motogp.html':'prochaine course','cyclisme.html':'prochaine course','athletisme.html':'prochaine épreuve'}[fichier]||'prochain match';
   const sec=document.createElement('section');
   sec.className='card tournois-ordre';
-  sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
+  sec.innerHTML='<h2>⏭️ '+MOT_PROCHAIN+'</h2>'
    +'<div class="tournoi-prochain"><div class="big tournoi-titre"></div><p class="tournoi-texte"></p><div class="choix-favori-onglet"></div><div class="encart-favori" aria-live="polite"></div></div>'
    +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">'+libellePasses.tuile+'</button>';
 
@@ -1099,10 +1103,10 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    }
    if(classement){const p=document.createElement('p');p.className='encart-fav-classement';p.textContent=classement;zone.appendChild(p)}
    let prochain=lignes.find(estFutur);
-   let titreProchain='Prochain match';
+   let titreProchain=MOT_PROCHAIN==='Prochain tournoi'?'Prochain match':MOT_PROCHAIN;
    if(!prochain&&['f1.html','motogp.html','cyclisme.html','athletisme.html','tennis.html'].includes(fichier)){
     prochain=[...racine.querySelectorAll('.row')].find(el=>!sec.contains(el)&&visible(el)&&estFutur(el));
-    if(prochain)titreProchain='Prochain rendez-vous du calendrier';
+    if(prochain)titreProchain=MOT_PROCHAIN;
    }
    const dernier=lignes.find(el=>el!==prochain&&estPasse(el));
    const ajouter=(titre,el)=>{
@@ -1120,7 +1124,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     zone.appendChild(p);
    }else if(!prochain){
     const p=document.createElement('p');p.className='muted';
-    p.textContent='Prochain match de ce favori non relevé dans les données affichées ci-dessous.';
+    p.textContent=(MOT_MATCH.charAt(0).toUpperCase()+MOT_MATCH.slice(1))+' de ce favori non relevé'+(MOT_MATCH.startsWith('prochaine')?'e':'')+' dans les données affichées ci-dessous.';
     zone.appendChild(p);
    }
    return zone;
@@ -1135,7 +1139,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const racine=document.getElementById('arena-vue-'+vueActive)||main;
    const visible=el=>!el.closest('[hidden]')&&!sec.contains(el);
    const selects=[...racine.querySelectorAll('select')].filter(el=>(visible(el)||/choixjoueur|equipejoueur/.test(el.id||''))&&/choixfav|choix6n|choixeq|choixjoueur|equipejoueur|^fav-|-fav-/.test(el.id||''));
-   const recherches=[...racine.querySelectorAll('input[type="search"]')].filter(el=>visible(el)&&/recherchefav|recherche-athlete/.test(el.id||''));
+   const recherches=[...racine.querySelectorAll('input[type="search"]')].filter(el=>visible(el)&&/recherchefav|recherche-athlete|^rech-/.test(el.id||''));
    const signature=vueActive+'|'+sousActif+'|'+selects.map(el=>el.id+':'+el.options.length+':'+el.value).join(',')+'|'+recherches.map(el=>el.id).join(',');
    if(signature===signatureChoixFav&&zone.children.length)return;
    signatureChoixFav=signature;
@@ -1163,7 +1167,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     l.appendChild(sel);p.appendChild(l);zone.appendChild(p);
    });
    recherches.forEach(orig=>{
-    const lab=orig.closest('label');
+    const lab=orig.closest('label')||document.querySelector('label[for="'+orig.id+'"]');
     const texte=(lab?lab.childNodes[0].textContent.trim():'')||'Rechercher mon favori';
     const p=document.createElement('p');
     const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
@@ -1171,7 +1175,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     inp.placeholder=orig.placeholder||'';inp.style.cssText=styleChamp;inp.setAttribute('aria-label',texte);
     const resultats=document.createElement('div');resultats.className='choix-favori-resultats';
     const listeOrig=()=>{
-     const id=orig.id.replace('recherchefav-','listefav-').replace('recherche-athlete','liste-athletes');
+     const id=orig.id.replace('recherchefav-','listefav-').replace('recherche-athlete','liste-athletes').replace(/^rech-/,'favliste-');
      return document.getElementById(id);
     };
     const copierListe=()=>{
@@ -1198,6 +1202,112 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     zone.appendChild(p);
    }
   }
+
+  /* Fusion du doublon d'encart favori (Ben, 28 déc. 2026) : un seul
+     encart par onglet, avec toutes les infos. L'ancienne carte favori
+     noire de la page (choix, classement, prochain match déjà dans
+     l'encart bleu) est masquée mais gardée dans la page pour les données
+     et la synchronisation du choix ; son bouton Saison (et son ⓘ) et le
+     palmarès éventuel sont rapatriés dans l'encart unique. Les cartes qui
+     contiennent aussi du contenu propre (classements F1/MotoGP, stats du
+     joueur NBA) restent visibles en carte normale, sans le choix en
+     double ni le bouton Saison en double. Sans bloc favori dédié
+     (régional, boxe principal), les infos de la carte d'origine sont
+     clonées dans l'encart avant de la masquer : rien n'est perdu. */
+  function rebrancherClone(clone,orig){
+   const boutonsOrig=[...orig.querySelectorAll('button')];
+   [...clone.querySelectorAll('button')].forEach((b,i)=>{
+    if(b.classList.contains('info-btn')){
+     b.addEventListener('click',()=>{
+      const panel=clone.querySelector('.info-panel');
+      if(panel){panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden))}
+     });
+     return;
+    }
+    const o=boutonsOrig[i]||boutonsOrig.find(x=>x.textContent===b.textContent);
+    if(o&&!b.getAttribute('onclick'))b.addEventListener('click',()=>{
+     o.click();
+     const panelC=clone.querySelector('.info-panel'),panelO=orig.querySelector('.info-panel');
+     if(panelC&&panelO){
+      let n=0;
+      const iv=setInterval(()=>{
+       panelC.textContent=panelO.textContent;
+       if(/✅|❌/.test(panelO.textContent))panelC.hidden=false;
+       if(++n>60||/✅|❌/.test(panelO.textContent))clearInterval(iv);
+      },500);
+     }
+    });
+   });
+  }
+  function cloneRebranche(el){
+   const c=cloneEncart(el);rebrancherClone(c,el);return c;
+  }
+  function fusionnerDoublonFavori(racine,cible,avecBlocs){
+   const cartes=[...racine.querySelectorAll('section.card.fav,section.card[data-fusion-partielle]')]
+    .filter(el=>!sec.contains(el)&&el.id!=='nations-championship'&&!el.closest('[hidden]'));
+   const six=document.getElementById('choix6n');
+   if(six&&racine.contains(six)&&!six.closest('[hidden]')){
+    const c=six.closest('section.card');
+    if(c&&!cartes.includes(c))cartes.push(c);
+   }
+   cartes.forEach(carte=>{
+    const partielle=!!carte.querySelector('#joueurtitre')
+     ||(['f1.html','motogp.html'].includes(fichier)&&!!carte.querySelector('table'));
+    if(!avecBlocs){
+     const titre=carte.querySelector(':scope > .big');
+     if(titre&&titre.textContent.trim()){
+      const h=document.createElement('p');h.className='encart-fav-nom';
+      h.textContent=titre.textContent.trim();cible.appendChild(h);
+     }
+     [...carte.children].forEach(enfant=>{
+      if(enfant.classList.contains('big'))return;
+      if(enfant.querySelector&&enfant.querySelector('select,input[type="search"]'))return;
+      if(enfant.classList.contains('favliste'))return;
+      if(enfant.id&&enfant.id.indexOf('favcompte-')===0)return;
+      cible.appendChild(cloneRebranche(enfant));
+     });
+    }else{
+     carte.querySelectorAll('.calsaison,.caltout').forEach(btn=>{
+      const ligne=btn.closest('.info-ligne');
+      cible.appendChild(cloneRebranche(ligne||btn));
+     });
+     const palmares=carte.querySelector('#favpalmares');
+     if(palmares&&palmares.textContent.trim())cible.appendChild(cloneRebranche(palmares));
+    }
+    if(partielle){
+     carte.dataset.fusionPartielle='1';
+     carte.classList.remove('fav');
+     carte.querySelectorAll('p').forEach(p=>{
+      if(p.querySelector('select,input[type="search"]'))p.classList.add('fusion-encart');
+     });
+     carte.querySelectorAll('.calsaison,.caltout').forEach(btn=>{
+      (btn.closest('.info-ligne')||btn.closest('p')||btn).classList.add('fusion-encart');
+     });
+    }else{
+     carte.classList.add('fusion-encart');
+    }
+   });
+  }
+  function adapterTexteProchain(){
+   const titre=sec.querySelector('.tournoi-titre'),texte=sec.querySelector('.tournoi-texte');
+   if(!titre||!texte||vueActive!=='principal'||sousData())return;
+   if(fichier==='foot.html'){
+    const fav=lireFavEncart('fav-foot','Lille');
+    texte.textContent=fav==='Lille'
+     ?'Prochains matchs dès le 2 janvier 2027, LOSC – Strasbourg le 3 janvier 2027 à 17 h 15 · 📺 Ligue 1+ · Programme, classement et billetterie officielle ci-dessous.'
+     :'Prochains matchs dès le 2 janvier 2027 · 📺 Ligue 1+ · Programme, classement et billetterie officielle ci-dessous.';
+   }
+   if(fichier==='nba.html'){
+    const fav=lireFavEncart('fav-nba','San Antonio Spurs');
+    if(fav==='San Antonio Spurs'){
+     titre.textContent='🏀 NBA · prochains matchs des Spurs';
+     texte.textContent='À Memphis, mercredi 30 décembre 2026 à 2 h 00, heure de Paris · Programme complet, favori et boutons calendrier ci-dessous.';
+    }else{
+     titre.textContent='🏀 NBA · prochains matchs';
+     texte.textContent='Programme complet, favori et boutons calendrier ci-dessous.';
+    }
+   }
+  }
   let encartEnCours=false;
   function majEncartFavori(){
    rendreChoixFavori();
@@ -1208,7 +1318,9 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     const sd=sousData();
     if(sd)defs=sd.favLabel?defs.filter(d=>d[2].indexOf(sd.favLabel)>=0):[];
     cible.innerHTML='';
-    if(!defs.length)return;
+    const racine=document.getElementById('arena-vue-'+vueActive)||main;
+    adapterTexteProchain();
+    if(!defs.length){fusionnerDoublonFavori(racine,cible,false);return}
     const choisis=defs.map(d=>{
      const nom=lireFavEncart(d[0],d[1]);let recherche=nom;
      if(d[0]==='fav-joueur-nba'){
@@ -1218,8 +1330,10 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     }).filter(x=>x.nom);
     if(!choisis.length){
      const p=document.createElement('p');p.className='encart-fav-invite';
-     p.textContent='⭐ Choisis ton favori ci-dessous : cet encart affichera son prochain match, son classement et son dernier résultat.';
-     cible.appendChild(p);return;
+     p.textContent='⭐ Choisis ton favori ci-dessus : cet encart affichera '+(MOT_MATCH.startsWith('prochaine')?'sa ':'son ')+MOT_MATCH+', son classement et son dernier résultat.';
+     cible.appendChild(p);
+     fusionnerDoublonFavori(racine,cible,true);
+     return;
     }
     choisis.forEach(f=>{
      const bloc=document.createElement('div');bloc.className='encart-fav-bloc';
@@ -1229,6 +1343,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
      bloc.appendChild(infosFavoriEncart(f.recherche||f.nom));
      cible.appendChild(bloc);
     });
+    fusionnerDoublonFavori(racine,cible,true);
    }finally{encartEnCours=false}
   }
   majEncartFavori();

@@ -284,3 +284,7 @@ html,body{overflow-x:clip}
 .barre-boutons-haut .retour-regions{margin:0}
 .barre-boutons-haut .retour-regions button{flex:1 1 0;min-width:0;overflow-wrap:break-word}
 @media(max-width:600px){html{scroll-padding-top:230px}.barre-boutons-haut{padding:8px 10px 10px}.barre-boutons-haut .arena3{gap:6px}.barre-boutons-haut .onglet{padding:9px 3px;font-size:.95rem}}
+
+/* Encart favori unique (Ben, 28 déc. 2026) : ancienne carte favori masquée, infos fusionnées dans l'encart */
+.fusion-encart{display:none!important}
+.encart-favori .calsaison,.encart-favori .caltout{min-height:48px}
