@@ -880,8 +880,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=113">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=113#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=114">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=114#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1123,4 +1123,47 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherTournois);
  else afficherTournois();
+})();
+
+
+/* Boutons toujours en haut de la page (Ben, 28 déc. 2026, v114) :
+   navigation, onglets principaux et sous-onglets sont regroupés dans une
+   barre collante juste sous le bandeau logo/sponsor et le bouton direct,
+   avant l'encart favori, le prochain tournoi, la tuile des passés et tout
+   le contenu. Elle reste visible pendant le défilement. */
+(function(){
+ function placerBoutonsEnHaut(){
+  const header=document.querySelector('header');
+  const main=document.querySelector('main');
+  if(!header||!main||document.querySelector('.barre-boutons-haut'))return;
+  const bar=document.createElement('div');
+  bar.className='barre-boutons-haut';
+  bar.setAttribute('aria-label','Boutons de navigation et onglets');
+  header.parentNode.insertBefore(bar,header.nextSibling);
+  /* Bouton direct juste sous le bandeau, avant les boutons */
+  const dz=document.querySelector('.direct-zone');
+  if(dz)bar.parentNode.insertBefore(dz,bar);
+  const navSport=document.querySelector('.nav-sport');
+  if(navSport)bar.appendChild(navSport);
+  const arena=document.querySelector('.arena3');
+  if(arena){arena.hidden=false;bar.appendChild(arena)}
+  /* Sous-onglets : ceux de la compétition principale suivent sa vue,
+     ceux des Archives JO restent toujours visibles en haut */
+  const principal=document.getElementById('arena-vue-principal');
+  document.querySelectorAll('.arena-sous').forEach(sous=>{
+   bar.appendChild(sous);
+   if(principal&&sous.querySelector('[data-vue],button')){
+    const sync=()=>{sous.hidden=principal.hidden};
+    sync();
+    if(window.MutationObserver)new MutationObserver(sync).observe(principal,{attributes:true,attributeFilter:['hidden']});
+    document.addEventListener('click',()=>setTimeout(sync,0),true);
+   }
+  });
+  const retour=document.querySelector('.retour-regions');
+  if(retour)bar.appendChild(retour);
+  if(!bar.children.length){bar.remove();return}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placerBoutonsEnHaut);
+ else placerBoutonsEnHaut();
+ window.addEventListener('load',placerBoutonsEnHaut);
 })();

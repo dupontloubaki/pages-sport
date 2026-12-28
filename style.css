@@ -266,3 +266,21 @@ header{padding:7px 16px;gap:4px 16px}
 .encart-fav-nom{font-weight:800;font-size:1.05rem;margin:6px 0}
 .encart-fav-titre{font-weight:700;margin:8px 0 2px}
 .encart-fav-classement{margin:4px 0}
+
+
+/* Boutons toujours en haut (Ben, 28 déc. 2026, v114) : barre collante
+   sous le bandeau logo/sponsor et le bouton direct, avant tout contenu,
+   visible pendant le défilement, noms entiers, boutons de même taille,
+   aucun débordement téléphone même police agrandie. */
+html{scroll-padding-top:190px}
+html,body{overflow-x:clip}
+.barre-boutons-haut{position:sticky;top:0;z-index:50;max-width:900px;margin:0 auto;padding:8px 16px 10px;background:#0f172a;box-shadow:0 10px 18px rgba(2,6,23,.55);display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.barre-boutons-haut .nav-sport{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;order:initial;flex:none}
+.barre-boutons-haut .retour-accueil{white-space:nowrap}
+.barre-boutons-haut .choix-sport{flex:1 1 180px;min-width:0}
+.barre-boutons-haut .arena3,.barre-boutons-haut .arena-sous{margin:0;width:100%}
+.barre-boutons-haut .onglet{min-width:0;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:break-word;word-break:normal;line-height:1.2}
+.barre-boutons-haut .arena-sous .onglet{min-height:48px}
+.barre-boutons-haut .retour-regions{margin:0}
+.barre-boutons-haut .retour-regions button{flex:1 1 0;min-width:0;overflow-wrap:break-word}
+@media(max-width:600px){html{scroll-padding-top:230px}.barre-boutons-haut{padding:8px 10px 10px}.barre-boutons-haut .arena3{gap:6px}.barre-boutons-haut .onglet{padding:9px 3px;font-size:.95rem}}
