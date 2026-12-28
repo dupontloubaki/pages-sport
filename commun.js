@@ -880,8 +880,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=112">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=112#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=113">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=113#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -937,8 +937,144 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   const sec=document.createElement('section');
   sec.className='card tournois-ordre';
   sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
-   +'<div class="tournoi-prochain"><div class="big">'+esc(data.prochain[0])+'</div><p>'+esc(data.prochain[1])+'</p></div>'
+   +'<div class="tournoi-prochain"><div class="big">'+esc(data.prochain[0])+'</div><p>'+esc(data.prochain[1])+'</p><div class="encart-favori" aria-live="polite"></div></div>'
    +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">🗄️ Tournois passés · résultats et détails des matchs</button>';
+
+  /* Encart lié au favori (Ben, 28 déc. 2026) : le prochain tournoi affiche
+     les informations du club, de l'équipe ou du joueur favori choisi sur
+     l'appareil, et suit immédiatement tout changement de favori. Les infos
+     sont relues dans les cartes déjà affichées de la page (classement,
+     dernier résultat, prochain match avec ses boutons calendrier et
+     billetterie officielle) : rien n'est inventé, ce qui n'est pas relevé
+     est dit. Aucun favori : encart général et invitation à en choisir un. */
+  const FAVS_ENCART={
+   'foot.html':[['fav-foot','Lille','⚽ Ligue 1']],
+   'nba.html':[['fav-nba','San Antonio Spurs','🏀 NBA'],['fav-joueur-nba','__joueur__','🏀 Joueur favori']],
+   'rugby.html':[['fav-rugby','Pau','🏉 Top 14'],['fav-6nations','France','🏉 Tournoi des 6 Nations']],
+   'f1.html':[['fav-f1','Mercedes','🏎️ Écurie favorite']],
+   'motogp.html':[['fav-motogp','Ducati Lenovo','🏍️ Écurie favorite']],
+   'tennis.html':[['fav-tennis-atp','','🎾 ATP'],['fav-tennis-wta','','🎾 WTA']],
+   'volley.html':[['fav-volley-masculin','','🏐 Volstar masculin'],['fav-volley-feminin','','🏐 Volstar féminin']],
+   'handball.html':[['fav-handball-starligue','','🤾 Daikin StarLigue'],['fav-handball-lfh','','🤾 Ligue Butagaz Énergie']],
+   'cyclisme.html':[['fav-cyclisme','Paul Seixas','🚴 Coureur favori']],
+   'water-polo.html':[['fav-waterpolo-masculin','Douaisis Agglo Water-Polo','🤽 Pro A masculine'],['fav-waterpolo-feminin','Lille UC Métropole Water-Polo','🤽 Élite féminine']],
+   'boxe.html':[['fav-boxe','Cédric Doumbé','🥊 Boxe']],
+   'mma.html':[['fav-mma-france','Damien Lapilus','🥋 MMA France'],['fav-mma-international','Benoît Saint Denis','🥋 MMA International']],
+   'athletisme.html':[['fav-athletisme','Jimmy Gressier','🏃 Athlète favori']]
+  };
+  const AFF_ENCART={'Lille':'LOSC Lille','Pau':'Section Paloise (Pau)'};
+  const normEncart=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  function lireFavEncart(cle,defaut){
+   let v=null;try{v=localStorage.getItem(cle)}catch(e){}
+   if(cle==='fav-joueur-nba'){
+    if(v===null)return 'Victor Wembanyama';
+    try{const j=JSON.parse(v);return (j&&j.nom)||''}catch(e){return v||''}
+   }
+   return v===null?defaut:v;
+  }
+  function variantesEncart(nom){
+   const out=new Set([nom,AFF_ENCART[nom]||'']);
+   const sansPar=nom.replace(/\s*\([^)]*\)\s*/g,' ').trim();out.add(sansPar);
+   const mots=sansPar.split(/\s+/);
+   if(mots.length>1)out.add(mots[mots.length-1]);
+   return [...out].filter(x=>x&&normEncart(x).length>=3);
+  }
+  function contientFav(texte,nom){
+   const t=' '+normEncart(texte)+' ';
+   return variantesEncart(nom).some(v=>t.includes(' '+normEncart(v)+' ')||t.includes(normEncart(v)));
+  }
+  function cloneEncart(el){
+   const c=el.cloneNode(true);
+   c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+   c.querySelectorAll('.compo,.compobtn').forEach(x=>x.remove());
+   return c;
+  }
+  function infosFavoriEncart(nom){
+   const zone=document.createElement('div');
+   const lignes=[...main.querySelectorAll('.row')].filter(el=>!sec.contains(el)&&contientFav(el.textContent,nom));
+   const estFutur=el=>{
+    const suiv=el.nextElementSibling;
+    if(suiv&&suiv.classList&&suiv.classList.contains('calzone')&&suiv.querySelector('button,a'))return true;
+    return /calendrier|billetterie/i.test((suiv&&suiv.textContent)||'');
+   };
+   const estPasse=el=>/VICTOIRE|DÉFAITE|NUL/.test(el.textContent)||/\d+\s*[–-]\s*\d+/.test(el.textContent);
+   /* Classement : texte dédié de la carte favori, sinon ligne du tableau. */
+   let classement='';
+   const elCl=document.getElementById('favclassement');
+   if(elCl&&elCl.textContent.trim()&&fichier!=='rugby.html')classement=elCl.textContent.trim();
+   if(!classement){
+    const tr=[...main.querySelectorAll('tr')].find(el=>!sec.contains(el)&&contientFav(el.textContent,nom)&&el.querySelectorAll('td').length>=3);
+    if(tr)classement='Classement : '+[...tr.querySelectorAll('td')].map(td=>td.textContent.trim()).filter(Boolean).join(' · ');
+   }
+   if(classement){const p=document.createElement('p');p.className='encart-fav-classement';p.textContent=classement;zone.appendChild(p)}
+   let prochain=lignes.find(estFutur);
+   let titreProchain='Prochain match';
+   if(!prochain&&['f1.html','motogp.html','cyclisme.html','athletisme.html','tennis.html'].includes(fichier)){
+    prochain=[...main.querySelectorAll('.row')].find(el=>!sec.contains(el)&&estFutur(el));
+    if(prochain)titreProchain='Prochain rendez-vous du calendrier';
+   }
+   const dernier=lignes.find(el=>el!==prochain&&estPasse(el));
+   const ajouter=(titre,el)=>{
+    if(!el)return;
+    const h=document.createElement('p');h.className='encart-fav-titre';h.textContent=titre;zone.appendChild(h);
+    zone.appendChild(cloneEncart(el));
+    const suiv=el.nextElementSibling;
+    if(suiv&&suiv.classList&&suiv.classList.contains('calzone'))zone.appendChild(cloneEncart(suiv));
+   };
+   ajouter(titreProchain,prochain);
+   ajouter('Dernier résultat',dernier);
+   if(!prochain&&!dernier&&!classement){
+    const p=document.createElement('p');p.className='muted';
+    p.textContent='Prochain rendez-vous et classement de ce favori non relevés dans les données affichées ci-dessous.';
+    zone.appendChild(p);
+   }else if(!prochain){
+    const p=document.createElement('p');p.className='muted';
+    p.textContent='Prochain match de ce favori non relevé dans les données affichées ci-dessous.';
+    zone.appendChild(p);
+   }
+   return zone;
+  }
+  let encartEnCours=false;
+  function majEncartFavori(){
+   if(encartEnCours)return;encartEnCours=true;
+   try{
+    const cible=sec.querySelector('.encart-favori');if(!cible)return;
+    const defs=FAVS_ENCART[fichier];
+    cible.innerHTML='';
+    if(!defs)return;
+    const choisis=defs.map(d=>{
+     const nom=lireFavEncart(d[0],d[1]);let recherche=nom;
+     if(d[0]==='fav-joueur-nba'){
+      try{const j=JSON.parse(localStorage.getItem(d[0])||'null');recherche=(j&&j.equipe)||'San Antonio Spurs'}catch(e){recherche='San Antonio Spurs'}
+     }
+     return {nom:nom,recherche:recherche,label:d[2]};
+    }).filter(x=>x.nom);
+    if(!choisis.length){
+     const p=document.createElement('p');p.className='encart-fav-invite';
+     p.textContent='⭐ Choisis ton favori ci-dessous : cet encart affichera son prochain match, son classement et son dernier résultat.';
+     cible.appendChild(p);return;
+    }
+    choisis.forEach(f=>{
+     const bloc=document.createElement('div');bloc.className='encart-fav-bloc';
+     const h=document.createElement('p');h.className='encart-fav-nom';
+     h.textContent='⭐ '+(AFF_ENCART[f.nom]||f.nom)+' · '+f.label;
+     bloc.appendChild(h);
+     bloc.appendChild(infosFavoriEncart(f.recherche||f.nom));
+     cible.appendChild(bloc);
+    });
+   }finally{encartEnCours=false}
+  }
+  majEncartFavori();
+  /* Suivi immédiat : tout changement de favori, clic de choix ou
+     réaffichage des cartes de la page met l'encart à jour sans recharger. */
+  let minuteurEncart=null;
+  const planifierEncart=()=>{clearTimeout(minuteurEncart);minuteurEncart=setTimeout(majEncartFavori,120)};
+  document.addEventListener('change',planifierEncart,true);
+  document.addEventListener('click',planifierEncart,true);
+  if(window.MutationObserver)new MutationObserver(muts=>{
+   if(muts.some(m=>!sec.contains(m.target)))planifierEncart();
+  }).observe(main,{childList:true,subtree:true,characterData:true});
+
   const maj=main.querySelector('.majbar');
   if(maj&&maj.parentNode)maj.parentNode.insertBefore(sec,maj.nextSibling);else main.insertBefore(sec,main.firstChild);
   /* Vue dédiée des tournois passés (Ben, 28 déc. 2026) : rien de passé n'est

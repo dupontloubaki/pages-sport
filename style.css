@@ -261,3 +261,8 @@ header{padding:7px 16px;gap:4px 16px}
 .retour-passes-bas{margin:18px 0 30px}
 .vue-passes .card{margin:14px 0}
 @media(max-width:600px){.vue-passes-inner{padding:10px}}
+.encart-favori{margin-top:10px;border-top:1px solid rgba(245,158,11,.45);padding-top:10px}
+.encart-fav-bloc{margin:8px 0}
+.encart-fav-nom{font-weight:800;font-size:1.05rem;margin:6px 0}
+.encart-fav-titre{font-weight:700;margin:8px 0 2px}
+.encart-fav-classement{margin:4px 0}
