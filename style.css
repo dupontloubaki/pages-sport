@@ -288,3 +288,8 @@ html,body{overflow-x:clip}
 /* Encart favori unique (Ben, 28 déc. 2026) : ancienne carte favori masquée, infos fusionnées dans l'encart */
 .fusion-encart{display:none!important}
 .encart-favori .calsaison,.encart-favori .caltout{min-height:48px}
+
+/* Onglet National (Ben, 28 déc. 2026) : France, Régional, National, compétition principale si distincte */
+.onglet-national{border-color:#16a34a;color:#86efac}.onglet-national.actif{background:#16a34a;border-color:#16a34a;color:#fff}
+.arena3.arena4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.arena3.arena4{grid-template-columns:repeat(2,minmax(0,1fr))}}
