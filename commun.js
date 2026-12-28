@@ -889,8 +889,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=115">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=115#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=116">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=116#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1016,7 +1016,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   const sec=document.createElement('section');
   sec.className='card tournois-ordre';
   sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
-   +'<div class="tournoi-prochain"><div class="big tournoi-titre"></div><p class="tournoi-texte"></p><div class="encart-favori" aria-live="polite"></div></div>'
+   +'<div class="tournoi-prochain"><div class="big tournoi-titre"></div><p class="tournoi-texte"></p><div class="choix-favori-onglet"></div><div class="encart-favori" aria-live="polite"></div></div>'
    +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">🗄️ Tournois passés · résultats et détails des matchs</button>';
 
   /* Encart lié au favori (Ben, 28 déc. 2026) : le prochain tournoi affiche
@@ -1115,8 +1115,82 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    }
    return zone;
   }
+  /* Choix du favori visible sous les boutons (Ben, 28 déc. 2026) :
+     le sélecteur de l'onglet actif est remonté dans l'encart, noms entiers,
+     « Aucun favori » sélectionnable, changement appliqué immédiatement à
+     l'encart. Le contrôle d'origine reste dans son contenu, synchronisé. */
+  let signatureChoixFav='';
+  function rendreChoixFavori(){
+   const zone=sec.querySelector('.choix-favori-onglet');if(!zone)return;
+   const racine=document.getElementById('arena-vue-'+vueActive)||main;
+   const visible=el=>!el.closest('[hidden]')&&!sec.contains(el);
+   const selects=[...racine.querySelectorAll('select')].filter(el=>(visible(el)||/choixjoueur|equipejoueur/.test(el.id||''))&&/choixfav|choix6n|choixeq|choixjoueur|equipejoueur|^fav-|-fav-/.test(el.id||''));
+   const recherches=[...racine.querySelectorAll('input[type="search"]')].filter(el=>visible(el)&&/recherchefav|recherche-athlete/.test(el.id||''));
+   const signature=vueActive+'|'+sousActif+'|'+selects.map(el=>el.id+':'+el.options.length+':'+el.value).join(',')+'|'+recherches.map(el=>el.id).join(',');
+   if(signature===signatureChoixFav&&zone.children.length)return;
+   signatureChoixFav=signature;
+   zone.innerHTML='';
+   const styleChamp='width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #f2762e;border-radius:10px;padding:11px 12px;font-size:1rem;margin-top:4px';
+   selects.forEach(orig=>{
+    const lab=orig.closest('label');
+    let texte=lab?lab.childNodes[0].textContent.trim():'';
+    if(!texte||texte.length<3)texte=/joueur/.test(orig.id)?'Mon joueur favori :':/equipejoueur/.test(orig.id)?'Équipe du joueur favori :':'Mon équipe favorite :';
+    const p=document.createElement('p');
+    const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
+    const sel=document.createElement('select');sel.className='choix-favori-visible';sel.style.cssText=styleChamp;
+    sel.setAttribute('aria-label',texte);
+    if(![...orig.options].some(o=>o.value==='')){
+     const o=document.createElement('option');o.value='';o.textContent='Aucun favori';sel.appendChild(o);
+    }
+    [...orig.options].forEach(o=>{const c=document.createElement('option');c.value=o.value;c.textContent=o.textContent;sel.appendChild(c)});
+    sel.value=orig.value;
+    sel.addEventListener('change',()=>{
+     orig.value=sel.value;
+     orig.dispatchEvent(new Event('change',{bubbles:true}));
+     signatureChoixFav='';
+     setTimeout(()=>{rendreChoixFavori();majEncartFavori()},60);
+    });
+    l.appendChild(sel);p.appendChild(l);zone.appendChild(p);
+   });
+   recherches.forEach(orig=>{
+    const lab=orig.closest('label');
+    const texte=(lab?lab.childNodes[0].textContent.trim():'')||'Rechercher mon favori';
+    const p=document.createElement('p');
+    const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
+    const inp=document.createElement('input');inp.type='search';inp.className='choix-favori-visible';
+    inp.placeholder=orig.placeholder||'';inp.style.cssText=styleChamp;inp.setAttribute('aria-label',texte);
+    const resultats=document.createElement('div');resultats.className='choix-favori-resultats';
+    const listeOrig=()=>{
+     const id=orig.id.replace('recherchefav-','listefav-').replace('recherche-athlete','liste-athletes');
+     return document.getElementById(id);
+    };
+    const copierListe=()=>{
+     const liste=listeOrig();resultats.innerHTML='';
+     if(!liste)return;
+     [...liste.querySelectorAll('button')].slice(0,30).forEach(b=>{
+      const c=document.createElement('button');c.type='button';c.textContent=b.textContent;
+      c.style.cssText='width:100%;text-align:left;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:10px 12px;font-size:1rem;margin:4px 0';
+      c.addEventListener('click',()=>{b.click();signatureChoixFav='';setTimeout(()=>{rendreChoixFavori();majEncartFavori()},60)});
+      resultats.appendChild(c);
+     });
+    };
+    inp.addEventListener('input',()=>{
+     orig.value=inp.value;
+     orig.dispatchEvent(new Event('input',{bubbles:true}));
+     setTimeout(copierListe,60);
+    });
+    inp.addEventListener('focus',()=>setTimeout(copierListe,60));
+    l.appendChild(inp);p.appendChild(l);zone.appendChild(p);zone.appendChild(resultats);
+   });
+   if(!selects.length&&!recherches.length&&vueActive==='regional'){
+    const p=document.createElement('p');p.className='muted choix-favori-aide';
+    p.textContent='⭐ Choisis ta région ci-dessous : le choix de ton équipe favorite apparaîtra ici, sous les boutons.';
+    zone.appendChild(p);
+   }
+  }
   let encartEnCours=false;
   function majEncartFavori(){
+   rendreChoixFavori();
    if(encartEnCours)return;encartEnCours=true;
    try{
     const cible=sec.querySelector('.encart-favori');if(!cible)return;
