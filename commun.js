@@ -880,8 +880,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=111">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=111#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=112">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=112#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -938,12 +938,52 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   sec.className='card tournois-ordre';
   sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
    +'<div class="tournoi-prochain"><div class="big">'+esc(data.prochain[0])+'</div><p>'+esc(data.prochain[1])+'</p></div>'
-   +'<button type="button" class="tuile-passes" aria-expanded="false">🗄️ Tournois passés · résultats et détails des matchs</button>'
-   +'<div class="tournois-passes" hidden>'+data.passes.map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary><p>'+esc(p[1])+'</p></details>').join('')+'</div>';
+   +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">🗄️ Tournois passés · résultats et détails des matchs</button>';
   const maj=main.querySelector('.majbar');
-  if(maj&&maj.nextSibling)main.insertBefore(sec,maj.nextSibling);else main.insertBefore(sec,main.firstChild);
-  const btn=sec.querySelector('.tuile-passes'),zone=sec.querySelector('.tournois-passes');
-  btn.addEventListener('click',()=>{const ouvert=zone.hidden;zone.hidden=!ouvert;btn.setAttribute('aria-expanded',String(ouvert));btn.textContent=ouvert?'🗄️ Masquer les tournois passés':'🗄️ Tournois passés · résultats et détails des matchs';});
+  if(maj&&maj.parentNode)maj.parentNode.insertBefore(sec,maj.nextSibling);else main.insertBefore(sec,main.firstChild);
+  /* Vue dédiée des tournois passés (Ben, 28 déc. 2026) : rien de passé n'est
+     visible sur la page par défaut, tout s'ouvre au clic sur la tuile, avec
+     un bouton retour vers la page précédente du sport. Les blocs passés déjà
+     présents dans la page sont déplacés dans cette vue, ids conservés. */
+  const vue=document.createElement('div');
+  vue.className='vue-passes';vue.hidden=true;vue.setAttribute('role','dialog');vue.setAttribute('aria-modal','true');vue.setAttribute('aria-label','Tournois passés');
+  const textePasse=t=>esc(t.replace(/ci-dessous/g,'dans cette vue').replace('Détail des matchs dans l’onglet 6 Nations','Détail complet des matchs dans cette vue'));
+  vue.innerHTML='<div class="vue-passes-inner"><button type="button" class="retour-passes">← Retour</button>'
+   +'<h2>🗄️ Tournois passés</h2><p class="muted">Résultats et détails des matchs, tournoi par tournoi.</p>'
+   +data.passes.map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary><p>'+textePasse(p[1])+'</p></details>').join('')
+   +'<div class="passes-blocs"></div>'
+   +'<button type="button" class="retour-passes retour-passes-bas">← Retour</button></div>';
+  document.body.appendChild(vue);
+  const blocs=vue.querySelector('.passes-blocs');
+  const motifPasse=/Nations Championship 2026|Résultats 2026|Tour de France 2026|Classement (pilotes|constructeurs) 2026|Tous les résultats de la saison 2026|Derniers résultats marquants|Archives des Jeux|Toutes les éditions précédentes/;
+  function rangerPasses(){
+   main.querySelectorAll('section.card').forEach(el=>{
+    const h=el.querySelector(':scope > h2')||el.querySelector('h2');
+    if(h&&motifPasse.test(h.textContent))blocs.appendChild(el);
+   });
+  }
+  rangerPasses();
+  /* Certains blocs passés sont générés après coup par la page (boxe, MMA,
+     water-polo) : on les range dès leur apparition, jamais visibles. */
+  if(window.MutationObserver)new MutationObserver(()=>rangerPasses()).observe(main,{childList:true,subtree:true});
+  const btn=sec.querySelector('.tuile-passes');
+  let scrollAvant=0,pousse=false;
+  function ouvrir(pousser){
+   scrollAvant=window.scrollY;vue.hidden=false;vue.scrollTop=0;
+   document.body.style.overflow='hidden';btn.setAttribute('aria-expanded','true');
+   if(pousser){try{history.pushState({kayaPasses:1},'','#tournois-passes');pousse=true}catch(e){pousse=false}}
+   const r=vue.querySelector('.retour-passes');if(r)r.focus();
+  }
+  function fermer(){
+   vue.hidden=true;document.body.style.overflow='';btn.setAttribute('aria-expanded','false');
+   window.scrollTo(0,scrollAvant);btn.focus();
+  }
+  btn.addEventListener('click',()=>ouvrir(true));
+  vue.querySelectorAll('.retour-passes').forEach(r=>r.addEventListener('click',()=>{
+   if(pousse){pousse=false;history.back()}else{fermer();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  }));
+  window.addEventListener('popstate',()=>{if(!vue.hidden){pousse=false;fermer()}});
+  if(location.hash==='#tournois-passes')ouvrir(false);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherTournois);
  else afficherTournois();

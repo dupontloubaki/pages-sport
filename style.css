@@ -253,3 +253,11 @@ header{padding:7px 16px;gap:4px 16px}
 .tuile-passes{display:block;width:100%;min-height:52px;padding:12px;font-size:1rem;font-weight:800;color:#fff;background:#7c3aed;border:none;border-radius:12px;cursor:pointer;text-align:center}
 .tournoi-passe{border:1px solid #475569;border-radius:12px;padding:10px 12px;margin:10px 0}
 .tournoi-passe summary{cursor:pointer;font-weight:700;min-height:32px}
+
+.vue-passes{position:fixed;inset:0;z-index:60;background:#0f172a;color:#e2e8f0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.vue-passes[hidden]{display:none}
+.vue-passes-inner{max-width:900px;margin:auto;padding:16px}
+.retour-passes{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;background:#ea580c;color:#fff;border:none;border-radius:999px;font-size:1rem;font-weight:800;cursor:pointer}
+.retour-passes-bas{margin:18px 0 30px}
+.vue-passes .card{margin:14px 0}
+@media(max-width:600px){.vue-passes-inner{padding:10px}}
