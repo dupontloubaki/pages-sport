@@ -739,6 +739,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   appliquerRegional();
  }
  function reappliquer(cleActif){
+  document.body.dataset.vueActive=cleActif;
+  /* Hors des vues : mise à jour et messages concernent la compétition
+     principale, sources et explications seulement leur onglet (Ben, 28 déc. 2026) */
+  main.querySelectorAll(':scope > .majbar, :scope > #msg').forEach(el=>{el.hidden=cleActif!=='principal'});
+  main.querySelectorAll(':scope > .info-ligne, :scope > p.muted:not(#msg)').forEach(el=>{
+   const t=el.textContent||'';
+   el.hidden=cleActif==='regional'||(cleActif==='france'&&!/France|6 Nations/.test(t));
+  });
   ['france','regional','principal'].forEach(cle=>{
    cont[cle].hidden=cle!==cleActif;
    boutons[cle].classList.toggle('actif',cle===cleActif);
@@ -747,6 +755,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    appliquerSous(cle);
   });
   appliquerRegional();
+  try{document.dispatchEvent(new CustomEvent('kaya-vue',{detail:cleActif}))}catch(e){}
   if(cleActif==='regional'&&!cont.regional.textContent.trim()){
    cont.regional.innerHTML='<p class="err">Contenu régional impossible à afficher pour le moment. Touche à nouveau l\'onglet Régional.</p>';
   }
@@ -880,8 +889,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=114">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=114#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=115">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=115#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -900,7 +909,30 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   setInterval(()=>{if(!document.hidden)majBoutonsDirect(dz)},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)majBoutonsDirect(dz)});
   const div=document.createElement('div');div.className='diffusion';
-  div.innerHTML='<p><span class="chan">📺 Diffusion</span> · '+esc(texte)+'</p>';
+  const DIFF_ONGLET={
+   'rugby.html':{france:'Tournoi des 6 Nations : France 2, France 3',regional:'Régionale : chaîne non annoncée',principal:'Top 14 : Canal+ · Pro D2 : Canal+ · Champions Cup : beIN SPORTS, France Télévisions · Nationale, Fédérale : chaîne non annoncée'},
+   'foot.html':{france:'Équipe de France : TF1',regional:'Régional : chaîne non annoncée',principal:'Ligue 1 : Ligue 1+ · Ligue 2 : beIN SPORTS · Ligue 3 : Ligue 1+ · Coupe de France : beIN SPORTS · Ligue des champions : Canal+, finale sur M6 · National : chaîne non annoncée'},
+   'nba.html':{france:'Équipe de France : beIN SPORTS',regional:'Régional : chaîne non annoncée',principal:'NBA : beIN SPORTS, Prime Video, NBA League Pass selon les matchs · Betclic Élite : DAZN, La Chaîne L\u2019Équipe · Élite 2 : LNB TV · Wonderligue : Sport en France, LFB TV, france.tv · EuroLeague : beIN SPORTS'},
+   'f1.html':{france:'Formule 1 : Canal+',regional:'Formule 1 : Canal+',principal:'Formule 1 : Canal+'},
+   'motogp.html':{france:'MotoGP : Canal+',regional:'MotoGP : Canal+',principal:'MotoGP : Canal+'},
+   'tennis.html':{france:'Coupe Davis, Billie Jean King Cup 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',principal:'ATP : Eurosport · Roland-Garros : France Télévisions, Prime Video · Wimbledon : beIN SPORTS · WTA : chaîne non annoncée'},
+   'volley.html':{france:'Équipe de France, Ligue des nations 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',principal:'Alterna Volstar : beIN SPORTS, LNV TV · Saforelle Volstar : Sport en France, LNV TV'},
+   'handball.html':{france:'Équipe de France et Mondiaux 2027 : beIN SPORTS',regional:'Régional : chaîne non annoncée',principal:'StarLigue : beIN SPORTS, HandballTV · Ligue Butagaz Énergie : HandballTV, beIN SPORTS'},
+   'cyclisme.html':{france:'Mondiaux Haute-Savoie 2027 : France Télévisions',regional:'Régional : chaîne non annoncée',principal:'Tour de France : France Télévisions, Eurosport · Grandes courses : Eurosport, France Télévisions selon la course'},
+   'water-polo.html':{france:'Équipe de France aux Mondiaux 2027 : France Télévisions',regional:'Régional : chaîne non annoncée',principal:'Élite masculine et féminine : streaming des clubs, YouTube selon les matchs'},
+   'boxe.html':{france:'Championnat de France amateur élite : chaîne non annoncée',regional:'Régional : chaîne non annoncée',principal:'Boxe professionnelle : DAZN, RMC Sport selon le promoteur de la soirée'},
+   'mma.html':{france:'Hexagone MMA : RMC Sport · ARES : Canal+ Sport',regional:'Régional : chaîne non annoncée',principal:'UFC : RMC Sport'},
+   'athletisme.html':{france:'Mondiaux 2027 : France Télévisions · Europe en salle 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',principal:'Diamond League et championnats de France : L\u2019Équipe'}
+  };
+  const majDiffusion=()=>{
+   const brut=location.pathname.split('/').pop();
+   const vue=brut.indexOf('-regional.html')>0?'regional':(document.body.dataset.vueActive||'france');
+   const t=(DIFF_ONGLET[fichier]&&DIFF_ONGLET[fichier][vue])||texte;
+   div.innerHTML=t?'<p><span class="chan">📺 Diffusion</span> · '+esc(t)+'</p>':'';
+   div.hidden=!t;
+  };
+  majDiffusion();
+  document.addEventListener('kaya-vue',majDiffusion);
   if(texte)dz.parentNode.insertBefore(div,dz.nextSibling);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherDiffusion);
@@ -930,14 +962,61 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
  'jeux-olympiques.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · Puis Alpes françaises 2030, Brisbane 2032, Utah 2034 · 📺 France Télévisions, Eurosport · 36 disciplines, boutons calendrier ci-dessous.'],passes:[['Jeux olympiques passés · Archives','61 éditions, d’Athènes 1896 et Chamonix 1924 à Paris 2024 et Milan-Cortina 2026 : tableau des médailles, sports et podiums épreuve par épreuve dans les Archives ci-dessous.'],['Milan-Cortina 2026','Derniers Jeux d’hiver dans les données, 16 disciplines · Podiums complets dans les Archives.']]},
  'jeux-olympiques-archives.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · 📺 France Télévisions, Eurosport · Détail des disciplines sur la page Jeux olympiques.'],passes:[['Toutes les éditions passées','61 éditions en tuiles ci-dessous : tap sur une édition pour le tableau des médailles, puis tap sur un sport pour les podiums épreuve par épreuve.']]}
  };
+ /* Contenu propre à chaque onglet (Ben, 28 déc. 2026) : sous les boutons,
+    uniquement les informations de l'onglet cliqué. Le 6 Nations seulement
+    dans Équipe de France, le régional seulement dans Régional, le Top 14
+    seulement dans Top 14, et ainsi dans tous les sports. */
+ const ONGLETS_T={
+  'rugby.html':{principal:{prochain:['🏉 Top 14 · reprise du championnat','14e journée samedi 2 janvier 2027 : La Rochelle – Pau à 14 h 30, multiplex à 16 h 35, Bayonne – Toulouse à 21 h · Dimanche 3 janvier 2027 Toulon – Montpellier à 21 h 05 · 📺 Canal+ · Programme, classement et billetterie officielle ci-dessous.'],passes:[['Top 14 · 13e journée, 27 décembre 2026','Pau 30-26 Clermont · Perpignan 17-15 Lyon · Vannes 32-30 La Rochelle · Castres 17-45 Bordeaux-Bègles · Montpellier 27-13 Bayonne · Racing 92 37-39 Stade Français · Toulouse 31-6 Toulon · Pau champion d’automne avec 46 points, Toulouse 43.'],['Top 14 · résultats déjà joués','Tous les résultats de la saison ci-dessous, scores en couleur.']]}},
+  'foot.html':{france:{prochain:['🇫🇷 Équipe de France · Coupe du monde féminine 2027','24 juin – 25 juillet 2027 au Brésil · France qualifiée, groupe F : Islande, Cameroun, Jamaïque · Euro masculin 2028 : France non qualifiée dans les données relevées.'],passes:[['Équipe de France · tournois passés','Résultats des tournois passés de l’équipe de France non relevés dans Kaya Sports.']]}},
+  'nba.html':{france:{prochain:['🇫🇷 Équipe de France · qualifications Coupe du monde 2027','Slovénie – France le 25 février 2027 · France – Estonie le 28 février 2027 à Strasbourg · 📺 beIN SPORTS · Bleus qualifiés pour la Coupe du monde 2027 au Qatar.'],passes:[['Équipe de France · tournois passés','Résultats des tournois passés de l’équipe de France non relevés dans Kaya Sports.']]}},
+  'f1.html':{france:{prochain:['🇫🇷 Français en Formule 1 · saison 2027','Reprise le 14 mars 2027 à Bahreïn · Isack Hadjar et Pierre Gasly à suivre, Alpine côté constructeurs · 📺 Canal+.'],passes:[['Français · classement 2026','Isack Hadjar 8e avec 130 points · Pierre Gasly 10e avec 54 points · Alpine 6e constructeurs avec 89 points.']]},
+   regional:{prochain:['⭐ Formule 1 · France et Belgique','Grand Prix de Belgique le 25 juillet 2027 à Spa-Francorchamps · 📺 Canal+ · Clubs et circuits régionaux ci-dessous.'],passes:[['Formule 1 · France et Belgique, passé','Résultats passés France et Belgique non relevés dans Kaya Sports.']]}},
+  'motogp.html':{france:{prochain:['🇫🇷 Grand Prix de France MotoGP 2027','16 mai 2027 au Mans · Fabio Quartararo et Johann Zarco à suivre · 📺 Canal+.'],passes:[['Français · classement 2026','Fabio Quartararo 14e avec 87 points · Johann Zarco 17e avec 66 points.']]},
+   regional:{prochain:['⭐ MotoGP · France et Belgique','Grand Prix de France le 16 mai 2027 au Mans · 📺 Canal+ · Clubs et circuits régionaux ci-dessous.'],passes:[['MotoGP · France et Belgique, passé','Résultats passés France et Belgique non relevés dans Kaya Sports.']]}},
+  'tennis.html':{france:{prochain:['🇫🇷 Coupe Davis · France – Chili','6 et 7 février 2027 à Caen · Billie Jean King Cup : France à l’échelon régional en 2027.'],passes:[['Équipe de France · tournois passés','Résultats passés de Coupe Davis et Billie Jean King Cup non relevés dans Kaya Sports.']]}},
+  'volley.html':{france:{prochain:['🇫🇷 Équipe de France · Ligue des nations 2027','Prochain rendez-vous des Bleus et des Bleues en Ligue des nations 2027 · 📺 chaîne non annoncée · Détail ci-dessous.'],passes:[['Équipe de France · tournois passés','Résultats des tournois passés de l’équipe de France non relevés dans Kaya Sports.']]}},
+  'handball.html':{principal:{prochain:['🤾 Championnats · reprise','Daikin StarLigue masculine, journée 16 dès le 5 février 2027 · Ligue Butagaz Énergie féminine, classement, résultats et prochains matchs ci-dessous · 📺 beIN SPORTS, HandballTV.'],passes:[['Daikin StarLigue masculine 2026-2027 · après 15 journées','Nantes et Paris en tête avec 28 points, Dunkerque 16e avec 3 points · Résultats de la journée 15 et classement complet ci-dessous.'],['Ligue Butagaz Énergie féminine','Classement, résultats et prochains matchs ci-dessous.']]}},
+  'cyclisme.html':{france:{prochain:['🇫🇷 Championnats du monde UCI Haute-Savoie 2027','24 août – 5 septembre 2027 · Course en ligne hommes élite le 29 août, femmes élite le 5 septembre · 📺 France Télévisions · Championnats d’Europe sur route du 28 septembre au 3 octobre 2027 à Herning.'],passes:[['Équipe de France · tournois passés','Résultats passés des Bleus aux Mondiaux et aux Europe non relevés dans Kaya Sports.']]}},
+  'water-polo.html':{principal:{prochain:['🤽 Pro A masculine et Élite féminine','Prochains matchs, classements et favoris ci-dessous · Streaming des clubs, YouTube selon les matchs.'],passes:[['Pro A masculine 2026-2027 · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17 · Classement complet ci-dessous.'],['Élite féminine 2026-2027','Marseille 27 points, Lille 21, Nancy 18 · Classement complet ci-dessous.']]}},
+  'boxe.html':{france:{prochain:['🇫🇷 Français en vue · championnat de France amateur élite','Français à suivre et championnat de France amateur élite ci-dessous · 📺 chaîne non annoncée.'],passes:[['Boxe · résultats de décembre 2026','Cédric Doumbé bat Jake Paul par KO au 6e round le 24 décembre 2026 à Dubaï · Chantelle Cameron bat Mikaela Mayer · Skye Nicolson bat Narymane Benloucif-Berche.']]}},
+  'mma.html':{principal:{prochain:['🌍 MMA International · prochains UFC','Prochaines soirées UFC ci-dessous, dont Benoît Saint Denis à Sydney et Nassourdine Imavov à Orlando · 📺 RMC Sport.'],passes:[['MMA International · soirées de décembre 2026','UFC 335 et UFC Riyad en décembre 2026 · Détail des combats non relevé dans Kaya Sports.']]}},
+  'athletisme.html':{france:{prochain:['🇫🇷 Équipe de France · Europe en salle et Mondiaux 2027','Championnats d’Europe en salle à Valence du 4 au 7 mars 2027 · Mondiaux à Pékin en 2027 · 📺 France Télévisions pour les Mondiaux.'],passes:[['Équipe de France · tournois passés','Résultats des tournois passés de l’équipe de France non relevés dans Kaya Sports.']]}}
+ };
  function afficherTournois(){
-  const fichier=location.pathname.split('/').pop().replace('-regional.html','.html');
+  const fichierBrut=location.pathname.split('/').pop();
+  const fichier=fichierBrut.replace('-regional.html','.html');
   const data=T[fichier];if(!data)return;
   const main=document.querySelector('main');if(!main||document.querySelector('.tournois-ordre'))return;
+  let vueActive=fichierBrut.indexOf('-regional.html')>0?'regional':(document.body.dataset.vueActive||'france');
+  /* Sous-onglets de la compétition principale : même règle, uniquement
+     les informations du sous-onglet cliqué. */
+  const SOUS_T={
+   'rugby.html|⬇️ Sous le Top 14':{prochain:['⬇️ Sous le Top 14 · Pro D2, Nationale, Fédérale','Classements, résultats et prochains matchs de Pro D2, Nationale, Nationale 2 et Fédérale 1 à 3 ci-dessous · 📺 Pro D2 : Canal+.'],passes:[['Sous le Top 14 · résultats déjà joués','Résultats et classements des niveaux sous le Top 14 ci-dessous.']],favLabel:null},
+   'foot.html|⬇️ Sous la Ligue 1':{prochain:['⬇️ Sous la Ligue 1 · Ligue 2, Ligue 3, National','Classements, résultats et prochains matchs de Ligue 2, Ligue 3 et National ci-dessous · 📺 Ligue 2 : beIN SPORTS · Ligue 3 : Ligue 1+.'],passes:[['Sous la Ligue 1 · résultats déjà joués','Résultats et classements des niveaux sous la Ligue 1 ci-dessous.']],favLabel:null},
+   'nba.html|🇫🇷 Basket France':{prochain:['🇫🇷 Basket France · Betclic Élite et niveaux français','Betclic Élite, Élite 2, Nationale masculine et féminine ci-dessous · 📺 Betclic Élite : DAZN, La Chaîne L’Équipe.'],passes:[['Basket France · résultats déjà joués','Résultats et classements des championnats français ci-dessous.']],favLabel:null},
+   'handball.html|🤾 StarLigue':{prochain:['🤾 Daikin StarLigue · reprise','Journée 16 dès le 5 février 2027 · Classement, résultats et prochains matchs ci-dessous · 📺 beIN SPORTS, HandballTV.'],passes:[['Daikin StarLigue · après 15 journées','Nantes et Paris en tête avec 28 points, Dunkerque 16e avec 3 points.']],favLabel:'StarLigue'},
+   'handball.html|🤾 Ligue Butagaz Énergie':{prochain:['🤾 Ligue Butagaz Énergie','Classement, résultats et prochains matchs ci-dessous · 📺 HandballTV, beIN SPORTS.'],passes:[['Ligue Butagaz Énergie · résultats déjà joués','Résultats et classement ci-dessous.']],favLabel:'Butagaz'},
+   'volley.html|🏐 Alterna Volstar':{prochain:['🏐 Alterna Volstar masculin · journée 13','30 décembre 2026 · Programme, classement et favori ci-dessous · 📺 beIN SPORTS, LNV TV.'],passes:[['Alterna Volstar · après 12 journées','Tourcoing VB Lille Métropole 1er avec 29 points.']],favLabel:'masculin'},
+   'volley.html|🏐 Saforelle Volstar':{prochain:['🏐 Saforelle Volstar féminin','Programme les 29 et 30 décembre 2026 · Classement et favori ci-dessous · 📺 Sport en France, LNV TV.'],passes:[['Saforelle Volstar · après 14 journées','Classement ci-dessous, retrait de 3 points de Vandœuvre-Nancy inclus.']],favLabel:'féminin'},
+   'water-polo.html|🤽 Pro A masculine':{prochain:['🤽 Pro A masculine','Prochains matchs, classement et favori ci-dessous.'],passes:[['Pro A masculine · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17.']],favLabel:'masculine'},
+   'water-polo.html|🤽 Élite féminine':{prochain:['🤽 Élite féminine','Prochains matchs, classement et favori ci-dessous.'],passes:[['Élite féminine · classement','Marseille 27 points, Lille 21, Nancy 18.']],favLabel:'féminine'},
+   'tennis.html|🎾 ATP':{prochain:['🎾 ATP · tournois en cours et à venir','Tournois ATP en cours et des 4 prochaines semaines, résultats et prochains matchs ci-dessous.'],passes:[['ATP · résultats récents','Résultats récents ATP ci-dessous.']],favLabel:'ATP'},
+   'tennis.html|🎾 WTA':{prochain:['🎾 WTA · tournois en cours et à venir','Tournois WTA en cours et des 4 prochaines semaines, résultats et prochains matchs ci-dessous.'],passes:[['WTA · résultats récents','Résultats récents WTA ci-dessous.']],favLabel:'WTA'}
+  };
+  let sousActif='';
+  const sousData=()=>vueActive==='principal'?SOUS_T[fichier+'|'+sousActif]:null;
+  const dataOnglet=vue=>{
+   const o=ONGLETS_T[fichier];
+   if(o&&o[vue])return o[vue];
+   if(vue==='regional')return{prochain:['⭐ Régional · prochaines journées','Équipes, classements, résultats et prochains matchs par région ci-dessous · Cherche une équipe par sa ville ou choisis ta région dans les tuiles.'],passes:[['Régional · résultats déjà joués','Résultats et classements de la saison régionale dans la région choisie ci-dessous.']]};
+   return data;
+  };
+  const dataAffichee=()=>sousData()||dataOnglet(vueActive);
   const sec=document.createElement('section');
   sec.className='card tournois-ordre';
   sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
-   +'<div class="tournoi-prochain"><div class="big">'+esc(data.prochain[0])+'</div><p>'+esc(data.prochain[1])+'</p><div class="encart-favori" aria-live="polite"></div></div>'
+   +'<div class="tournoi-prochain"><div class="big tournoi-titre"></div><p class="tournoi-texte"></p><div class="encart-favori" aria-live="polite"></div></div>'
    +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">🗄️ Tournois passés · résultats et détails des matchs</button>';
 
   /* Encart lié au favori (Ben, 28 déc. 2026) : le prochain tournoi affiche
@@ -948,19 +1027,19 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
      billetterie officielle) : rien n'est inventé, ce qui n'est pas relevé
      est dit. Aucun favori : encart général et invitation à en choisir un. */
   const FAVS_ENCART={
-   'foot.html':[['fav-foot','Lille','⚽ Ligue 1']],
-   'nba.html':[['fav-nba','San Antonio Spurs','🏀 NBA'],['fav-joueur-nba','__joueur__','🏀 Joueur favori']],
-   'rugby.html':[['fav-rugby','Pau','🏉 Top 14'],['fav-6nations','France','🏉 Tournoi des 6 Nations']],
-   'f1.html':[['fav-f1','Mercedes','🏎️ Écurie favorite']],
-   'motogp.html':[['fav-motogp','Ducati Lenovo','🏍️ Écurie favorite']],
-   'tennis.html':[['fav-tennis-atp','','🎾 ATP'],['fav-tennis-wta','','🎾 WTA']],
-   'volley.html':[['fav-volley-masculin','','🏐 Volstar masculin'],['fav-volley-feminin','','🏐 Volstar féminin']],
-   'handball.html':[['fav-handball-starligue','','🤾 Daikin StarLigue'],['fav-handball-lfh','','🤾 Ligue Butagaz Énergie']],
-   'cyclisme.html':[['fav-cyclisme','Paul Seixas','🚴 Coureur favori']],
-   'water-polo.html':[['fav-waterpolo-masculin','Douaisis Agglo Water-Polo','🤽 Pro A masculine'],['fav-waterpolo-feminin','Lille UC Métropole Water-Polo','🤽 Élite féminine']],
-   'boxe.html':[['fav-boxe','Cédric Doumbé','🥊 Boxe']],
-   'mma.html':[['fav-mma-france','Damien Lapilus','🥋 MMA France'],['fav-mma-international','Benoît Saint Denis','🥋 MMA International']],
-   'athletisme.html':[['fav-athletisme','Jimmy Gressier','🏃 Athlète favori']]
+   'foot.html':[['fav-foot','Lille','⚽ Ligue 1','principal']],
+   'nba.html':[['fav-nba','San Antonio Spurs','🏀 NBA','principal'],['fav-joueur-nba','__joueur__','🏀 Joueur favori','principal']],
+   'rugby.html':[['fav-rugby','Pau','🏉 Top 14','principal'],['fav-6nations','France','🏉 Tournoi des 6 Nations','france']],
+   'f1.html':[['fav-f1','Mercedes','🏎️ Écurie favorite','principal']],
+   'motogp.html':[['fav-motogp','Ducati Lenovo','🏍️ Écurie favorite','principal']],
+   'tennis.html':[['fav-tennis-atp','','🎾 ATP','principal'],['fav-tennis-wta','','🎾 WTA','principal']],
+   'volley.html':[['fav-volley-masculin','','🏐 Volstar masculin','principal'],['fav-volley-feminin','','🏐 Volstar féminin','principal']],
+   'handball.html':[['fav-handball-starligue','','🤾 Daikin StarLigue','principal'],['fav-handball-lfh','','🤾 Ligue Butagaz Énergie','principal']],
+   'cyclisme.html':[['fav-cyclisme','Paul Seixas','🚴 Coureur favori','principal']],
+   'water-polo.html':[['fav-waterpolo-masculin','Douaisis Agglo Water-Polo','🤽 Pro A masculine','principal'],['fav-waterpolo-feminin','Lille UC Métropole Water-Polo','🤽 Élite féminine','principal']],
+   'boxe.html':[['fav-boxe','Cédric Doumbé','🥊 Boxe','france']],
+   'mma.html':[['fav-mma-france','Damien Lapilus','🥋 MMA France','france'],['fav-mma-international','Benoît Saint Denis','🥋 MMA International','principal']],
+   'athletisme.html':[['fav-athletisme','Jimmy Gressier','🏃 Athlète favori','france']]
   };
   const AFF_ENCART={'Lille':'LOSC Lille','Pau':'Section Paloise (Pau)'};
   const normEncart=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -991,7 +1070,9 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   }
   function infosFavoriEncart(nom){
    const zone=document.createElement('div');
-   const lignes=[...main.querySelectorAll('.row')].filter(el=>!sec.contains(el)&&contientFav(el.textContent,nom));
+   const racine=document.getElementById('arena-vue-'+vueActive)||main;
+   const visible=el=>!el.closest('[hidden]');
+   const lignes=[...racine.querySelectorAll('.row')].filter(el=>!sec.contains(el)&&visible(el)&&contientFav(el.textContent,nom));
    const estFutur=el=>{
     const suiv=el.nextElementSibling;
     if(suiv&&suiv.classList&&suiv.classList.contains('calzone')&&suiv.querySelector('button,a'))return true;
@@ -1001,16 +1082,16 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    /* Classement : texte dédié de la carte favori, sinon ligne du tableau. */
    let classement='';
    const elCl=document.getElementById('favclassement');
-   if(elCl&&elCl.textContent.trim()&&fichier!=='rugby.html')classement=elCl.textContent.trim();
+   if(elCl&&racine.contains(elCl)&&visible(elCl)&&elCl.textContent.trim()&&fichier!=='rugby.html')classement=elCl.textContent.trim();
    if(!classement){
-    const tr=[...main.querySelectorAll('tr')].find(el=>!sec.contains(el)&&contientFav(el.textContent,nom)&&el.querySelectorAll('td').length>=3);
+    const tr=[...racine.querySelectorAll('tr')].find(el=>!sec.contains(el)&&visible(el)&&contientFav(el.textContent,nom)&&el.querySelectorAll('td').length>=3);
     if(tr)classement='Classement : '+[...tr.querySelectorAll('td')].map(td=>td.textContent.trim()).filter(Boolean).join(' · ');
    }
    if(classement){const p=document.createElement('p');p.className='encart-fav-classement';p.textContent=classement;zone.appendChild(p)}
    let prochain=lignes.find(estFutur);
    let titreProchain='Prochain match';
    if(!prochain&&['f1.html','motogp.html','cyclisme.html','athletisme.html','tennis.html'].includes(fichier)){
-    prochain=[...main.querySelectorAll('.row')].find(el=>!sec.contains(el)&&estFutur(el));
+    prochain=[...racine.querySelectorAll('.row')].find(el=>!sec.contains(el)&&visible(el)&&estFutur(el));
     if(prochain)titreProchain='Prochain rendez-vous du calendrier';
    }
    const dernier=lignes.find(el=>el!==prochain&&estPasse(el));
@@ -1039,9 +1120,11 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    if(encartEnCours)return;encartEnCours=true;
    try{
     const cible=sec.querySelector('.encart-favori');if(!cible)return;
-    const defs=FAVS_ENCART[fichier];
+    let defs=(FAVS_ENCART[fichier]||[]).filter(d=>!d[3]||d[3]===vueActive);
+    const sd=sousData();
+    if(sd)defs=sd.favLabel?defs.filter(d=>d[2].indexOf(sd.favLabel)>=0):[];
     cible.innerHTML='';
-    if(!defs)return;
+    if(!defs.length)return;
     const choisis=defs.map(d=>{
      const nom=lireFavEncart(d[0],d[1]);let recherche=nom;
      if(d[0]==='fav-joueur-nba'){
@@ -1086,7 +1169,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   const textePasse=t=>esc(t.replace(/ci-dessous/g,'dans cette vue').replace('Détail des matchs dans l’onglet 6 Nations','Détail complet des matchs dans cette vue'));
   vue.innerHTML='<div class="vue-passes-inner"><button type="button" class="retour-passes">← Retour</button>'
    +'<h2>🗄️ Tournois passés</h2><p class="muted">Résultats et détails des matchs, tournoi par tournoi.</p>'
-   +data.passes.map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary><p>'+textePasse(p[1])+'</p></details>').join('')
+   +'<div class="passes-details"></div>'
    +'<div class="passes-blocs"></div>'
    +'<button type="button" class="retour-passes retour-passes-bas">← Retour</button></div>';
   document.body.appendChild(vue);
@@ -1095,10 +1178,37 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   function rangerPasses(){
    main.querySelectorAll('section.card').forEach(el=>{
     const h=el.querySelector(':scope > h2')||el.querySelector('h2');
-    if(h&&motifPasse.test(h.textContent))blocs.appendChild(el);
+    if(h&&motifPasse.test(h.textContent)){
+     el.dataset.vuePasse=/Nations Championship/.test(h.textContent)?'france':'principal';
+     blocs.appendChild(el);
+    }
    });
+   [...blocs.children].forEach(el=>{el.hidden=!!el.dataset.vuePasse&&el.dataset.vuePasse!==vueActive});
   }
+  function rendreOnglet(){
+   const d=dataAffichee();
+   sec.querySelector('.tournoi-titre').textContent=d.prochain[0];
+   sec.querySelector('.tournoi-texte').textContent=d.prochain[1];
+   const det=vue.querySelector('.passes-details');
+   if(det)det.innerHTML=d.passes.map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary><p>'+textePasse(p[1])+'</p></details>').join('');
+   /* L'encart reste sous les boutons, jamais rangé dans une vue d'onglet */
+   if(sec.parentNode!==main){
+    const maj=main.querySelector('.majbar');
+    if(maj&&maj.parentNode===main)maj.parentNode.insertBefore(sec,maj.nextSibling);
+    else main.insertBefore(sec,main.firstChild);
+   }
+   rangerPasses();
+   majEncartFavori();
+  }
+  document.addEventListener('kaya-vue',e=>{vueActive=e.detail;rendreOnglet()});
+  document.addEventListener('click',e=>{
+   const b=e.target.closest?e.target.closest('.arena-sous button'):null;
+   if(b)setTimeout(()=>{sousActif=b.textContent.trim();rendreOnglet()},0);
+  },true);
+  const sousInit=document.querySelector('.arena-sous button.actif');
+  if(sousInit)sousActif=sousInit.textContent.trim();
   rangerPasses();
+  rendreOnglet();
   /* Certains blocs passés sont générés après coup par la page (boxe, MMA,
      water-polo) : on les range dès leur apparition, jamais visibles. */
   if(window.MutationObserver)new MutationObserver(()=>rangerPasses()).observe(main,{childList:true,subtree:true});
