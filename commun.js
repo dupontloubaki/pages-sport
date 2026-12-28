@@ -143,7 +143,7 @@ function initRegional(cfg){
  const clePoule=p=>p.niveau+'|'+p.poule;
  let fav=getFav(cfg.favCle,cfg.favDefaut);
  const trouveFav=()=>{for(const p of poules){const c=p.classement.find(r=>r[1]===fav);if(c)return{poule:p,ligne:c}}return null};
- if(!trouveFav())fav=cfg.favDefaut;
+ if(fav&&!trouveFav())fav=cfg.favDefaut; /* « Aucun favori » mémorisé reste aucun favori */
  let actuel=(trouveFav()||{poule:poules[0]}).poule;
  const niveaux=[...new Set(poules.map(p=>p.niveau))];
  zone.innerHTML=
@@ -162,7 +162,7 @@ function initRegional(cfg){
   '<section class="card"><h2 id="'+cfg.zone+'-titrecl"></h2><div id="'+cfg.zone+'-classement"></div></section>'+
   '<p class="muted">Données du '+esc(data.dateAffichee)+' · source : '+esc(data.source)+'. Aucune source publique ne permet de récupérer ces championnats automatiquement dans le navigateur : cette partie est mise à jour à la demande après chaque journée.</p>';
  const selFav=$(cfg.zone+'-choixfav');
- selFav.innerHTML=poules.map(p=>'<optgroup label="'+esc(p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule))+'">'+
+ selFav.innerHTML='<option value=""'+(fav?'':' selected')+'>Aucun favori</option>'+poules.map(p=>'<optgroup label="'+esc(p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule))+'">'+
   [...p.classement].sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(r=>'<option value="'+esc(r[1])+'"'+(r[1]===fav?' selected':'')+'>'+esc(r[1])+'</option>').join('')+'</optgroup>').join('');
  const selNiv=$(cfg.zone+'-niveau'),selPoule=$(cfg.zone+'-poule');
  function remplitPoules(){const ps=poules.filter(p=>p.niveau===selNiv.value);
@@ -172,7 +172,8 @@ function initRegional(cfg){
  selNiv.value=actuel.niveau;remplitPoules();
  function affiche(){
   const tf=trouveFav();
-  $(cfg.zone+'-favtitre').textContent='⭐ '+fav;
+  $(cfg.zone+'-favtitre').textContent='⭐ '+(fav||'Aucun favori');
+  if(!tf){$(cfg.zone+'-favclassement').textContent='';$(cfg.zone+'-favmatchs').innerHTML='<p class="muted">Choisis ton équipe favorite ci-dessus : classement, dernier résultat et prochain match s\'afficheront ici.</p>';const b0=$(cfg.zone+'-calprochain');b0.textContent='📅 Prochain match';b0.disabled=true}
   if(tf){const r=tf.ligne;$(cfg.zone+'-favclassement').textContent='Classement : '+r[0]+(r[0]===1?'er':'e')+' de '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule)+' · '+r[2]+' points';
    const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
@@ -892,8 +893,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=119">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=119#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=120">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=120#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1079,6 +1080,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   }
   function cloneEncart(el){
    const c=el.cloneNode(true);
+   c.removeAttribute('id'); /* racine comprise : sinon getElementById vise le clone, pas la carte d'origine */
    c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
    c.querySelectorAll('.compo,.compobtn').forEach(x=>x.remove());
    return c;
@@ -1139,7 +1141,12 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const zone=sec.querySelector('.choix-favori-onglet');if(!zone)return;
    const racine=document.getElementById('arena-vue-'+vueActive)||main;
    const visible=el=>!el.closest('[hidden]')&&!sec.contains(el);
-   const selects=[...racine.querySelectorAll('select')].filter(el=>(visible(el)||/choixjoueur|equipejoueur/.test(el.id||''))&&/choixfav|choix6n|choixeq|choixjoueur|equipejoueur|^fav-|-fav-/.test(el.id||''));
+   /* Basket France (Ben, 28 déc. 2026) : aucun joueur favori ni équipe NBA ici.
+      Le sélecteur joueur, replié dans sa carte NBA, n'est remonté que si la
+      carte NBA elle-même est visible ; un bloc masqué (autre sous-onglet)
+      ne fournit jamais de choix à l'encart. */
+   const visibleChoix=el=>{for(let n=el;n&&n!==racine;n=n.parentElement){if(n.hidden&&n.id!=='choixjoueurzone')return false}return !sec.contains(el)};
+   const selects=[...racine.querySelectorAll('select')].filter(el=>visibleChoix(el)&&/choixfav|choix6n|choixeq|choixjoueur|equipejoueur|^fav-|-fav-/.test(el.id||''));
    const recherches=[...racine.querySelectorAll('input[type="search"]')].filter(el=>visible(el)&&/recherchefav|recherche-athlete|^rech-/.test(el.id||''));
    const signature=vueActive+'|'+sousActif+'|'+selects.map(el=>el.id+':'+el.options.length+':'+el.value).join(',')+'|'+recherches.map(el=>el.id).join(',');
    if(signature===signatureChoixFav&&zone.children.length)return;
@@ -1149,7 +1156,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    selects.forEach(orig=>{
     const lab=orig.closest('label');
     let texte=lab?lab.childNodes[0].textContent.trim():'';
-    if(!texte||texte.length<3)texte=/joueur/.test(orig.id)?'Mon joueur favori :':/equipejoueur/.test(orig.id)?'Équipe du joueur favori :':'Mon équipe favorite :';
+    if(orig.id==='zone-niveaux-basket-choixfav')texte='Mon équipe française favorite :';
+    else if(!texte||texte.length<3)texte=/joueur/.test(orig.id)?'Mon joueur favori :':/equipejoueur/.test(orig.id)?'Équipe du joueur favori :':'Mon équipe favorite :';
     const p=document.createElement('p');
     const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
     const sel=document.createElement('select');sel.className='choix-favori-visible';sel.style.cssText=styleChamp;
@@ -1157,7 +1165,9 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
     if(![...orig.options].some(o=>o.value==='')){
      const o=document.createElement('option');o.value='';o.textContent='Aucun favori';sel.appendChild(o);
     }
-    [...orig.options].forEach(o=>{const c=document.createElement('option');c.value=o.value;c.textContent=o.textContent;sel.appendChild(c)});
+    [...orig.children].forEach(n=>{
+     if(n.tagName==='OPTGROUP'){const g=document.createElement('optgroup');g.label=n.label;[...n.children].forEach(o=>{const c=document.createElement('option');c.value=o.value;c.textContent=o.textContent;g.appendChild(c)});sel.appendChild(g)}
+     else if(n.tagName==='OPTION'){const c=document.createElement('option');c.value=n.value;c.textContent=n.textContent;sel.appendChild(c)}});
     sel.value=orig.value;
     sel.addEventListener('change',()=>{
      orig.value=sel.value;
