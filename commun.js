@@ -889,8 +889,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=116">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=116#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=117">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=117#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1013,11 +1013,21 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    return data;
   };
   const dataAffichee=()=>sousData()||dataOnglet(vueActive);
+  /* Libellé des passés adapté au sport (Ben, 28 déc. 2026) : Grands Prix
+     et courses en Formule 1 et MotoGP, courses en cyclisme, épreuves en
+     athlétisme, tournois et matchs ailleurs, tennis compris. */
+  const LIBELLES_PASSES={
+   'f1.html':{tuile:'🗄️ Grands Prix passés · résultats et détails des courses',titre:'🗄️ Grands Prix passés',sous:'Résultats et détails des courses, Grand Prix par Grand Prix : champions, podiums et classements.',aria:'Grands Prix passés',hash:'#grands-prix-passes'},
+   'motogp.html':{tuile:'🗄️ Grands Prix passés · résultats et détails des courses',titre:'🗄️ Grands Prix passés',sous:'Résultats et détails des courses, Grand Prix par Grand Prix : champions, podiums et classements.',aria:'Grands Prix passés',hash:'#grands-prix-passes'},
+   'cyclisme.html':{tuile:'🗄️ Courses passées · résultats et détails des courses',titre:'🗄️ Courses passées',sous:'Résultats et détails des courses, course par course : vainqueurs et podiums.',aria:'Courses passées',hash:'#courses-passees'},
+   'athletisme.html':{tuile:'🗄️ Épreuves passées · résultats et détails des épreuves',titre:'🗄️ Épreuves passées',sous:'Résultats et détails des épreuves, épreuve par épreuve.',aria:'Épreuves passées',hash:'#epreuves-passees'}
+  };
+  const libellePasses=LIBELLES_PASSES[fichier]||{tuile:'🗄️ Tournois passés · résultats et détails des matchs',titre:'🗄️ Tournois passés',sous:'Résultats et détails des matchs, tournoi par tournoi.',aria:'Tournois passés',hash:'#tournois-passes'};
   const sec=document.createElement('section');
   sec.className='card tournois-ordre';
   sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
    +'<div class="tournoi-prochain"><div class="big tournoi-titre"></div><p class="tournoi-texte"></p><div class="choix-favori-onglet"></div><div class="encart-favori" aria-live="polite"></div></div>'
-   +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">🗄️ Tournois passés · résultats et détails des matchs</button>';
+   +'<button type="button" class="tuile-passes" aria-expanded="false" aria-haspopup="dialog">'+libellePasses.tuile+'</button>';
 
   /* Encart lié au favori (Ben, 28 déc. 2026) : le prochain tournoi affiche
      les informations du club, de l'équipe ou du joueur favori choisi sur
@@ -1239,10 +1249,10 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
      un bouton retour vers la page précédente du sport. Les blocs passés déjà
      présents dans la page sont déplacés dans cette vue, ids conservés. */
   const vue=document.createElement('div');
-  vue.className='vue-passes';vue.hidden=true;vue.setAttribute('role','dialog');vue.setAttribute('aria-modal','true');vue.setAttribute('aria-label','Tournois passés');
+  vue.className='vue-passes';vue.hidden=true;vue.setAttribute('role','dialog');vue.setAttribute('aria-modal','true');vue.setAttribute('aria-label',libellePasses.aria);
   const textePasse=t=>esc(t.replace(/ci-dessous/g,'dans cette vue').replace('Détail des matchs dans l’onglet 6 Nations','Détail complet des matchs dans cette vue'));
   vue.innerHTML='<div class="vue-passes-inner"><button type="button" class="retour-passes">← Retour</button>'
-   +'<h2>🗄️ Tournois passés</h2><p class="muted">Résultats et détails des matchs, tournoi par tournoi.</p>'
+   +'<h2>'+libellePasses.titre+'</h2><p class="muted">'+libellePasses.sous+'</p>'
    +'<div class="passes-details"></div>'
    +'<div class="passes-blocs"></div>'
    +'<button type="button" class="retour-passes retour-passes-bas">← Retour</button></div>';
@@ -1291,7 +1301,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
   function ouvrir(pousser){
    scrollAvant=window.scrollY;vue.hidden=false;vue.scrollTop=0;
    document.body.style.overflow='hidden';btn.setAttribute('aria-expanded','true');
-   if(pousser){try{history.pushState({kayaPasses:1},'','#tournois-passes');pousse=true}catch(e){pousse=false}}
+   if(pousser){try{history.pushState({kayaPasses:1},'',libellePasses.hash);pousse=true}catch(e){pousse=false}}
    const r=vue.querySelector('.retour-passes');if(r)r.focus();
   }
   function fermer(){
@@ -1303,7 +1313,7 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    if(pousse){pousse=false;history.back()}else{fermer();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   }));
   window.addEventListener('popstate',()=>{if(!vue.hidden){pousse=false;fermer()}});
-  if(location.hash==='#tournois-passes')ouvrir(false);
+  if(location.hash===libellePasses.hash||location.hash==='#tournois-passes')ouvrir(false);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherTournois);
  else afficherTournois();
