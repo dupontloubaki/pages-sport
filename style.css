@@ -248,3 +248,8 @@ header{padding:7px 16px;gap:4px 16px}
 
 .multiplex-zone .canalbtn{display:flex;width:100%;min-height:52px;padding:12px 18px;border:none;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:1.08rem;box-shadow:0 4px 16px rgba(185,28,28,.35)}
 .multiplex-zone .canalbtn:hover,.multiplex-zone .canalbtn:focus-visible{background:#dc2626;outline:3px solid rgba(55,182,232,.55);outline-offset:2px}
+
+.tournois-ordre .tournoi-prochain{border:2px solid #f59e0b;border-radius:12px;padding:12px;margin:8px 0}
+.tuile-passes{display:block;width:100%;min-height:52px;padding:12px;font-size:1rem;font-weight:800;color:#fff;background:#7c3aed;border:none;border-radius:12px;cursor:pointer;text-align:center}
+.tournoi-passe{border:1px solid #475569;border-radius:12px;padding:10px 12px;margin:10px 0}
+.tournoi-passe summary{cursor:pointer;font-weight:700;min-height:32px}

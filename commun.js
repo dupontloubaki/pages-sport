@@ -880,8 +880,8 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=110">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=110#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=111">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=111#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -905,4 +905,46 @@ const ARENA_COUPES={"coupe-du-monde-handball-2027-01-13-championnat-du-monde-mas
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherDiffusion);
  else afficherDiffusion();
+})();
+
+/* Prochain tournoi en premier, tournois passés derrière une tuile (Ben, 28 déc. 2026).
+   Données relevées au 27-28 décembre 2026, aucun détail inventé : quand le détail
+   complet n'est pas relevé ici, la tuile le dit et renvoie aux sections de la page. */
+(function(){
+ const T={
+ 'rugby.html':{prochain:['🏉 Tournoi des 6 Nations 2027','5 février – 13 mars 2027 · France, Angleterre, Écosse, Irlande, Italie, pays de Galles · 📺 France 2 · France 3 · Programme, billetterie officielle et boutons calendrier dans l’onglet 6 Nations ci-dessous.'],passes:[['Nations Championship 2026','Finale : France 40 – 34 Afrique du Sud, 29 novembre 2026 à Twickenham · France première championne, 6 victoires, 1 défaite · Classement final : 1 France, 2 Afrique du Sud, 3 Nouvelle-Zélande, 4 Angleterre, 5 Irlande, 6 Australie, 7 Argentine, 8 Écosse, 9 pays de Galles, 10 Japon, 11 Italie, 12 Fidji · Détail des matchs dans l’onglet 6 Nations.'],['Tournoi des 6 Nations 2026','Classement final : France 21 points, Irlande 19, Écosse 16, Italie 9, Angleterre 8, pays de Galles 6 · Détail match par match non relevé dans Kaya Sports.']]},
+ 'foot.html':{prochain:['⚽ Ligue 1 · reprise du championnat','Prochains matchs dès le 2 janvier 2027, LOSC – Strasbourg le 3 janvier 2027 à 17 h 15 · 📺 Ligue 1+ · Programme, classement et billetterie officielle ci-dessous.'],passes:[['Ligue 1 2026-2027 · matchs déjà joués','Tous les résultats de la saison au tap sur « Tous les résultats de la saison » ci-dessous, scores en couleur.'],['Ligue 1 · classement avant la reprise','LOSC 7e avec 22 points au 23 décembre 2026 · Classement complet ci-dessous.']]},
+ 'nba.html':{prochain:['🏀 NBA · prochains matchs des Spurs','À Memphis, mercredi 30 décembre 2026 à 2 h 00, heure de Paris · Programme complet, favori et boutons calendrier ci-dessous.'],passes:[['NBA · nuit du 27 au 28 décembre 2026','San Antonio Spurs 132 – 96 Atlanta Hawks, sans Victor Wembanyama · Bilan Spurs : 28 victoires, 6 défaites, 1ers à l’Ouest.'],['NBA · Noël 2026','San Antonio Spurs 93 – 91 New York Knicks · Victor Wembanyama : 41 points, 13 rebonds, 2 contres.']]},
+ 'f1.html':{prochain:['🏎️ Formule 1 · saison 2027','Reprise le 14 mars 2027 à Bahreïn, 24 Grands Prix, fin le 12 décembre 2027 à Abou Dhabi · 📺 Canal+ · Calendrier et boutons calendrier ci-dessous.'],passes:[['Formule 1 · saison 2026','Champion : Kimi Antonelli, Mercedes, 442 points · Constructeurs : Mercedes, 736 points · Tous les résultats de la saison ci-dessous.']]},
+ 'motogp.html':{prochain:['🏍️ MotoGP · saison 2027','Reprise le 7 mars 2027 en Thaïlande, 22 Grands Prix, Le Mans le 16 mai 2027, fin le 28 novembre 2027 à Valence · 📺 Canal+ · Calendrier ci-dessous.'],passes:[['MotoGP · saison 2026','Champion : Marc Márquez, Ducati, 459 points · Tous les résultats de la saison ci-dessous.']]},
+ 'tennis.html':{prochain:['🎾 Tennis · tournois en cours et à venir','Tournois ATP et WTA en cours et des 4 prochaines semaines, résultats et prochains matchs ci-dessous, mis à jour par le navigateur quand la source répond.'],passes:[['Tennis · résultats récents','Résultats récents ATP et WTA ci-dessous · Palmarès complet des tournois passés non relevé dans Kaya Sports.']]},
+ 'volley.html':{prochain:['🏐 Volley · reprise des championnats','Volstar masculin, journée 13 le 30 décembre 2026 · Volstar féminin, programme les 29 et 30 décembre 2026 · Programme ci-dessous.'],passes:[['Volstar masculin 2026-2027 · après 12 journées','Tourcoing VB Lille Métropole 1er avec 29 points · Classement complet ci-dessous.'],['Volstar féminin 2026-2027 · après 14 journées','Classement complet ci-dessous, retrait de 3 points de Vandœuvre-Nancy inclus.']]},
+ 'handball.html':{prochain:['🤾 Championnat du monde masculin 2027','13 – 31 janvier 2027 en Allemagne · France à Stuttgart : Koweït le 14 janvier, Brésil le 16, Argentine le 18 · 📺 beIN SPORTS · Tournoi de France le 8 janvier 2027 contre la Grèce à Décines.'],passes:[['Daikin StarLigue masculine 2026-2027 · après 15 journées','Nantes et Paris en tête avec 28 points, Dunkerque 16e avec 3 points · Résultats de la journée 15 et classement complet ci-dessous.'],['Ligue Butagaz Énergie féminine','Classement, résultats et prochains matchs ci-dessous, mis à jour quand la source officielle répond.']]},
+ 'cyclisme.html':{prochain:['🚴 Cyclisme · saison 2027 France et Belgique','Première course : la Marseillaise le 31 janvier 2027 · 82 courses jusqu’au Chrono des Nations le 17 octobre 2027 · Calendrier et boutons calendrier ci-dessous.'],passes:[['Cyclisme · grandes courses 2026 France et Belgique','Podiums complets des 26 grandes courses relevées, au tap sur chaque course ci-dessous.'],['Tour de France 2026','Classement général final, top 10, ci-dessous.']]},
+ 'water-polo.html':{prochain:['🤽 Water-polo · Coupe du monde Division 2 masculine','Istanbul : Portugal, Malte et Roumanie les 18, 19 et 20 janvier 2027 · Amical France – Australie le 13 janvier 2027 à Paris · Programme ci-dessous.'],passes:[['Pro A masculine 2026-2027 · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17 · Classement complet ci-dessous.'],['Élite féminine 2026-2027','Marseille 27 points, Lille 21, Nancy 18 · Classement complet ci-dessous.']]},
+ 'boxe.html':{prochain:['🥊 Boxe · prochains combats','Serrano – Cruz le 3 janvier 2027, unification Zayas – Baraou le 31 janvier 2027 · Programme ci-dessous.'],passes:[['Boxe · résultats de décembre 2026','Cédric Doumbé bat Jake Paul par KO au 6e round le 24 décembre 2026 à Dubaï · Chantelle Cameron bat Mikaela Mayer · Skye Nicolson bat Narymane Benloucif-Berche.']]},
+ 'mma.html':{prochain:['🥋 MMA · Hexagone MMA 50','8 janvier 2027 à Paris, Lapilus – Kobakhidze · 📺 RMC Sport · ARES 47 le 16 janvier 2027 à Marseille · Programme ci-dessous.'],passes:[['MMA · soirées de décembre 2026','UFC 335 et UFC Riyad en décembre 2026 · Détail des combats non relevé dans Kaya Sports.']]},
+ 'athletisme.html':{prochain:['🏃 Athlétisme · grands rendez-vous 2027','Liévin, Paris indoor, championnats de France en salle, Europe en salle à Valence du 4 au 7 mars 2027, Diamond League Paris, France Elite, Mondiaux à Pékin · Boutons calendrier ci-dessous.'],passes:[['Athlétisme · records','Records du monde et de France, hommes et femmes, pour 24 épreuves, par discipline ci-dessous.']]},
+ 'coupe-du-monde.html':{prochain:['🏆 Prochaine Coupe du monde · Handball masculin 2027','13 – 31 janvier 2027 en Allemagne, finale à Cologne · France dans le groupe D à Stuttgart : Koweït, Brésil, Argentine · 📺 beIN SPORTS · Toutes les prochaines Coupes du monde par sport ci-dessous, une tuile par sport.'],passes:[['Coupes du monde passées','Résultats des éditions passées non relevés dans Kaya Sports : chaque tuile ci-dessous donne la prochaine édition de son sport, avec lien vers la page du sport.']]},
+ 'coupe-europe.html':{prochain:['⭐ Prochaine Coupe d’Europe · Championnats d’Europe MMA amateur 2027','26 janvier – 4 février 2027 à Belgrade · Puis Tournoi des 6 Nations du 5 février au 13 mars 2027 · Toutes les prochaines coupes d’Europe par sport ci-dessous, une tuile par sport.'],passes:[['Coupes d’Europe passées','Résultats des éditions passées non relevés dans Kaya Sports : chaque tuile ci-dessous donne la prochaine édition de son sport, avec lien vers la page du sport.']]},
+ 'jeux-olympiques.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · Puis Alpes françaises 2030, Brisbane 2032, Utah 2034 · 📺 France Télévisions, Eurosport · 36 disciplines, boutons calendrier ci-dessous.'],passes:[['Jeux olympiques passés · Archives','61 éditions, d’Athènes 1896 et Chamonix 1924 à Paris 2024 et Milan-Cortina 2026 : tableau des médailles, sports et podiums épreuve par épreuve dans les Archives ci-dessous.'],['Milan-Cortina 2026','Derniers Jeux d’hiver dans les données, 16 disciplines · Podiums complets dans les Archives.']]},
+ 'jeux-olympiques-archives.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · 📺 France Télévisions, Eurosport · Détail des disciplines sur la page Jeux olympiques.'],passes:[['Toutes les éditions passées','61 éditions en tuiles ci-dessous : tap sur une édition pour le tableau des médailles, puis tap sur un sport pour les podiums épreuve par épreuve.']]}
+ };
+ function afficherTournois(){
+  const fichier=location.pathname.split('/').pop().replace('-regional.html','.html');
+  const data=T[fichier];if(!data)return;
+  const main=document.querySelector('main');if(!main||document.querySelector('.tournois-ordre'))return;
+  const sec=document.createElement('section');
+  sec.className='card tournois-ordre';
+  sec.innerHTML='<h2>⏭️ Prochain tournoi</h2>'
+   +'<div class="tournoi-prochain"><div class="big">'+esc(data.prochain[0])+'</div><p>'+esc(data.prochain[1])+'</p></div>'
+   +'<button type="button" class="tuile-passes" aria-expanded="false">🗄️ Tournois passés · résultats et détails des matchs</button>'
+   +'<div class="tournois-passes" hidden>'+data.passes.map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary><p>'+esc(p[1])+'</p></details>').join('')+'</div>';
+  const maj=main.querySelector('.majbar');
+  if(maj&&maj.nextSibling)main.insertBefore(sec,maj.nextSibling);else main.insertBefore(sec,main.firstChild);
+  const btn=sec.querySelector('.tuile-passes'),zone=sec.querySelector('.tournois-passes');
+  btn.addEventListener('click',()=>{const ouvert=zone.hidden;zone.hidden=!ouvert;btn.setAttribute('aria-expanded',String(ouvert));btn.textContent=ouvert?'🗄️ Masquer les tournois passés':'🗄️ Tournois passés · résultats et détails des matchs';});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',afficherTournois);
+ else afficherTournois();
 })();
