@@ -428,3 +428,17 @@ details.bloc-detail>summary{cursor:pointer;font-weight:700;color:#fbbf24;padding
 .classement-final{list-style:none;padding:0;margin:.4em 0}.classement-final li{padding:.35em .2em;border-bottom:1px solid rgba(255,255,255,.12)}
 
 .passes-liste{list-style:none;padding:0;margin:.4em 0}.passes-liste li{padding:.4em .2em;border-bottom:1px solid rgba(255,255,255,.12);line-height:1.35}
+
+/* Archives par sport (Ben, 29 dec. 2026) : bouton visible au meme endroit
+   sur chaque page sport, page archives.html rangee par sport. */
+.btn-archives{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;background:#7c3aed;color:#fff!important;font-weight:800;text-decoration:none;box-sizing:border-box}
+.btn-archives:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+.archives-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+@media(min-width:700px){.archives-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.archives-tuile{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px;border-radius:12px;background:#0f172a;border:2px solid #7c3aed;color:#e2e8f0;text-decoration:none;font-weight:800;line-height:1.2;overflow-wrap:break-word}
+.archives-tuile-emoji{font-size:1.35rem;line-height:1}
+.archives-sport{scroll-margin-top:16px}
+.archives-sport:target{outline:3px solid #7c3aed;outline-offset:2px}
+.archives-liens{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+.archives-liens a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid #7c3aed;color:#c4b5fd;font-weight:700;text-decoration:none}
+.archives-jo{display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem}
