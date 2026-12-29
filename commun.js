@@ -924,8 +924,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=141">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=141#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=142">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=142#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1236,6 +1236,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
        (« Aucun favori » compris), taper des 3 lettres (affine en tapant
        plus) propose les clubs du sport tous niveaux, tap = favori choisi. */
     const normFav=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    /* Initiales comprises : « roc » trouve R OL C Tourquennois. */
+    const correspondFav=(nom,q)=>{const n=normFav(nom);return n.includes(q)||n.replace(/ /g,'').includes(q.replace(/ /g,''))||n.split(' ').map(m=>m.charAt(0)).join('').startsWith(q.replace(/ /g,''))};
     const zoneUnique=document.createElement('div');zoneUnique.className='choix-favori-zone';
     const rech=document.createElement('input');rech.type='search';rech.className='choix-favori-unique';
     rech.placeholder='🔎 Tape 3 lettres pour trouver ton club…';rech.style.cssText=styleChamp;
@@ -1297,7 +1299,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      [...orig.querySelectorAll('option')].forEach(o=>{
       if(compte>=12||!o.value)return;
       const nom=o.textContent.trim();
-      if(!(normFav(nom).includes(q)||normFav(nom).replace(/ /g,'').includes(q.replace(/ /g,'')))||vus.has(normFav(nom)))return;
+      if(!correspondFav(nom,q)||vus.has(normFav(nom)))return;
       vus.add(normFav(nom));compte++;
       const groupe=o.parentElement&&o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'';
       boutonProposition(nom,groupe,()=>choisirValeur(o.value),o.value===orig.value);
@@ -1307,7 +1309,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
       if(normFav(rech.value)!==q)return;
       const idx=window.KAYA_VILLE_INDEX;if(!idx)return;
       const si=idx.sports.indexOf(sportPage);if(si<0)return;
-      const trouves=idx.clubs.filter(c=>c[1]===si&&(normFav(c[0]).includes(q)||normFav(c[0]).replace(/ /g,'').includes(q.replace(/ /g,'')))&&!vus.has(normFav(c[0])));
+      const trouves=idx.clubs.filter(c=>c[1]===si&&correspondFav(c[0],q)&&!vus.has(normFav(c[0])));
       trouves.sort((a,b)=>(normFav(a[0]).startsWith(q)?0:1)-(normFav(b[0]).startsWith(q)?0:1)||b[4]-a[4]||a[0].localeCompare(b[0],'fr'));
       trouves.slice(0,12-compte).forEach(c=>{
        const region=idx.regions[c[3]]||'';
@@ -1321,7 +1323,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=141';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=142';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1372,9 +1374,79 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
     l.appendChild(inp);p.appendChild(l);zone.appendChild(p);zone.appendChild(resultats);
    });
    if(!selects.length&&!recherches.length&&vueActive==='regional'){
-    const p=document.createElement('p');p.className='muted choix-favori-aide';
-    p.textContent='⭐ Choisis ta région ci-dessous : le choix de ton équipe favorite apparaîtra ici, sous les boutons.';
-    zone.appendChild(p);
+    /* Zone unique du favori dès l'arrivée dans Régional (Ben, 29 déc.
+       2026 : « la zone de recherche a disparu dans regional »). Avant le
+       choix d'une région, aucun sélecteur de club n'est visible : la zone
+       cherche donc directement les clubs régionaux du sport dans l'index
+       (type régional seulement), dès 3 lettres, affinée en tapant plus.
+       Un tap ouvre la bonne région et pose le club comme favori, via le
+       lien profond déjà traité. Ce n'est pas la deuxième zone « par sa
+       ville » retirée le 29 déc. : une seule zone, celle du favori, plus
+       les tuiles des régions ci-dessous. Dès qu'une région avec clubs est
+       choisie, le sélecteur de cette région prend le relais dans la même
+       zone unique. */
+    const normReg=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    const sportReg=fichier.replace(/-regional\.html$/,'').replace(/\.html$/,'');
+    const p=document.createElement('p');
+    const l=document.createElement('label');l.textContent='⭐ Mon équipe favorite régionale :';
+    const zoneUnique=document.createElement('div');zoneUnique.className='choix-favori-zone';
+    const rech=document.createElement('input');rech.type='search';rech.className='choix-favori-unique';
+    rech.placeholder='🔎 Tape 3 lettres pour trouver ton club…';rech.style.cssText=styleChamp;
+    rech.setAttribute('aria-label','Mon équipe favorite régionale. Tape 3 lettres pour chercher ton club régional, ou choisis ta région ci-dessous.');
+    rech.autocomplete='off';
+    zoneUnique.appendChild(rech);
+    const propositions=document.createElement('div');propositions.className='choix-favori-propositions';
+    const aide=document.createElement('p');aide.className='muted choix-favori-aide';
+    aide.textContent='Ou choisis ta région dans les tuiles ci-dessous.';
+    l.appendChild(zoneUnique);p.appendChild(l);zone.appendChild(p);zone.appendChild(propositions);zone.appendChild(aide);
+    const proposerReg=()=>{
+     const q=normReg(rech.value);
+     propositions.innerHTML='';
+     if(q.length<3)return;
+     const afficher=()=>{
+      if(normReg(rech.value)!==q)return;
+      const idx=window.KAYA_VILLE_INDEX;if(!idx)return;
+      const si=idx.sports.indexOf(sportReg);if(si<0)return;
+      const vus=new Set();
+      const gentilesReg={'tourcoing':'tourquennois','marcq':'marcquois','lille':'lillois','dunkerque':'dunkerquois','valenciennes':'valenciennois','arras':'arrageois','amiens':'amienois','rouen':'rouennais','nantes':'nantais','bordeaux':'bordelais','toulouse':'toulousain','montpellier':'montpellierain','lyon':'lyonnais','marseille':'marseillais','nice':'nicois','rennes':'rennais','strasbourg':'strasbourgeois','dijon':'dijonnais','clermont':'clermontois','toulon':'toulonnais','perpignan':'perpignanais','bayonne':'bayonnais','pau':'palois','castres':'castrais','agen':'agenais','beziers':'biterrois','narbonne':'narbonnais','grenoble':'grenoblois','vannes':'vannetais','aurillac':'aurillacois','montauban':'montalbanais','dax':'dacquois','biarritz':'biarrot','bethune':'bethunois','compiegne':'compiegnois','laon':'laonnois','soissons':'soissonnais','boulogne':'boulonnais','calais':'calaisien','cambrai':'cambraisien','maubeuge':'maubeugeois'};
+      const requetesReg=[q];if(gentilesReg[q])requetesReg.push(gentilesReg[q]);
+      const correspondReg=nomBrut=>{const n=normReg(nomBrut);return requetesReg.some(r=>n.includes(r)||n.replace(/ /g,'').includes(r.replace(/ /g,''))||n.split(' ').map(m=>m.charAt(0)).join('').startsWith(r.replace(/ /g,'')))};
+      const rangReg=nomBrut=>{const n=normReg(nomBrut);return (n.startsWith(q)||n.split(' ').map(m=>m.charAt(0)).join('').startsWith(q.replace(/ /g,'')))?0:(n.split(' ').some(m=>m.startsWith(q))?1:2)};
+      const trouves=idx.clubs.filter(c=>{
+       if(c[1]!==si||c[4]!==0)return false;
+       const nom=normReg(c[0]);
+       if(!correspondReg(c[0])&&!(c[5]&&correspondReg(c[5])))return false;
+       const cle=nom+'|'+(idx.regions[c[3]]||'');
+       if(vus.has(cle))return false;vus.add(cle);return true;
+      });
+      trouves.sort((a,b)=>rangReg(a[0])-rangReg(b[0])
+       ||((idx.regions[a[3]]==='Hauts-de-France'||idx.regions[a[3]]==='Île-de-France')?0:1)-((idx.regions[b[3]]==='Hauts-de-France'||idx.regions[b[3]]==='Île-de-France')?0:1)
+       ||a[0].localeCompare(b[0],'fr'));
+      trouves.slice(0,12).forEach(c=>{
+       const region=idx.regions[c[3]]||'';
+       const lien=sportReg+'-regional.html#club='+encodeURIComponent(c[0])+'&type=regional'+(region?'&region='+encodeURIComponent(region):'');
+       const b=document.createElement('button');b.type='button';b.className='choix-favori-proposition';
+       b.innerHTML='<span class="logo-fav-slot"></span><b></b><br><span class="muted"></span>';
+       b.firstChild.dataset.logoClub=c[0];
+       b.querySelector('b').textContent=c[0];
+       b.querySelector('span.muted').textContent=(idx.niveaux[c[2]]||'Régional')+(region?' · '+region:'');
+       b.addEventListener('mousedown',e=>e.preventDefault());
+       b.addEventListener('click',()=>{location.href=lien;setTimeout(()=>location.reload(),50)});
+       propositions.appendChild(b);
+      });
+      if(!propositions.children.length){
+       const m=document.createElement('p');m.className='muted';
+       m.textContent='Aucun club régional trouvé pour « '+rech.value.trim()+' » dans ce sport.';
+       propositions.appendChild(m);
+      }
+     };
+     if(window.KAYA_VILLE_INDEX)afficher();
+     else{
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=142';sc.onload=afficher;document.head.appendChild(sc);
+     }
+    };
+    rech.addEventListener('input',proposerReg);
+    rech.addEventListener('keydown',e=>{if(e.key==='Escape'){propositions.innerHTML='';rech.blur()}});
    }
   }
 
@@ -1759,7 +1831,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=141';var s2=document.createElement('script');s2.src='logos-clubs.js?v=141';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=142';var s2=document.createElement('script');s2.src='logos-clubs.js?v=142';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1837,7 +1909,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=141';
+  var s=document.createElement('script');s.src='drapeaux.js?v=142';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
