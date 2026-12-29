@@ -184,7 +184,7 @@ nav.nav-sport{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;margin-t
 
 /* Boutons calendrier réduits + ⓘ à côté du bouton ou du titre (v84) */
 .calsaison,.caltout{padding:8px 14px;min-height:42px;font-size:.92rem;line-height:1.25;border-radius:999px}
-.calbtn{padding:6px 12px;min-height:36px;font-size:.88rem}
+.calbtn{padding:8px 12px;min-height:44px;font-size:.9rem;white-space:normal;line-height:1.25}
 .calzone{margin:2px 0 8px}
 .card p:has(>.calsaison),.card p:has(>.caltout){margin:8px 0}
 .info-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
