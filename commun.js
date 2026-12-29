@@ -937,8 +937,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=162">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=162#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=163">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=163#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1339,7 +1339,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=162';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=163';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1458,7 +1458,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=162';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=163';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1689,7 +1689,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=162" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=163" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe" open><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -1880,6 +1880,14 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  }
  function poser(){
   var coords=window.KAYA_COORDS||{};
+  /* Pastille initiales inutile quand un logo ou un drapeau est deja la,
+     et jamais sur une valeur generique (Nord/Sud...) : Ben, 29 dec. 2026. */
+  document.querySelectorAll('.initiales-club').forEach(function(p){
+   var cellule=p.closest('td,li');
+   if(!cellule)return;
+   var texteCellule=cellule.textContent.trim().replace(/\s+/g,' ');
+   if(cellule.querySelector('img.logo-club,img.drapeau-pays')||/^(nord|sud|est|ouest)$/i.test(texteCellule))p.remove();
+  });
   remplirEncarts();
   remplirSlots();
   document.querySelectorAll((fichier==='f1'||fichier==='motogp')?'td,li,.row > span:first-child':'td,li').forEach(function(el){
@@ -1894,8 +1902,21 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    /* Initiales seulement sur la cellule du nom (lettres), jamais sur
       les cellules chiffres de la ligne favorite (rang, J, V-N-D, Pts) :
       sinon chaque nombre etait double d'une bulle orange (Ben, 29 dec.). */
-   var estNom=/[A-Za-z\u00C0-\u00FF]{2,}/.test(texte);
-   var estFavori=estNom&&el.tagName==='TD'&&el.parentElement&&el.parentElement.classList.contains('hl');
+   var estNom=/[A-Za-z\u00C0-\u00FF]{2,}/.test(texte)&&!/^(nord|sud|est|ouest|domicile|exterieur|extérieur)$/i.test(texte);
+   /* Initiales seulement sur la premiere cellule nom de la ligne favorite,
+      pas sur les autres cellules texte (hemisphere, ville...) ; et pas si
+      un drapeau de pays va etre pose (selection nationale). */
+   var premiereCelluleNom=false;
+   if(estNom&&el.tagName==='TD'&&el.parentElement){
+    var cellules=el.parentElement.querySelectorAll('td');
+    for(var ci=0;ci<cellules.length;ci++){
+     var tc=cellules[ci].textContent.trim().replace(/\s+/g,' ');
+     if(/[A-Za-z\u00C0-\u00FF]{2,}/.test(tc)&&!/^(nord|sud|est|ouest|domicile|exterieur|extérieur)$/i.test(tc)){premiereCelluleNom=(cellules[ci]===el);break}
+    }
+   }
+   var estPays=false;
+   if(window.KAYA_DRAPEAUX){var nomsPays=Object.keys(window.KAYA_DRAPEAUX);for(var pi=0;pi<nomsPays.length;pi++){if(normC(nomsPays[pi])===normC(texte)){estPays=true;break}}}
+   var estFavori=estNom&&premiereCelluleNom&&!estPays&&el.parentElement.classList.contains('hl');
    if(!c&&!logo&&!estFavori&&!stadeConnu(texte))return;
    /* Logo (ou initiales pour la ligne favorite) pose meme si les
       coordonnees sont arrivees avant le fichier des logos. */
@@ -1912,7 +1933,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=162';var s2=document.createElement('script');s2.src='logos-clubs.js?v=162';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=163';var s2=document.createElement('script');s2.src='logos-clubs.js?v=163';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1949,6 +1970,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var entree=table()[normD(texte)];
   if(!entree)return;
   el.dataset.drapeauPose='1';
+  var pastille=el.querySelector('.initiales-club');if(pastille)pastille.remove(); /* drapeau present : pastille initiales inutile (Ben, 29 dec. 2026) */
   el.insertBefore(imgDrapeau(entree.code,entree.nom),el.firstChild);
  }
  function poserMatch(el){
@@ -1990,7 +2012,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=162';
+  var s=document.createElement('script');s.src='drapeaux.js?v=163';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2233,7 +2255,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    var grille=document.getElementById('sports');
    if(!grille||!grille.parentNode)return;
    var p=document.createElement('p');
-   p.innerHTML='<a class="btn-archives" style="display:flex;justify-content:center;width:100%;font-size:1.05rem" href="archives.html?v=162">🗄️ Archives par sport</a>';
+   p.innerHTML='<a class="btn-archives" style="display:flex;justify-content:center;width:100%;font-size:1.05rem" href="archives.html?v=163">🗄️ Archives par sport</a>';
    grille.parentNode.insertBefore(p,grille);
    return;
   }
@@ -2242,7 +2264,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href='archives.html?v=162#'+id;
+  a.href='archives.html?v=163#'+id;
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
