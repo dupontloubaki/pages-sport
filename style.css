@@ -561,3 +561,27 @@ section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
 .coordonnees-club>summary::-webkit-details-marker,.bloc-detail>summary::-webkit-details-marker{display:none}
 .coordonnees-club[open]>summary,.bloc-detail[open]>summary{background:#ea580c;color:#fff}
 td .coordonnees-club>summary,li .coordonnees-club>summary{min-height:48px}
+
+/* Bouton Coordonnees sur la meme ligne que le nom de l'equipe
+   (Ben, 29 dec. 2026, 15 h 06) : nom a gauche tronque proprement
+   si besoin, bouton compact a droite zone tactile 48 px, libelles
+   « Coordonnees ▾ » / « Reduire les coordonnees ▴ », fond orange
+   plein ouvert, contenu deploye en pleine largeur sous la ligne.
+   Vrai classements, encart favori, lignes compactes, recherche
+   accueil. Mobile d'abord, visuel colore conserve, aucun pari. */
+.ligne-nom-coords{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.ligne-nom-coords>.nom-equipe-coords{order:1;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ligne-nom-coords>img.logo-club,.ligne-nom-coords>img.drapeau-pays,.ligne-nom-coords>.drapeau-neutre,.ligne-nom-coords>.initiales-club,.ligne-nom-coords>.logo-fav-slot{order:0;flex:0 0 auto}
+.ligne-nom-coords>.encart-fav-coords{display:contents}
+.ligne-nom-coords details.coordonnees-club{display:contents}
+.ligne-nom-coords details.coordonnees-club>summary{order:2;flex:0 0 auto;margin-left:auto;min-height:48px;padding:6px 10px;font-size:.9rem;line-height:1.15;white-space:nowrap;touch-action:manipulation}
+.ligne-nom-coords details.coordonnees-club>.coords-contenu{order:3;flex:1 1 100%;min-width:0;box-sizing:border-box;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:6px 12px;margin:2px 0 4px}
+.ligne-nom-coords>.resultat-club{order:1;flex:1 1 auto;min-width:0;width:auto}
+.resultat-ville>.ligne-nom-coords{align-items:flex-start}
+.resultat-ville>.ligne-nom-coords details.coordonnees-club>summary{margin-top:2px}
+.encart-fav-nom.ligne-nom-coords{flex-wrap:wrap}
+td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
+@media(max-width:600px){
+ .ligne-nom-coords{gap:5px 6px}
+ .ligne-nom-coords details.coordonnees-club>summary{padding:6px 8px;font-size:.85rem}
+}
