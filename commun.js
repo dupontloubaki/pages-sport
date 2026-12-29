@@ -1033,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=129">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=129#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=130">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=130#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1670,4 +1670,50 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',placerBoutonsEnHaut);
  else placerBoutonsEnHaut();
  window.addEventListener('load',placerBoutonsEnHaut);
+})();
+
+/* Coordonnées des clubs sur les pages sport (Ben, 29 déc. 2026) : le fichier
+   coordonnees-clubs.js est chargé après l'affichage, puis chaque ligne de
+   tableau / élément de liste dont le texte est exactement le nom d'un club
+   relevé reçoit un dépliable « Coordonnées » (adresse, téléphone à toucher
+   pour appeler, e-mail, président, site officiel). Aucun club sans relevé
+   n'est modifié sur ces pages ; la recherche par ville dit « non relevées ». */
+(function(){
+ var fichier=(location.pathname.split('/').pop()||'').replace(/-regional\.html$/,'').replace(/\.html$/,'');
+ if(!fichier||fichier==='index'||fichier==='direct'||fichier.indexOf('coupe')===0||fichier.indexOf('jeux')===0)return;
+ function normC(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+ function escC(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function htmlC(c){
+  var h='<details class="coordonnees-club"><summary>Coordonnées</summary>';
+  if(c.a)h+='<p>📍 '+escC(c.a)+'</p>';
+  if(c.t)h+='<p><a class="tel-club" href="tel:'+escC(c.th)+'">☎️ Appeler le '+escC(c.t)+'</a></p>';
+  if(c.m)h+='<p><a class="mail-club" href="mailto:'+escC(c.m)+'">✉️ '+escC(c.m)+'</a></p>';
+  h+='<p>👤 '+(c.p?escC(c.p):'Président non relevé')+'</p>';
+  if(c.s)h+='<p><a class="site-club" href="'+escC(c.s)+'" target="_blank" rel="noopener">🌐 Site officiel du club</a></p>';
+  return h+'</details>';
+ }
+ function poser(){
+  var coords=window.KAYA_COORDS;if(!coords)return;
+  document.querySelectorAll('td,li').forEach(function(el){
+   if(el.dataset.coordsPosees)return;
+   if(el.querySelector('details.coordonnees-club'))return;
+   var texte=(el.childNodes.length&&el.children.length===0)?el.textContent.trim():'';
+   if(!texte||texte.length>80)return;
+   var c=coords[fichier+'|'+normC(texte)];
+   if(!c)return;
+   el.dataset.coordsPosees='1';
+   el.insertAdjacentHTML('beforeend',htmlC(c));
+  });
+ }
+ var minuteur=null;
+ function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
+ function charger(){
+  if(window.KAYA_COORDS){poser();return}
+  var s=document.createElement('script');
+  s.src='coordonnees-clubs.js?v=130';
+  s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
+  document.head.appendChild(s);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',charger);
+ else charger();
 })();

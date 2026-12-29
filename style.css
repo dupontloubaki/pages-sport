@@ -298,3 +298,13 @@ html,body{overflow-x:clip}
 .recherche-accueil input[type="search"]{width:100%;box-sizing:border-box;min-height:52px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:12px;font-size:1.05rem}
 .recherche-accueil .resultat-club{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:52px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:10px 12px;font-size:1rem;text-decoration:none;overflow-wrap:break-word}
 .recherche-accueil .resultat-club:active,.recherche-accueil .resultat-club:focus{border-color:#f2762e}
+
+/* Coordonnées des clubs (Ben, 29 déc. 2026) : dépliable, numéro bien visible et touchable */
+.resultat-ville{margin:6px 0}
+.coordonnees-club{margin:4px 0 8px;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:6px 12px}
+.coordonnees-club summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:#fdbA74;color:#fdba74}
+.coordonnees-club p{margin:6px 0;overflow-wrap:break-word}
+.coordonnees-club .tel-club{display:flex;align-items:center;min-height:56px;padding:8px 14px;background:#14532d;color:#fff;border-radius:10px;font-size:1.15rem;font-weight:800;text-decoration:none;overflow-wrap:break-word}
+.coordonnees-club .mail-club{display:flex;align-items:center;min-height:52px;padding:8px 14px;background:#1e3a5f;color:#fff;border-radius:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.coordonnees-club .site-club{display:inline-flex;align-items:center;min-height:48px;color:#93c5fd}
+td .coordonnees-club{margin-top:6px;text-align:left}
