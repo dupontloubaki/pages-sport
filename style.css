@@ -472,3 +472,11 @@ section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
 .encart-favori .calsaison,.encart-favori .caltout{min-height:42px}
 @media(max-width:600px){.bloc-prochains,.bloc-derniers{padding:9px 10px}.calzone .calbtn,.calzone .billetbtn{font-size:.86rem;padding:6px 10px}}
 
+
+/* Archives en un tap depuis l'accueil (Ben, 29 dec. 2026, 12 h 22 :
+   « pour les archives je dois cliquer 3 fois »). Chaque tuile sport de
+   l'accueil porte son lien direct vers la section archives du sport. */
+.grille-sports .sportcard{display:flex;flex-direction:column}
+.grille-sports .sportcard a.btn{flex:1 1 auto;height:auto}
+.archives-direct{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:8px 4px;border-radius:12px;background:#7c3aed;color:#fff!important;font-weight:800;font-size:.85rem;line-height:1.15;text-align:center;text-decoration:none;box-sizing:border-box;overflow-wrap:break-word}
+.archives-direct:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
