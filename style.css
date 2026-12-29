@@ -480,3 +480,10 @@ section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
 .grille-sports .sportcard a.btn{flex:1 1 auto;height:auto}
 .archives-direct{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:6px;padding:8px 4px;border-radius:12px;background:#7c3aed;color:#fff!important;font-weight:800;font-size:.85rem;line-height:1.15;text-align:center;text-decoration:none;box-sizing:border-box;overflow-wrap:break-word}
 .archives-direct:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+
+/* Tap archives garanti (Ben, 29 dec. 2026) : l'icone ne capte pas le
+   tap, tout le bouton/lien recoit le toucher, zone tactile large. */
+.btn-archives,.archives-direct,.archives-tuile{touch-action:manipulation;-webkit-tap-highlight-color:rgba(124,58,237,.35)}
+.btn-archives{min-height:48px}
+.archives-direct{min-height:48px}
+.archives-tuile-emoji{pointer-events:none}
