@@ -444,3 +444,31 @@ details.bloc-detail>summary{cursor:pointer;font-weight:700;color:#fbbf24;padding
 .archives-jo{display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem}
 .archives-retour-haut{margin:0 0 10px}
 .archives-sport[hidden],#liste-archives[hidden]{display:none!important}
+
+/* Prochains / derniers bien distincts + calendrier compact
+   (Ben, 29 dec. 2026, capture Bleus basket) : prochains en bleu avec
+   icone avance rapide, derniers resultats en violet avec drapeau
+   d'arrivee, ordre constant prochains d'abord puis derniers. */
+.bloc-prochains,.bloc-derniers{border-radius:12px;padding:10px 12px;margin:12px 0;box-sizing:border-box}
+.bloc-prochains{background:linear-gradient(180deg,rgba(14,116,144,.34),rgba(8,47,73,.42));border:2px solid #38bdf8}
+.bloc-derniers{background:linear-gradient(180deg,rgba(76,29,149,.30),rgba(46,16,101,.38));border:2px solid #a78bfa}
+section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
+.titre-prochains,.titre-derniers{display:flex;align-items:center;gap:8px;font-weight:800;line-height:1.25;margin:0 0 7px!important}
+.titre-prochains{color:#7dd3fc}.titre-derniers{color:#c4b5fd}
+.titre-prochains:not(.sans-icone-bloc)::before{content:"⏭️";flex:0 0 auto}
+.titre-derniers:not(.sans-icone-bloc)::before{content:"🏁";flex:0 0 auto}
+.bloc-prochains .row,.bloc-derniers .row{border-bottom-color:rgba(255,255,255,.16)}
+.bloc-prochains .row:last-child,.bloc-derniers .row:last-child{border-bottom:0}
+.bloc-prochains .favrow{background:rgba(8,47,73,.78);border-color:#38bdf8}
+.bloc-derniers .favrow{background:rgba(46,16,101,.72);border-color:#a78bfa}
+.bloc-prochains .muted,.bloc-derniers .muted{color:#cbd5e1}
+.encart-favori .bloc-prochains,.encart-favori .bloc-derniers,.card.fav .bloc-prochains,.card.fav .bloc-derniers{margin:10px 0}
+/* Bouton calendrier individuel compact, colle au match date au-dessus ;
+   les boutons globaux gardent leur libelle detaille. */
+.calzone{margin:3px 0 8px;gap:6px}
+.calzone .calbtn{flex:0 1 auto;width:auto;max-width:100%;min-height:40px;padding:6px 12px;font-size:.88rem;line-height:1.2;border-radius:999px;white-space:normal;overflow-wrap:break-word}
+.calzone .billetbtn{flex:0 1 auto;min-height:40px;padding:6px 12px;font-size:.88rem;line-height:1.2;border-radius:999px}
+.calsaison,.caltout{min-height:40px;padding:7px 12px;font-size:.9rem;line-height:1.22}
+.encart-favori .calsaison,.encart-favori .caltout{min-height:42px}
+@media(max-width:600px){.bloc-prochains,.bloc-derniers{padding:9px 10px}.calzone .calbtn,.calzone .billetbtn{font-size:.86rem;padding:6px 10px}}
+

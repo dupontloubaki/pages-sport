@@ -280,8 +280,11 @@ function calBouton(ev,billet){
  window.__calEvenements[ev.uid]=ev;
  /* Libellé exact (Ben, 29 déc. 2026) : un événement en journée entière dit
     s'il n'ajoute que le début d'un tournoi, avec la date et le compte. */
+ /* Bouton individuel colle au match date : libelle court (Ben, 29 dec.
+    2026, bouton trop gros). Le detail reste sur les boutons globaux et
+    sur l'ajout du seul debut d'un tournoi, qui n'est pas un match. */
  let libelle='📅 Ajouter à mon calendrier';
- if(ev.jourEntier)libelle='📅 Ajouter à mon calendrier : '+(ev.debutSeul?'le début, ':'')+ev.titre+' (1 événement, '+fmtISO(ev.jourEntier)+')';
+ if(ev.jourEntier&&ev.debutSeul)libelle='📅 Ajouter à mon calendrier : le début, '+ev.titre+' (1 événement, '+fmtISO(ev.jourEntier)+')';
  return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">'+esc(libelle)+'</button>'+(billet?'<a class="billetbtn" href="'+esc(billet)+'" target="_blank" rel="noopener">🎟️ Billetterie</a>':'')+'</div>'}
 /* Bouton individuel : télécharge le .ics de ce seul événement.
    (calUn manquait : les boutons individuels ne faisaient rien, corrigé
@@ -937,8 +940,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=163">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=163#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=164">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=164#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1339,7 +1342,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=163';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=164';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1458,7 +1461,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=163';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=164';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1689,7 +1692,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=163" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=164" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe" open><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -1933,7 +1936,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=163';var s2=document.createElement('script');s2.src='logos-clubs.js?v=163';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=164';var s2=document.createElement('script');s2.src='logos-clubs.js?v=164';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2012,7 +2015,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=163';
+  var s=document.createElement('script');s.src='drapeaux.js?v=164';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2255,7 +2258,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    var grille=document.getElementById('sports');
    if(!grille||!grille.parentNode)return;
    var p=document.createElement('p');
-   p.innerHTML='<a class="btn-archives" style="display:flex;justify-content:center;width:100%;font-size:1.05rem" href="archives.html?v=163">🗄️ Archives par sport</a>';
+   p.innerHTML='<a class="btn-archives" style="display:flex;justify-content:center;width:100%;font-size:1.05rem" href="archives.html?v=164">🗄️ Archives par sport</a>';
    grille.parentNode.insertBefore(p,grille);
    return;
   }
@@ -2264,7 +2267,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href='archives.html?v=163#'+id;
+  a.href='archives.html?v=164#'+id;
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
@@ -2273,3 +2276,90 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  else poser();
  window.addEventListener('load',poser);
 })();
+
+/* Prochains / derniers bien distincts (Ben, 29 dec. 2026, capture Bleus
+   basket) : deux blocs visuellement differents partout, fonds et icones
+   distincts, titres marques, ordre constant prochains d'abord puis
+   derniers resultats. Vocabulaire conserve : matchs, combats, courses,
+   epreuves, Grand Prix. Les scores et badges VICTOIRE/DEFAITE/NUL des
+   resultats, la chaine et le bouton calendrier des prochains restent. */
+(function(){
+ function normBloc(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+ function typeTitre(texte){
+  var t=normBloc(texte).replace(/^[^\p{L}\p{N}]+/u,'');
+  if(/passes|archives/.test(t))return null;
+  if(/^(prochain|prochaine|prochains|prochaines)\b/.test(t)||/· prochains?\b/.test(t)||/^calendrier 2027\b/.test(t)||/calendrier complet des journees restantes/.test(t))return 'prochains';
+  if(/^(dernier|derniere|derniers|dernieres)\b/.test(t)||/resultats recents/.test(t)||/^tous les resultats\b/.test(t)||/^resultats 2026\b/.test(t)||/^en direct et resultats\b/.test(t))return 'derniers';
+  return null;
+ }
+ function estTitre(el){return el&&(el.tagName==='H2'||el.tagName==='H3'||el.classList.contains('encart-fav-titre'))}
+ function marquer(titre,type){
+  titre.classList.add(type==='prochains'?'titre-prochains':'titre-derniers');
+  if(/^\s*(⏭️|🏁)/.test(titre.textContent||''))titre.classList.add('sans-icone-bloc');
+ }
+ function blocPour(titre,type){
+  var parent=titre.parentElement;if(!parent)return null;
+  if(parent.classList.contains('bloc-prochains')||parent.classList.contains('bloc-derniers')){marquer(titre,type);return parent}
+  /* Carte dont le titre principal dit prochains/derniers : toute la carte. */
+  if(titre.tagName==='H2'&&parent.tagName==='SECTION'&&parent.classList.contains('card')){
+   var internes=[].slice.call(parent.querySelectorAll(':scope > h3, :scope > p.encart-fav-titre'));
+   var oppose=internes.some(function(h){var x=typeTitre(h.textContent);return x&&x!==type});
+   if(!oppose){parent.classList.add(type==='prochains'?'bloc-prochains':'bloc-derniers');marquer(titre,type);return parent}
+  }
+  /* Sinon : envelopper le titre et ce qui le suit jusqu'au titre suivant. */
+  var bloc=document.createElement('div');
+  bloc.className=type==='prochains'?'bloc-prochains':'bloc-derniers';
+  parent.insertBefore(bloc,titre);
+  var noeud=titre;
+  while(noeud){
+   var suivant=noeud.nextSibling;
+   bloc.appendChild(noeud);
+   if(!suivant)break;
+   if(suivant.nodeType===1&&(estTitre(suivant)||suivant.tagName==='SECTION'||suivant.classList.contains('bloc-prochains')||suivant.classList.contains('bloc-derniers')))break;
+   noeud=suivant;
+  }
+  marquer(titre,type);
+  return bloc;
+ }
+ function ordonner(racine){
+  /* Paires voisines seulement : prochains juste avant derniers, sans
+     casser l'appariement quand plusieurs competitions se suivent. */
+  var blocs=[].slice.call(racine.querySelectorAll('.bloc-derniers'));
+  blocs.forEach(function(dernier){
+   var parent=dernier.parentElement;if(!parent)return;
+   var noeud=dernier.nextElementSibling,saute=0;
+   while(noeud&&saute<3&&!noeud.classList.contains('bloc-prochains')&&
+     (noeud.classList.contains('info-ligne')||(noeud.tagName==='P'&&noeud.classList.contains('muted')))){
+    noeud=noeud.nextElementSibling;saute++;
+   }
+   if(noeud&&noeud.classList.contains('bloc-prochains')&&noeud.parentElement===parent)
+    parent.insertBefore(noeud,dernier);
+  });
+ }
+ var enCours=false;
+ function appliquer(racine){
+  if(enCours||!racine||!racine.querySelectorAll)return;
+  enCours=true;
+  try{
+   var titres=[].slice.call(racine.querySelectorAll('h2,h3,p.encart-fav-titre'));
+   titres.forEach(function(titre){
+    if(titre.closest('.tournois-ordre,.vue-passes,.archives-sport,nav,summary'))return;
+    var type=typeTitre(titre.textContent);if(!type)return;
+    blocPour(titre,type);
+   });
+   ordonner(racine);
+  }finally{enCours=false}
+ }
+ function demarrer(){
+  appliquer(document.body);
+  var minuteur=null;
+  new MutationObserver(function(){
+   if(enCours)return;
+   clearTimeout(minuteur);
+   minuteur=setTimeout(function(){appliquer(document.body)},60);
+  }).observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);
+ else demarrer();
+})();
+

@@ -46,24 +46,24 @@ function rendFrance(){
  var h='<p class="muted">Bleus et Bleues, données relevées le <b>26 décembre 2026</b>.</p>';
  h+=section('🇫🇷 Les Bleus — qualifications Coupe du monde 2027',
   '<p>Les Bleus sont <b>officiellement qualifiés pour la Coupe du monde 2027 au Qatar</b> (27 août – 12 septembre 2027).</p>'+
-  '<h3>Derniers résultats</h3>'+
-  ligneRegional(['2026-11-27','Estonie',73,'France',81],'France','Qualifications Coupe du monde 2027',120)+
-  ligneRegional(['2026-11-30','France',130,'Suède',126],'France','Qualifications Coupe du monde 2027',120)+
   '<h3>Prochains matchs</h3>'+
   ligneRegional(['2027-02-25','Slovénie',null,'France',null],'France','Qualifications Coupe du monde 2027',120)+
   ligneRegional(['2027-02-28','France',null,'Estonie',null],'France','Qualifications Coupe du monde 2027',120)+
-  '<p class="muted">France – Estonie à Strasbourg. 📺 beIN SPORTS</p>');
+  '<p class="muted">France – Estonie à Strasbourg. 📺 beIN SPORTS</p>'+
+  '<h3>Derniers résultats</h3>'+
+  ligneRegional(['2026-11-27','Estonie',73,'France',81],'France','Qualifications Coupe du monde 2027',120)+
+  ligneRegional(['2026-11-30','France',130,'Suède',126],'France','Qualifications Coupe du monde 2027',120));
  h+=section('🇫🇷 Les Bleues — qualifications EuroBasket 2027',
   '<p>Trois victoires en trois matchs, en tête du groupe M. EuroBasket féminin du 16 au 27 juin 2027 en Belgique, Finlande, Lituanie et Suède.</p>'+
-  '<h3>Derniers résultats</h3>'+
-  ligneRegional(['2026-11-11','France',104,'Grande-Bretagne',57],'France','Qualifications EuroBasket 2027',120)+
-  ligneRegional(['2026-11-14','Luxembourg',49,'France',100],'France','Qualifications EuroBasket 2027',120)+
-  ligneRegional(['2026-11-17','Ukraine',60,'France',108],'France','Qualifications EuroBasket 2027',120)+
   '<h3>Prochains matchs</h3>'+
   ligneRegional(['2027-02-10','Grande-Bretagne',null,'France',null],'France','Qualifications EuroBasket 2027',120)+
   ligneRegional(['2027-02-13','France',null,'Luxembourg',null,'21h00'],'France','Qualifications EuroBasket 2027',120)+
   ligneRegional(['2027-02-16','France',null,'Ukraine',null,'21h00'],'France','Qualifications EuroBasket 2027',120)+
-  '<p class="muted">📺 beIN SPORTS</p>');
+  '<p class="muted">📺 beIN SPORTS</p>'+
+  '<h3>Derniers résultats</h3>'+
+  ligneRegional(['2026-11-11','France',104,'Grande-Bretagne',57],'France','Qualifications EuroBasket 2027',120)+
+  ligneRegional(['2026-11-14','Luxembourg',49,'France',100],'France','Qualifications EuroBasket 2027',120)+
+  ligneRegional(['2026-11-17','Ukraine',60,'France',108],'France','Qualifications EuroBasket 2027',120));
  h+='<p class="muted">Sources : FFBB, Équipe de France, Le Figaro, relevées le 26 décembre 2026. '+
     'Heures non encore annoncées pour les matchs sans horaire : événement en journée entière.</p>';
  $('zone-france').innerHTML=h;
