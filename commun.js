@@ -557,7 +557,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    initRegional({zone:zoneId,data:detail,favCle:'fav-'+sport+'-'+calSlug(nom),favDefaut:detail.favDefaut,titre:nom+' · '+(sport==='foot'?'Foot':sport==='nba'?'Basket':'Rugby'),dureeMin:120});
    return sec;
   }
-  h+='<p class="muted">Classements, résultats et prochains matchs détaillés pas encore relevés pour cette région dans les données du 27 décembre 2026 : aucun faux classement affiché. Hauts-de-France et Île-de-France sont complets ; les autres régions seront relevées sport par sport.</p>';
+  h+='<p class="muted">'+(['boxe.html','mma.html','lutte.html','arts-martiaux.html'].includes(fichier)?'Championnats, résultats et prochains combats détaillés pas encore relevés pour cette région':'Classements, résultats et prochains matchs détaillés pas encore relevés pour cette région')+' dans les données du 27 décembre 2026 : aucun faux classement affiché. Hauts-de-France et Île-de-France sont complets ; les autres régions seront relevées sport par sport.</p>';
   sec.innerHTML=h;sec.hidden=true;cont.regional.appendChild(sec);return sec;
  }
  function toutesLesRegions(){
@@ -612,7 +612,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(cfg.sansRegional)return;
   const regs=toutesLesRegions();if(!regs.length)return;
   tuilesRegions=document.createElement('div');tuilesRegions.className='tuiles-regions';
-  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">Cherche une équipe <b>régionale</b> par sa ville, ou choisis ta région dans les tuiles ci-dessous pour voir ses équipes, ses classements, ses résultats et ses prochains matchs. Les équipes nationales sont dans l\'onglet 🇫🇷 National, jamais ici.</p><p><label>Rechercher une équipe régionale par sa ville<br><input type="search" class="recherche-ville" placeholder="Ex. Roubaix, Tourcoing… (régional uniquement)" autocomplete="off" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p><div class="resultats-ville" aria-live="polite"></div>';
+  const combatRegional=['boxe.html','mma.html','lutte.html','arts-martiaux.html'].includes(fichier);
+  tuilesRegions.innerHTML='<h2 class="titre-regions">⭐ Régional</h2><p class="muted">'+(combatRegional?'Cherche un club <b>régional</b> par sa ville, ou choisis ta région dans les tuiles ci-dessous pour voir ses clubs, ses championnats, ses résultats et ses prochains combats. Les niveaux nationaux sont dans l\'onglet 🇫🇷 National, jamais ici.':'Cherche une équipe <b>régionale</b> par sa ville, ou choisis ta région dans les tuiles ci-dessous pour voir ses équipes, ses classements, ses résultats et ses prochains matchs. Les équipes nationales sont dans l\'onglet 🇫🇷 National, jamais ici.')+'</p><p><label>Rechercher une équipe régionale par sa ville<br><input type="search" class="recherche-ville" placeholder="Ex. Roubaix, Tourcoing… (régional uniquement)" autocomplete="off" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p><div class="resultats-ville" aria-live="polite"></div>';
   const grille=document.createElement('div');grille.className='grille-regions';
   regs.forEach((r,i)=>{
    const b=document.createElement('button');b.type='button';b.className='tuile-region';b.dataset.region=i;
@@ -628,7 +629,7 @@ document.addEventListener('DOMContentLoaded',()=>{
      La ville est déduite du nom du club dans les données relevées :
      aucune équipe inventée. */
   const sportVille=fichier.replace('-regional.html','').replace('.html','');
-  const NOM_SPORT_VILLE={rugby:'Rugby',foot:'Foot',nba:'Basket',tennis:'Tennis',volley:'Volley',handball:'Handball',cyclisme:'Cyclisme','water-polo':'Water-polo',boxe:'Boxe',mma:'MMA',athletisme:'Athlétisme',lutte:'Lutte'};
+  const NOM_SPORT_VILLE={rugby:'Rugby',foot:'Foot',nba:'Basket',tennis:'Tennis',volley:'Volley',handball:'Handball',cyclisme:'Cyclisme','water-polo':'Water-polo',boxe:'Boxe',mma:'MMA',athletisme:'Athlétisme',lutte:'Lutte','arts-martiaux':'Arts martiaux'};
   const normVille=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
   const ALIAS_VILLE={'tourcoing':['tourquennois'],'marcq':['marcquois'],'marcq en baroeul':['marcquois','marcq'],'lille':['lillois'],'dunkerque':['dunkerquois'],'valenciennes':['valenciennois'],'arras':['arrageois'],'amiens':['amienois'],'rouen':['rouennais'],'nantes':['nantais'],'bordeaux':['bordelais'],'toulouse':['toulousain'],'montpellier':['montpellierain'],'lyon':['lyonnais'],'marseille':['marseillais'],'nice':['nicois'],'rennes':['rennais'],'strasbourg':['strasbourgeois'],'dijon':['dijonnais'],'clermont':['clermontois'],'toulon':['toulonnais'],'perpignan':['perpignanais'],'bayonne':['bayonnais'],'pau':['palois'],'la rochelle':['rochelais'],'castres':['castrais'],'brive':['briviste'],'agen':['agenais'],'beziers':['biterrois'],'narbonne':['narbonnais'],'grenoble':['grenoblois'],'vannes':['vannetais'],'aurillac':['aurillacois'],'montauban':['montalbanais'],'dax':['dacquois'],'biarritz':['biarrot'],'chambery':['chamberien'],'saint etienne':['stephanois'],'bethune':['bethunois'],'compiegne':['compiegnois'],'laon':['laonnois'],'soissons':['soissonnais'],'boulogne':['boulonnais'],'calais':['calaisien'],'cambrai':['cambraisien'],'maubeuge':['maubeugeois'],'saint omer':['audomarois'],'arras':['arrageois']};
   const HDF_IDF_VILLE={
@@ -773,7 +774,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(!contNat)return;
   const sport=fichier.replace('-regional.html','').replace('.html','');
   const NOM={rugby:'Rugby',foot:'Foot',nba:'Basket',tennis:'Tennis',volley:'Volley',handball:'Handball',cyclisme:'Cyclisme','water-polo':'Water-polo',boxe:'Boxe',mma:'MMA',athletisme:'Athlétisme',lutte:'Lutte'}[sport]||sport;
-  const EX={rugby:'Toulouse',foot:'Lille',nba:'Gravelines',tennis:'Paris',volley:'Tourcoing',handball:'Nantes',cyclisme:'Paris','water-polo':'Douai',boxe:'Paris',mma:'Paris',athletisme:'Liévin',lutte:'Tourcoing'}[sport]||'Paris';
+  const EX={rugby:'Toulouse',foot:'Lille',nba:'Gravelines',tennis:'Paris',volley:'Tourcoing',handball:'Nantes',cyclisme:'Paris','water-polo':'Douai',boxe:'Paris',mma:'Paris',athletisme:'Liévin',lutte:'Tourcoing','arts-martiaux':'Tourcoing'}[sport]||'Paris';
   const sec=document.createElement('section');sec.className='card recherche-national';
   sec.innerHTML='<h2>🇫🇷 National · '+esc(NOM)+'</h2><p class="muted">Cherche une équipe <b>nationale</b> par sa ville : uniquement les équipes nationales de ce sport, jamais les régionales (onglet ⭐ Régional).</p><p><label>Rechercher une équipe nationale par sa ville<br><input type="search" class="recherche-ville-national" placeholder="Ex. '+esc(EX)+'… (national uniquement)" autocomplete="off" style="width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:11px 12px;font-size:1rem"></label></p><div class="resultats-ville-national" aria-live="polite"></div>';
   const barSous=contNat.querySelector('.arena-sous');
@@ -1032,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=127">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=127#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=128">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=128#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1104,6 +1105,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  'boxe.html':{prochain:['🥊 Boxe · prochains combats','Serrano – Cruz le 3 janvier 2027, unification Zayas – Baraou le 31 janvier 2027 · Programme ci-dessous.'],passes:[['Boxe · résultats de décembre 2026','Cédric Doumbé bat Jake Paul par KO au 6e round le 24 décembre 2026 à Dubaï · Chantelle Cameron bat Mikaela Mayer · Skye Nicolson bat Narymane Benloucif-Berche.']]},
  'mma.html':{prochain:['🥋 MMA · Hexagone MMA 50','8 janvier 2027 à Paris, Lapilus – Kobakhidze · 📺 RMC Sport · ARES 47 le 16 janvier 2027 à Marseille · Programme ci-dessous.'],passes:[['MMA · soirées de décembre 2026','UFC 335 et UFC Riyad en décembre 2026 · Détail des combats non relevé dans Kaya Sports.']]},
  'lutte.html':{prochain:['🤼 Championnats de France seniors 2027','23 et 24 janvier 2027 à Besançon, lutte libre, gréco-romaine et féminine · Finales samedi 17 h et dimanche 16 h · 📺 Sport en France · Programme ci-dessous.'],passes:[['Lutte · championnats de France par équipes 2026','Sotteville-lès-Rouen conserve le titre D1 le 20 décembre 2026 à Paris, 27-26 contre Maizières-lès-Metz · Tourcoing 5e de D1 · Reims gagne la D2.'],['Lutte · Mondiaux 2026 et Europe 2026','Mondiaux d’Astana : France sans médaille, Rakhim Magamadov 9e · Europe de Tirana : or Ibrahim Ghanem, bronze Kendra Dacher et Zelimkhan Khadjiev.']]},
+ 'arts-martiaux.html':{prochain:['🥋 Arts martiaux · prochains combats et championnats','Karaté, championnats de France seniors combat les 16 et 17 janvier 2027 à Villebon-sur-Yvette · Jiu-jitsu brésilien, Europe IBJJF du 13 au 23 janvier 2027 · Neuf sous-dossiers ci-dessous : judo, karaté, taekwondo, jiu-jitsu brésilien, aïkido, kung-fu / wushu, krav maga, sambo, capoeira.'],passes:[['Arts martiaux · résultats 2026','Judo, Mondiaux de Bakou : 4 médailles françaises · Karaté, Euro de Francfort : 7 médailles · Taekwondo, Euro de Munich : argent Cyrian Ravet · Sambo, Mondiaux de Tachkent : bronze Marvin Delienne · Détail discipline par discipline ci-dessous.']]},
  'athletisme.html':{prochain:['🏃 Athlétisme · grands rendez-vous 2027','Liévin, Paris indoor, championnats de France en salle, Europe en salle à Valence du 4 au 7 mars 2027, Diamond League Paris, France Elite, Mondiaux à Pékin · Boutons calendrier ci-dessous.'],passes:[['Athlétisme · records','Records du monde et de France, hommes et femmes, pour 24 épreuves, par discipline ci-dessous.']]},
  'coupe-du-monde.html':{prochain:['🏆 Prochaine Coupe du monde · Handball masculin 2027','13 – 31 janvier 2027 en Allemagne, finale à Cologne · France dans le groupe D à Stuttgart : Koweït, Brésil, Argentine · 📺 beIN SPORTS · Toutes les prochaines Coupes du monde par sport ci-dessous, une tuile par sport.'],passes:[['Coupes du monde passées','Résultats des éditions passées non relevés dans Kaya Sports : chaque tuile ci-dessous donne la prochaine édition de son sport, avec lien vers la page du sport.']]},
  'coupe-europe.html':{prochain:['⭐ Prochaine Coupe d’Europe · Championnats d’Europe MMA amateur 2027','26 janvier – 4 février 2027 à Belgrade · Puis Tournoi des 6 Nations du 5 février au 13 mars 2027 · Toutes les prochaines coupes d’Europe par sport ci-dessous, une tuile par sport.'],passes:[['Coupes d’Europe passées','Résultats des éditions passées non relevés dans Kaya Sports : chaque tuile ci-dessous donne la prochaine édition de son sport, avec lien vers la page du sport.']]},
@@ -1159,7 +1161,11 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   const dataOnglet=vue=>{
    const o=ONGLETS_T[fichier];
    if(o&&o[vue])return o[vue];
-   if(vue==='regional')return{prochain:['⭐ Régional · prochaines journées','Équipes, classements, résultats et prochains matchs par région ci-dessous · Cherche une équipe par sa ville ou choisis ta région dans les tuiles.'],passes:[['Régional · résultats déjà joués','Résultats et classements de la saison régionale dans la région choisie ci-dessous.']]};
+   if(vue==='regional'){
+    if(['boxe.html','mma.html','arts-martiaux.html'].includes(fichier))return{prochain:['⭐ Régional · prochains combats','Clubs, résultats et prochains combats par région ci-dessous · Cherche un club par sa ville ou choisis ta région dans les tuiles.'],passes:[['Régional · combats déjà disputés','Résultats des combats et championnats régionaux déjà disputés dans la région choisie ci-dessous.']]};
+    if(fichier==='lutte.html')return{prochain:['⭐ Régional · prochains championnats','Clubs, championnats régionaux et prochains combats par région ci-dessous · Cherche un club par sa ville ou choisis ta région dans les tuiles.'],passes:[['Régional · championnats déjà disputés','Résultats des championnats et combats régionaux déjà disputés dans la région choisie ci-dessous.']]};
+    return{prochain:['⭐ Régional · prochaines journées','Équipes, classements, résultats et prochains matchs par région ci-dessous · Cherche une équipe par sa ville ou choisis ta région dans les tuiles.'],passes:[['Régional · résultats déjà joués','Résultats et classements de la saison régionale dans la région choisie ci-dessous.']]};
+   }
    return data;
   };
   const dataAffichee=()=>sousData()||dataOnglet(vueActive);
@@ -1170,13 +1176,17 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    'f1.html':{tuile:'🗄️ Grands Prix passés · résultats et détails des courses',titre:'🗄️ Grands Prix passés',sous:'Résultats et détails des courses, Grand Prix par Grand Prix : champions, podiums et classements.',aria:'Grands Prix passés',hash:'#grands-prix-passes'},
    'motogp.html':{tuile:'🗄️ Grands Prix passés · résultats et détails des courses',titre:'🗄️ Grands Prix passés',sous:'Résultats et détails des courses, Grand Prix par Grand Prix : champions, podiums et classements.',aria:'Grands Prix passés',hash:'#grands-prix-passes'},
    'cyclisme.html':{tuile:'🗄️ Courses passées · résultats et détails des courses',titre:'🗄️ Courses passées',sous:'Résultats et détails des courses, course par course : vainqueurs et podiums.',aria:'Courses passées',hash:'#courses-passees'},
-   'athletisme.html':{tuile:'🗄️ Épreuves passées · résultats et détails des épreuves',titre:'🗄️ Épreuves passées',sous:'Résultats et détails des épreuves, épreuve par épreuve.',aria:'Épreuves passées',hash:'#epreuves-passees'}
+   'athletisme.html':{tuile:'🗄️ Épreuves passées · résultats et détails des épreuves',titre:'🗄️ Épreuves passées',sous:'Résultats et détails des épreuves, épreuve par épreuve.',aria:'Épreuves passées',hash:'#epreuves-passees'},
+   'boxe.html':{tuile:'🗄️ Combats passés · résultats et détails des combats',titre:'🗄️ Combats passés',sous:'Résultats et détails des combats, soirée par soirée.',aria:'Combats passés',hash:'#combats-passes'},
+   'mma.html':{tuile:'🗄️ Combats passés · résultats et détails des combats',titre:'🗄️ Combats passés',sous:'Résultats et détails des combats, soirée par soirée.',aria:'Combats passés',hash:'#combats-passes'},
+   'arts-martiaux.html':{tuile:'🗄️ Combats et championnats passés · résultats et détails',titre:'🗄️ Combats et championnats passés',sous:'Résultats et détails des combats et championnats, discipline par discipline.',aria:'Combats et championnats passés',hash:'#combats-passes'},
+   'lutte.html':{tuile:'🗄️ Championnats passés · résultats et détails des combats',titre:'🗄️ Championnats passés',sous:'Résultats et détails des combats, championnat par championnat.',aria:'Championnats passés',hash:'#championnats-passes'}
   };
   const libellePasses=LIBELLES_PASSES[fichier]||{tuile:'🗄️ Tournois passés · résultats et détails des matchs',titre:'🗄️ Tournois passés',sous:'Résultats et détails des matchs, tournoi par tournoi.',aria:'Tournois passés',hash:'#tournois-passes'};
   /* F1 et MotoGP : des courses, pas des tournois (Ben, 28 déc. 2026).
      Cyclisme : courses. Athlétisme : épreuves. Autres sports : tournois. */
-  const MOT_PROCHAIN={'f1.html':'Prochain Grand Prix','motogp.html':'Prochain Grand Prix','cyclisme.html':'Prochaine course','athletisme.html':'Prochaine épreuve'}[fichier]||'Prochain tournoi';
-  const MOT_MATCH={'f1.html':'prochaine course','motogp.html':'prochaine course','cyclisme.html':'prochaine course','athletisme.html':'prochaine épreuve'}[fichier]||'prochain match';
+  const MOT_PROCHAIN={'f1.html':'Prochain Grand Prix','motogp.html':'Prochain Grand Prix','cyclisme.html':'Prochaine course','athletisme.html':'Prochaine épreuve','boxe.html':'Prochains combats','mma.html':'Prochains combats','arts-martiaux.html':'Prochains combats','lutte.html':'Prochain championnat'}[fichier]||'Prochain tournoi';
+  const MOT_MATCH={'f1.html':'prochaine course','motogp.html':'prochaine course','cyclisme.html':'prochaine course','athletisme.html':'prochaine épreuve','boxe.html':'prochain combat','mma.html':'prochain combat','arts-martiaux.html':'prochain combat','lutte.html':'prochain combat'}[fichier]||'prochain match';
   const sec=document.createElement('section');
   sec.className='card tournois-ordre';
   sec.innerHTML='<h2>⏭️ '+MOT_PROCHAIN+'</h2>'
@@ -1255,7 +1265,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    }
    if(classement){const p=document.createElement('p');p.className='encart-fav-classement';p.textContent=classement;zone.appendChild(p)}
    let prochain=lignes.find(estFutur);
-   let titreProchain=MOT_PROCHAIN==='Prochain tournoi'?'Prochain match':MOT_PROCHAIN;
+   let titreProchain=MOT_PROCHAIN==='Prochain tournoi'?'Prochain match':(MOT_PROCHAIN==='Prochains combats'?'Prochain combat':MOT_PROCHAIN);
    if(!prochain&&['f1.html','motogp.html','cyclisme.html','athletisme.html','tennis.html'].includes(fichier)){
     prochain=[...racine.querySelectorAll('.row')].find(el=>!sec.contains(el)&&visible(el)&&estFutur(el));
     if(prochain)titreProchain=MOT_PROCHAIN;

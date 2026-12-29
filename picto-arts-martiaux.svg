@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+  <!-- Pictogramme arts martiaux dessine pour Kaya Sports, dans le style des autres pictogrammes : silhouette noire sur fond transparent, pastille blanche en CSS. Karateka en coup de pied haut, garde devant le buste. -->
+  <g fill="none" stroke="#000" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 92 L104 168"/>
+    <path d="M112 108 L168 88 L196 112"/>
+    <path d="M110 126 L156 142 L188 128"/>
+    <path d="M104 168 L196 128 L258 96"/>
+    <path d="M104 168 L92 226 L70 262"/>
+  </g>
+  <circle cx="124" cy="66" r="25" fill="#000"/>
+</svg>
