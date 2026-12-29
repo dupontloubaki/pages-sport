@@ -586,3 +586,14 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
  .ligne-nom-coords{gap:5px 6px}
  .ligne-nom-coords details.coordonnees-club>summary{padding:6px 8px;font-size:.85rem}
 }
+
+/* Matchs du jour sur l'accueil, tous sports (Ben, 29 dec. 2026) :
+   bloc apres les favoris epingles, barre de dates defilable au
+   doigt, lignes compactes, codes couleurs conserves, mobile
+   d'abord, aucun debordement portrait. */
+.matchs-jour{padding:4px 10px 10px;margin:8px 0 10px;max-width:100%;box-sizing:border-box}
+.matchs-jour .titre-section-accueil{margin:8px 0 2px}
+.barre-dates-accueil{margin:2px 0 6px}
+.matchs-jour-liste .row.match-compact{border-top:1px solid rgba(148,163,184,.18)}
+.matchs-jour-note{font-size:.82rem;margin:8px 0 0}
+@media(max-width:600px){.matchs-jour{padding:4px 6px 8px}}
