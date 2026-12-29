@@ -363,3 +363,23 @@ li .coordonnees-club{padding:0 10px}
 li .coordonnees-club summary{min-height:40px}
 li .coordonnees-club[open]{padding:4px 12px 8px}
 @media(max-width:600px){.logo-club-petit{width:28px;height:28px}.initiales-club{width:30px;height:30px}}
+
+/* Haut d'accueil compact (Ben, 29 decembre 2026 : gagner de la place en
+   hauteur) : phrase d'intro resserree, cartes installation et recherche
+   compactes, explication longue derriere un ⓘ a cote du titre, libelle
+   repete au-dessus du champ retire. Bouton « Une demande ? » conserve. */
+.intro-accueil{margin:2px 0 6px;font-size:.92rem;line-height:1.35}
+.card.install-pwa,.card.recherche-accueil{padding:10px 14px;margin:8px 0}
+.card.install-pwa .titre-section-accueil,.card.recherche-accueil .titre-section-accueil{margin:0 0 6px}
+.card.install-pwa p{margin:4px 0}
+.titre-avec-info{display:flex;align-items:flex-start;gap:8px}
+.titre-avec-info .titre-section-accueil{flex:1 1 auto;min-width:0}
+.info-accueil{flex:0 0 auto}
+.info-accueil summary{list-style:none;cursor:pointer;font-size:1.25rem;line-height:1.2;padding:2px 6px;color:#7dd3fc}
+.info-accueil summary::-webkit-details-marker{display:none}
+.info-accueil p{margin:6px 0 2px}
+.info-accueil[open]{flex:1 1 100%}
+.titre-avec-info:has(.info-accueil[open]){flex-wrap:wrap}
+.champ-recherche-accueil{margin:6px 0 2px}
+.contact-lecteur{margin-top:4px}
+@media(max-width:600px){main{padding-top:8px}.card.install-pwa,.card.recherche-accueil{padding:9px 11px;margin:7px 0}}
