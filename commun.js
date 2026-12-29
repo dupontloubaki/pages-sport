@@ -937,8 +937,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=159">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=159#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=160">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=160#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1013,7 +1013,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  'athletisme.html':{prochain:['🏃 Athlétisme · grands rendez-vous 2027','Liévin, Paris indoor, championnats de France en salle, Europe en salle à Valence du 4 au 7 mars 2027, Diamond League Paris, France Elite, Mondiaux à Pékin · Boutons calendrier ci-dessous.'],passes:[['Athlétisme · records','Records du monde et de France, hommes et femmes, pour 24 épreuves, par discipline ci-dessous.']]},
  'coupe-du-monde.html':{prochain:['🏆 Prochaine Coupe du monde · Handball masculin 2027','13 – 31 janvier 2027 en Allemagne, finale à Cologne · France dans le groupe D à Stuttgart : Koweït, Brésil, Argentine · 📺 beIN SPORTS · Toutes les prochaines Coupes du monde par sport ci-dessous, une tuile par sport.'],passes:[['Coupes du monde passées','Résultats des éditions passées non relevés dans Kaya Sports : chaque tuile ci-dessous donne la prochaine édition de son sport, avec lien vers la page du sport.']]},
  'coupe-europe.html':{prochain:['⭐ Prochaine Coupe d’Europe · Championnats d’Europe MMA amateur 2027','26 janvier – 4 février 2027 à Belgrade · Puis Tournoi des 6 Nations du 5 février au 13 mars 2027 · Toutes les prochaines coupes d’Europe par sport ci-dessous, une tuile par sport.'],passes:[['Coupes d’Europe passées','Résultats des éditions passées non relevés dans Kaya Sports : chaque tuile ci-dessous donne la prochaine édition de son sport, avec lien vers la page du sport.']]},
- 'jeux-olympiques.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · Puis Alpes françaises 2030, Brisbane 2032, Utah 2034 · 📺 France Télévisions, Eurosport · 36 disciplines, boutons calendrier ci-dessous.'],passes:[['Jeux olympiques passés · Archives','61 éditions, d’Athènes 1896 et Chamonix 1924 à Paris 2024 et Milan-Cortina 2026 : tableau des médailles, sports et podiums épreuve par épreuve dans les Archives ci-dessous.'],['Milan-Cortina 2026','Derniers Jeux d’hiver dans les données, 16 disciplines · Podiums complets dans les Archives.']]},
+ 'jeux-olympiques.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · Puis Alpes françaises 2030, Brisbane 2032, Utah 2034 · 📺 France Télévisions, Eurosport · 36 disciplines, boutons calendrier ci-dessous.'],passes:[['Jeux olympiques passés · Archives','61 éditions · D’Athènes 1896 et Chamonix 1924 à Paris 2024 et Milan-Cortina 2026 · Tableau des médailles par édition · Sports et podiums épreuve par épreuve · Bouton « Ouvrir les Archives » ci-dessus'],['Milan-Cortina 2026','Derniers Jeux d’hiver dans les données · 16 disciplines · Podiums complets dans les Archives, bouton ci-dessus']]},
  'jeux-olympiques-archives.html':{prochain:['🏅 Prochains Jeux olympiques · Los Angeles 2028','14 – 30 juillet 2028 · 📺 France Télévisions, Eurosport · Détail des disciplines sur la page Jeux olympiques.'],passes:[['Toutes les éditions passées','61 éditions en tuiles ci-dessous : tap sur une édition pour le tableau des médailles, puis tap sur un sport pour les podiums épreuve par épreuve.']]}
  };
  /* Contenu propre à chaque onglet (Ben, 28 déc. 2026) : sous les boutons,
@@ -1339,7 +1339,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=159';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=160';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1458,7 +1458,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=159';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=160';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1649,7 +1649,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    main.querySelectorAll('section.card').forEach(el=>{
     const h=el.querySelector(':scope > h2')||el.querySelector('h2');
     if(h&&motifPasse.test(h.textContent)){
-     el.dataset.vuePasse=/Nations Championship/.test(h.textContent)?'france':(['nba.html','rugby.html','foot.html','tennis.html','boxe.html','mma.html','lutte.html','f1.html','motogp.html'].includes(fichier)?'principal':'national');
+     el.dataset.vuePasse=fichier.startsWith('jeux-olympiques')?'':(/Nations Championship/.test(h.textContent)?'france':(['nba.html','rugby.html','foot.html','tennis.html','boxe.html','mma.html','lutte.html','f1.html','motogp.html'].includes(fichier)?'principal':'national'));
      blocs.appendChild(el);
     }
    });
@@ -1665,7 +1665,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
       paragraphe de synthese quand le bloc detaille est deja dans la vue. */
    const formaterPasse=t=>{
     const segments=t.replace(/ci-dessous/g,'dans cette vue').split(' · ');
-    return segments.map(seg=>{
+    const segmentsHtml=segments.map(seg=>{
      const m=seg.match(/Classement final : (.+)/);
      if(m){
       const items=m[1].split(', ').map(x=>x.trim()).filter(Boolean);
@@ -1680,12 +1680,18 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
       }).join('');
       return '<p><b>Classement final</b></p><ol class="classement-final">'+lignes+'</ol>';
      }
-     return '<p>'+esc(seg)+'</p>';
-    }).join('');
+     return '<li>'+esc(seg)+'</li>';
+    });
+    const liste=segmentsHtml.filter(x=>x.startsWith('<li>'));
+    const autres=segmentsHtml.filter(x=>!x.startsWith('<li>'));
+    return (liste.length?'<ul class="passes-liste">'+liste.join('')+'</ul>':'')+autres.join('');
    };
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
-    det.innerHTML=d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe" open><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
+    const boutonArchives=fichier==='jeux-olympiques.html'
+     ?'<p><a href="jeux-olympiques-archives.html?v=160" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     :'';
+    det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe" open><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
    /* L'encart reste sous les boutons, jamais rangé dans une vue d'onglet */
    if(sec.parentNode!==main){
@@ -1906,7 +1912,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=159';var s2=document.createElement('script');s2.src='logos-clubs.js?v=159';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=160';var s2=document.createElement('script');s2.src='logos-clubs.js?v=160';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1984,7 +1990,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=159';
+  var s=document.createElement('script');s.src='drapeaux.js?v=160';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
