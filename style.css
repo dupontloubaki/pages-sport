@@ -383,3 +383,7 @@ li .coordonnees-club[open]{padding:4px 12px 8px}
 .champ-recherche-accueil{margin:6px 0 2px}
 .contact-lecteur{margin-top:4px}
 @media(max-width:600px){main{padding-top:8px}.card.install-pwa,.card.recherche-accueil{padding:9px 11px;margin:7px 0}}
+
+/* Classements lisibles (Ben, 29 dec. 2026) : en-tetes visibles, chiffres centres */
+th{background:#0f172a;color:#fbbf24;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td.n,th.n{text-align:center;white-space:nowrap}
