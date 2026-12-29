@@ -1033,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=136">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=136#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=137">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=137#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1228,20 +1228,22 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   }
   function variantesEncart(nom){
    const out=new Set([nom,AFF_ENCART[nom]||'']);
-   const sansPar=nom.replace(/\s*\([^)]*\)\s*/g,' ').trim();out.add(sansPar);
-   const mots=sansPar.split(/\s+/);
-   if(mots.length>1)out.add(mots[mots.length-1]);
+   [nom,AFF_ENCART[nom]||''].forEach(base=>{
+    const sansPar=base.replace(/\s*\([^)]*\)\s*/g,' ').trim();out.add(sansPar);
+    const mots=sansPar.split(/\s+/);
+    if(mots.length>1)out.add(mots[mots.length-1]);
+   });
    return [...out].filter(x=>x&&normEncart(x).length>=3);
   }
   function contientFav(texte,nom){
    const t=' '+normEncart(texte)+' ';
-   return variantesEncart(nom).some(v=>t.includes(' '+normEncart(v)+' ')||t.includes(normEncart(v)));
+   return variantesEncart(nom).some(v=>t.includes(' '+normEncart(v)+' ')); /* mots entiers : Pau ne matche pas PAUL Langevin (Racing) */
   }
   function cloneEncart(el){
    const c=el.cloneNode(true);
    c.removeAttribute('id'); /* racine comprise : sinon getElementById vise le clone, pas la carte d'origine */
    c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
-   c.querySelectorAll('.compo,.compobtn').forEach(x=>x.remove());
+   c.querySelectorAll('.compo,.compobtn,details.coordonnees-club').forEach(x=>x.remove());
    return c;
   }
   function infosFavoriEncart(nom){
@@ -1261,9 +1263,10 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(elCl&&racine.contains(elCl)&&visible(elCl)&&elCl.textContent.trim()&&fichier!=='rugby.html')classement=elCl.textContent.trim();
    if(!classement){
     const tr=[...racine.querySelectorAll('tr')].find(el=>!sec.contains(el)&&visible(el)&&contientFav(el.textContent,nom)&&el.querySelectorAll('td').length>=3);
-    if(tr)classement='Classement : '+[...tr.querySelectorAll('td')].map(td=>td.textContent.trim()).filter(Boolean).join(' · ');
+    if(tr)classement='Classement : '+[...tr.querySelectorAll('td')].map(td=>{const c=td.cloneNode(true);c.querySelectorAll('details.coordonnees-club,img.logo-club').forEach(x=>x.remove());return c.textContent.trim()}).filter(Boolean).join(' · ');
    }
    if(classement){const p=document.createElement('p');p.className='encart-fav-classement';p.textContent=classement;zone.appendChild(p)}
+   const zoneCoords=document.createElement('div');zoneCoords.className='encart-fav-coords';zoneCoords.dataset.club=nom;zone.appendChild(zoneCoords);
    let prochain=lignes.find(estFutur);
    let titreProchain=MOT_PROCHAIN==='Prochain tournoi'?'Prochain match':(MOT_PROCHAIN==='Prochains combats'?'Prochain combat':MOT_PROCHAIN);
    if(!prochain&&['f1.html','motogp.html','cyclisme.html','athletisme.html','tennis.html'].includes(fichier)){
@@ -1693,9 +1696,25 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   if(nomClub){var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';h+='<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+(((window.KAYA_LOGOS||{})[fichier+'|'+normC(nomClub)])?'&logo='+encodeURIComponent(window.KAYA_LOGOS[fichier+'|'+normC(nomClub)]):'')+'">📱 Ajouter ce club à l’écran d’accueil</a></p>'}
   return h+'</details>';
  }
+ function remplirEncarts(){
+   var coords=window.KAYA_COORDS;if(!coords)return;
+   document.querySelectorAll('.encart-fav-coords').forEach(function(zone){
+    var nom=zone.dataset.club||'';
+    var sansPar=nom.replace(/\s*\([^)]*\)\s*/g,' ').trim();
+    var c=coords[fichier+'|'+normC(nom)]||coords[fichier+'|'+normC(sansPar)];
+    if(!c){var alias={'pau':'section paloise pau','lille':'losc lille','section paloise':'section paloise pau'};if(alias[normC(nom)])c=coords[fichier+'|'+alias[normC(nom)]]}
+    var signature=nom+'|'+(c?c.a:'');
+    if(zone.dataset.signature===signature&&zone.children.length)return;
+    zone.dataset.signature=signature;
+    zone.innerHTML=c?htmlC(c,nom):'<details class="coordonnees-club"><summary>Coordonnées</summary><p class="muted">Coordonnées non relevées pour le moment.</p></details>';
+    var d=zone.querySelector('details.coordonnees-club');if(d)d.open=true;
+   });
+  }
  function poser(){
   var coords=window.KAYA_COORDS;if(!coords)return;
+  remplirEncarts();
   document.querySelectorAll('td,li').forEach(function(el){
+   if(el.closest('.tournois-ordre'))return;
    if(el.dataset.coordsPosees)return;
    if(el.querySelector('details.coordonnees-club'))return;
    var texte=(el.childNodes.length&&el.children.length===0)?el.textContent.trim():'';
@@ -1711,9 +1730,9 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  var minuteur=null;
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
-  if(window.KAYA_COORDS){poser();return}
+  if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=136';var s2=document.createElement('script');s2.src='logos-clubs.js?v=136';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=137';var s2=document.createElement('script');s2.src='logos-clubs.js?v=137';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }

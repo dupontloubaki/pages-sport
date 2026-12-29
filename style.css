@@ -3,7 +3,7 @@ html,body{max-width:100%;overflow-x:hidden}header{background:#020617;padding:12p
 main{max-width:900px;margin:auto;padding:16px}.card{background:#1e293b;border-radius:14px;padding:16px;margin:14px 0}
 .fav{background:#000;border:2px solid #f59e0b}.big{font-size:2rem;font-weight:800}button{background:#ea580c;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6}.muted{color:#94a3b8}.err{color:#fca5a5}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #334155}
-table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid #334155;text-align:left}td.n,th.n{text-align:right}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid #334155;text-align:left}td.n,th.n{}
 tr.hl td{background:#451a03;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .stat{background:#0f172a;border-radius:10px;padding:12px;text-align:center}.stat b{font-size:1.6rem;display:block}
 a.btn{display:block;background:#1e293b;border-radius:14px;padding:22px;margin:14px 0;color:#e2e8f0;text-decoration:none;font-size:1.3rem;font-weight:700}
@@ -319,12 +319,15 @@ td .coordonnees-club{margin-top:6px;text-align:left}
 @media(min-width:640px){.resultats-ville-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Installation PWA sur l'ecran d'accueil */
+.bouton-installer{display:block;width:100%;box-sizing:border-box;min-height:56px;white-space:normal;line-height:1.3;background:#ea580c;color:#fff;font-weight:800;border:2px solid #f2762e;border-radius:12px;padding:10px 14px;font-size:1rem;cursor:pointer;text-align:center}
 .install-pwa .bouton-installer{display:block;width:100%;min-height:56px;white-space:normal;line-height:1.3;background:#ea580c}
 .install-instructions{background:#0f172a;border:1px solid #475569;border-radius:10px;padding:12px 14px;margin-top:10px;line-height:1.5}
 .install-instructions ol{margin:6px 0;padding-left:22px}
-.raccourci-sport{max-width:900px;margin:8px auto 0;padding:0 16px;text-align:right}
-.raccourci-lien{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid #f2762e;border-radius:999px;background:rgba(242,118,46,.12);color:#ffb37e;font-size:.92rem;font-weight:600;text-decoration:none}
-.raccourci-club{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;margin:6px 0;border:1px solid #f2762e;border-radius:999px;color:#ffb37e;font-weight:600;text-decoration:none}
+.raccourci-sport{max-width:900px;margin:10px auto 0;padding:0 16px}
+.raccourci-lien{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:56px;padding:10px 14px;border:2px solid #f2762e;border-radius:12px;background:#ea580c;color:#fff;font-size:1rem;font-weight:800;text-decoration:none;text-align:center;white-space:normal;line-height:1.3}
+.raccourci-club{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:56px;padding:10px 14px;margin:10px 0 6px;border:2px solid #f2762e;border-radius:12px;background:#ea580c;color:#fff;font-size:1rem;font-weight:800;text-decoration:none;text-align:center;white-space:normal;line-height:1.3}
+.encart-fav-coords{margin-top:10px}
+.encart-fav-coords .coordonnees-club{margin:0}
 @media(max-width:600px){.raccourci-sport{padding:0 10px}}
 .logo-club{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;margin-right:8px;vertical-align:middle}
 .resultat-club .logo-club{float:left}
