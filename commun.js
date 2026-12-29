@@ -1033,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=139">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=139#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=140">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=140#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1340,73 +1340,76 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
     else if(!texte||texte.length<3)texte=/equipejoueur/.test(orig.id)?'Équipe du joueur :':/joueur/.test(orig.id)?'Mon joueur favori :':'Mon équipe favorite :';
     const p=document.createElement('p');
     const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
-    const sel=document.createElement('select');sel.className='choix-favori-visible';sel.style.cssText=styleChamp;
-    sel.setAttribute('aria-label',texte);
-    if(![...orig.options].some(o=>o.value==='')){
-     const o=document.createElement('option');o.value='';o.textContent='Aucun favori';sel.appendChild(o);
-    }
-    [...orig.children].forEach(n=>{
-     if(n.tagName==='OPTGROUP'){const g=document.createElement('optgroup');g.label=n.label;[...n.children].forEach(o=>{const c=document.createElement('option');c.value=o.value;c.textContent=o.textContent;g.appendChild(c)});sel.appendChild(g)}
-     else if(n.tagName==='OPTION'){const c=document.createElement('option');c.value=n.value;c.textContent=n.textContent;sel.appendChild(c)}});
-    sel.value=orig.value;
-    if(orig.id==='choixjoueur')sel.addEventListener('focus',()=>{
-     if(orig.options.length<=1&&window.chargerEffectifJoueurNBA){
-      const eq=document.getElementById('equipejoueur');
-      delete orig.dataset.effectifDemande;
-      if(eq&&eq.value){orig.dataset.effectifDemande=eq.value;window.chargerEffectifJoueurNBA(eq.value)}
-     }
-    });
-    sel.addEventListener('change',()=>{
-     orig.value=sel.value;
-     orig.dispatchEvent(new Event('change',{bubbles:true}));
-     signatureChoixFav='';
-     setTimeout(()=>{rendreChoixFavori();majEncartFavori()},60);
-    });
-    l.appendChild(sel);p.appendChild(l);zone.appendChild(p);
-    /* Recherche du favori des 3 lettres (Ben, 29 dec. 2026) : taper
-       « pau », « roc », « lil » propose les clubs du sport, tous niveaux,
-       tap = favori choisi, encart mis a jour, choix conserve. */
+    /* Une seule zone de recherche (Ben, 29 dec. 2026) : le champ affiche
+       le favori actuel, un tap ouvre la liste complete de l'onglet
+       (« Aucun favori » compris), taper des 3 lettres (affine en tapant
+       plus) propose les clubs du sport tous niveaux, tap = favori choisi. */
     const normFav=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-    const rech=document.createElement('input');rech.type='search';rech.className='choix-favori-recherche';
+    const zoneUnique=document.createElement('div');zoneUnique.className='choix-favori-zone';
+    const rech=document.createElement('input');rech.type='search';rech.className='choix-favori-unique';
     rech.placeholder='🔎 Tape 3 lettres pour trouver ton club…';rech.style.cssText=styleChamp;
-    rech.setAttribute('aria-label','Rechercher un club favori, 3 lettres minimum');
+    rech.setAttribute('aria-label',texte+' Tape 3 lettres pour chercher, ou touche pour ouvrir la liste complète.');
     rech.autocomplete='off';
+    const chevron=document.createElement('button');chevron.type='button';chevron.className='choix-favori-chevron';
+    chevron.textContent='▾';chevron.setAttribute('aria-label','Ouvrir la liste complète');
+    zoneUnique.appendChild(rech);zoneUnique.appendChild(chevron);
     const propositions=document.createElement('div');propositions.className='choix-favori-propositions';
-    zone.appendChild(rech);zone.appendChild(propositions);
+    l.appendChild(zoneUnique);p.appendChild(l);zone.appendChild(p);zone.appendChild(propositions);
+    const texteActuel=()=>{
+     const o=[...orig.options].find(x=>x.value===orig.value);
+     return o?o.textContent.trim():(orig.value||'Aucun favori');
+    };
+    rech.value=texteActuel();
     const sportPage=fichier.replace(/-regional\.html$/,'').replace(/\.html$/,'');
     const estJoueur=/joueur/.test(orig.id);
+    let listeOuverte=false;
     function choisirValeur(valeur){
      orig.value=valeur;
      orig.dispatchEvent(new Event('change',{bubbles:true}));
      signatureChoixFav='';
-     propositions.innerHTML='';rech.value='';
+     propositions.innerHTML='';listeOuverte=false;rech.value=texteActuel();
      setTimeout(()=>{rendreChoixFavori();majEncartFavori()},60);
     }
-    function boutonProposition(texte,sousTexte,action){
-     const b=document.createElement('button');b.type='button';b.className='choix-favori-proposition';
+    function boutonProposition(texteB,sousTexte,action,actuel){
+     const b=document.createElement('button');b.type='button';b.className='choix-favori-proposition'+(actuel?' choix-favori-actuel':'');
      b.innerHTML='<b></b>'+(sousTexte?'<br><span class="muted"></span>':'');
-     b.querySelector('b').textContent=texte;
+     b.querySelector('b').textContent=(actuel?'⭐ ':'')+texteB;
      if(sousTexte)b.querySelector('span').textContent=sousTexte;
+     b.addEventListener('mousedown',e=>e.preventDefault());
      b.addEventListener('click',action);
      propositions.appendChild(b);
     }
+    function ouvrirListe(){
+     propositions.innerHTML='';listeOuverte=true;
+     boutonProposition('Aucun favori','',()=>choisirValeur(''),!orig.value);
+     [...orig.querySelectorAll('option')].forEach(o=>{
+      if(!o.value)return;
+      const groupe=o.parentElement&&o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'';
+      boutonProposition(o.textContent.trim(),groupe,()=>choisirValeur(o.value),o.value===orig.value);
+     });
+     const actuel=propositions.querySelector('.choix-favori-actuel');
+     if(actuel)propositions.scrollTop=Math.max(0,actuel.offsetTop-60);
+    }
+    function fermerListe(){
+     propositions.innerHTML='';listeOuverte=false;rech.value=texteActuel();
+    }
     function proposer(){
      const q=normFav(rech.value);
-     propositions.innerHTML='';
-     if(q.length<3)return;
+     if(q.length<3){ouvrirListe();return}
+     propositions.innerHTML='';listeOuverte=true;
      const vus=new Set();let compte=0;
-     /* d'abord les options du menu de cet onglet, niveau en sous-texte */
+     if(normFav('Aucun favori').includes(q))boutonProposition('Aucun favori','',()=>choisirValeur(''),!orig.value);
      [...orig.querySelectorAll('option')].forEach(o=>{
       if(compte>=12||!o.value)return;
       const nom=o.textContent.trim();
       if(!(normFav(nom).includes(q)||normFav(nom).replace(/ /g,'').includes(q.replace(/ /g,'')))||vus.has(normFav(nom)))return;
       vus.add(normFav(nom));compte++;
       const groupe=o.parentElement&&o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'';
-      boutonProposition(nom,groupe,()=>choisirValeur(o.value));
+      boutonProposition(nom,groupe,()=>choisirValeur(o.value),o.value===orig.value);
      });
      if(estJoueur||compte>=12)return;
-     /* puis tous les clubs du sport, autres niveaux compris, via l'index */
      const afficherIndex=()=>{
+      if(normFav(rech.value)!==q)return;
       const idx=window.KAYA_VILLE_INDEX;if(!idx)return;
       const si=idx.sports.indexOf(sportPage);if(si<0)return;
       const trouves=idx.clubs.filter(c=>c[1]===si&&(normFav(c[0]).includes(q)||normFav(c[0]).replace(/ /g,'').includes(q.replace(/ /g,'')))&&!vus.has(normFav(c[0])));
@@ -1423,10 +1426,25 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=139';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=140';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
+    rech.addEventListener('focus',()=>{
+     if(orig.id==='choixjoueur'&&orig.options.length<=1&&window.chargerEffectifJoueurNBA){
+      const eq=document.getElementById('equipejoueur');
+      delete orig.dataset.effectifDemande;
+      if(eq&&eq.value){orig.dataset.effectifDemande=eq.value;window.chargerEffectifJoueurNBA(eq.value)}
+     }
+     rech.select();ouvrirListe();
+    });
     rech.addEventListener('input',proposer);
+    rech.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==rech)fermerListe()},150));
+    rech.addEventListener('keydown',e=>{if(e.key==='Escape'){fermerListe();rech.blur()}});
+    chevron.addEventListener('mousedown',e=>e.preventDefault());
+    chevron.addEventListener('click',()=>{
+     if(listeOuverte&&document.activeElement===rech)fermerListe();
+     else{rech.focus();rech.select();ouvrirListe()}
+    });
    });
    recherches.forEach(orig=>{
     const lab=orig.closest('label')||document.querySelector('label[for="'+orig.id+'"]');
@@ -1808,7 +1826,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=139';var s2=document.createElement('script');s2.src='logos-clubs.js?v=139';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=140';var s2=document.createElement('script');s2.src='logos-clubs.js?v=140';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1886,7 +1904,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=139';
+  var s=document.createElement('script');s.src='drapeaux.js?v=140';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }

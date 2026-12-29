@@ -336,3 +336,8 @@ td .coordonnees-club{margin-top:6px;text-align:left}
 .drapeau-pays{width:24px;height:18px;object-fit:cover;border-radius:3px;margin-right:6px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .choix-favori-proposition{width:100%;text-align:left;min-height:52px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:10px 12px;font-size:1rem;margin:4px 0;cursor:pointer}
 .choix-favori-proposition:active{border-color:#f2762e}
+.choix-favori-zone{position:relative}
+.choix-favori-zone .choix-favori-unique{padding-right:52px!important;box-sizing:border-box}
+.choix-favori-chevron{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:transparent;border:0;color:#f2762e;font-size:1.3rem;cursor:pointer}
+.choix-favori-propositions{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.choix-favori-actuel{border-color:#f2762e!important}
