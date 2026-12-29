@@ -1033,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=134">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=134#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=135">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=135#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1690,7 +1690,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   if(c.m)h+='<p><a class="mail-club" href="mailto:'+escC(c.m)+'">✉️ '+escC(c.m)+'</a></p>';
   h+='<p>👤 '+(c.p?escC(c.p):'Président non relevé')+'</p>';
   if(c.s)h+='<p><a class="site-club" href="'+escC(c.s)+'" target="_blank" rel="noopener">🌐 Site officiel du club</a></p>';
-  if(nomClub){var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';h+='<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+'">📱 Ajouter ce club à l’écran d’accueil</a></p>'}
+  if(nomClub){var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';h+='<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+(((window.KAYA_LOGOS||{})[fichier+'|'+normC(nomClub)])?'&logo='+encodeURIComponent(window.KAYA_LOGOS[fichier+'|'+normC(nomClub)]):'')+'">📱 Ajouter ce club à l’écran d’accueil</a></p>'}
   return h+'</details>';
  }
  function poser(){
@@ -1703,6 +1703,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    var c=coords[fichier+'|'+normC(texte)];
    if(!c)return;
    el.dataset.coordsPosees='1';
+   var logo=(window.KAYA_LOGOS||{})[fichier+'|'+normC(texte)];
+   if(logo&&!el.querySelector('img.logo-club')){var img=document.createElement('img');img.className='logo-club';img.src=logo;img.alt='';img.loading='lazy';img.onerror=function(){img.remove()};el.insertBefore(img,el.firstChild)}
    el.insertAdjacentHTML('beforeend',htmlC(c,texte));
   });
  }
@@ -1711,7 +1713,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=134';
+  s.src='coordonnees-clubs.js?v=135';var s2=document.createElement('script');s2.src='logos-clubs.js?v=135';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }

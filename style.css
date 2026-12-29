@@ -326,3 +326,5 @@ td .coordonnees-club{margin-top:6px;text-align:left}
 .raccourci-lien{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid #f2762e;border-radius:999px;background:rgba(242,118,46,.12);color:#ffb37e;font-size:.92rem;font-weight:600;text-decoration:none}
 .raccourci-club{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;margin:6px 0;border:1px solid #f2762e;border-radius:999px;color:#ffb37e;font-weight:600;text-decoration:none}
 @media(max-width:600px){.raccourci-sport{padding:0 10px}}
+.logo-club{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;margin-right:8px;vertical-align:middle}
+.resultat-club .logo-club{float:left}

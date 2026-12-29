@@ -3,7 +3,7 @@
    le cache ne sert que hors ligne, avec la derniere copie visitee.
    Il sert aussi le manifest dynamique des raccourcis club (nom, icone
    initiales, lien profond) pour installer un club sur l'ecran d'accueil. */
-var CACHE='kaya-sports-v134';
+var CACHE='kaya-sports-v135';
 self.addEventListener('install',function(e){self.skipWaiting()});
 self.addEventListener('activate',function(e){
  e.waitUntil(caches.keys().then(function(noms){
@@ -26,11 +26,17 @@ function manifestClub(url){
   id:'./raccourci-club-'+encodeURIComponent(nom),
   start_url:'./'+cible.replace(/^\.\//,''),scope:'./',display:'standalone',
   orientation:'portrait',background_color:'#0f172a',theme_color:'#0f172a',
-  icons:[
+  icons:(function(){
+   var logo=url.searchParams.get('logo')||'';
+   if(/^https:\/\//.test(logo))return [
+    {src:logo,sizes:'192x192',purpose:'any'},
+    {src:logo,sizes:'512x512',purpose:'any'},
+    {src:'icone-maskable-512.svg',sizes:'512x512',type:'image/svg+xml',purpose:'maskable'}];
+   return [
    {src:'icone-raccourci.svg?initiales='+encodeURIComponent(ini),sizes:'192x192',type:'image/svg+xml',purpose:'any'},
    {src:'icone-raccourci.svg?initiales='+encodeURIComponent(ini),sizes:'512x512',type:'image/svg+xml',purpose:'any'},
    {src:'icone-maskable-512.svg',sizes:'512x512',type:'image/svg+xml',purpose:'maskable'}
-  ]};
+   ];})()};
  return new Response(JSON.stringify(manifest),{headers:{'Content-Type':'application/manifest+json'}});
 }
 function iconeClub(url){
