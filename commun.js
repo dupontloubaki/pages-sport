@@ -924,8 +924,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=144">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=144#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=145">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=145#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1323,7 +1323,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=144';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=145';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1442,7 +1442,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=144';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=145';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1744,7 +1744,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function normC(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
  function escC(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function htmlC(c,nomClub){
-  var h='<details class="coordonnees-club"><summary>Coordonnées</summary>';
+  var h='<details class="coordonnees-club"><summary><span class="coords-ouvrir">Coordonnées ▾</span><span class="coords-fermer">Fermer les coordonnées ▴</span></summary>';
   if(c.a)h+='<p>📍 '+escC(c.a)+'</p>';
   if(c.t)h+='<p><a class="tel-club" href="tel:'+escC(c.th)+'">☎️ Appeler le '+escC(c.t)+'</a></p>';
   if(c.m)h+='<p><a class="mail-club" href="mailto:'+escC(c.m)+'">✉️ '+escC(c.m)+'</a></p>';
@@ -1776,7 +1776,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
     var signature=nom+'|'+(c?c.a:'')+'|'+logo;
     if(zone.dataset.signature===signature&&zone.children.length)return;
     zone.dataset.signature=signature;
-    zone.innerHTML=(c?htmlC(c,nom):(fichier==='f1'||fichier==='motogp')?boutonRaccourci(nom):'<details class="coordonnees-club"><summary>Coordonnées</summary><p class="muted">Coordonnées non relevées pour le moment.</p>'+boutonRaccourci(nom)+'</details>');
+    zone.innerHTML=(c?htmlC(c,nom):(fichier==='f1'||fichier==='motogp')?boutonRaccourci(nom):'<details class="coordonnees-club"><summary><span class="coords-ouvrir">Coordonnées ▾</span><span class="coords-fermer">Fermer les coordonnées ▴</span></summary><p class="muted">Coordonnées non relevées pour le moment.</p>'+boutonRaccourci(nom)+'</details>');
     var d=zone.querySelector('details.coordonnees-club');if(d)d.open=true;
    });
   }
@@ -1836,7 +1836,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=144';var s2=document.createElement('script');s2.src='logos-clubs.js?v=144';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=145';var s2=document.createElement('script');s2.src='logos-clubs.js?v=145';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1914,7 +1914,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=144';
+  var s=document.createElement('script');s.src='drapeaux.js?v=145';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }

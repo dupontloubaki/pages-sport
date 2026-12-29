@@ -387,3 +387,9 @@ li .coordonnees-club[open]{padding:4px 12px 8px}
 /* Classements lisibles (Ben, 29 dec. 2026) : en-tetes visibles, chiffres centres */
 th{background:#0f172a;color:#fbbf24;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 td.n,th.n{text-align:center;white-space:nowrap}
+
+/* Coordonnees refermables d'un tap (Ben, 29 dec. 2026) */
+.coordonnees-club .coords-fermer{display:none}
+.coordonnees-club[open] .coords-ouvrir{display:none}
+.coordonnees-club[open] .coords-fermer{display:inline}
+td .coordonnees-club summary,li .coordonnees-club summary{min-height:44px}
