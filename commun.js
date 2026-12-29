@@ -61,7 +61,7 @@ function autoRefresh(jobs){setInterval(()=>{if(document.hidden)return;const bien
 function getFav(cle,defaut){try{const v=localStorage.getItem(cle);return v===null?defaut:v}catch(e){return defaut}}
 function setFav(cle,val){try{localStorage.setItem(cle,val)}catch(e){}}
 function remplirChoix(id,equipes,actuelle,auChangement){const s=$(id);if(!s)return;
- s.innerHTML=equipes.map(e=>`<option value="${esc(e[0])}"${e[0]===actuelle?' selected':''}>${esc(e[1])}</option>`).join('');
+ s.innerHTML='<option value=""'+(actuelle?'':' selected')+'>Aucun favori</option>'+equipes.map(e=>`<option value="${esc(e[0])}"${e[0]===actuelle?' selected':''}>${esc(e[1])}</option>`).join('');
  s.onchange=()=>auChangement(s.value)}
 function matchEquipe(e,nom){return e.competitions[0].competitors.some(x=>x.team.displayName===nom||x.team.displayName.includes(nom)||nom.includes(x.team.displayName))}
 async function tousResultats(path,debut,joursGardes,progres){
@@ -501,7 +501,7 @@ function mondeHtml(titre,rows,ev,archive){
  +rows.map(r=>'<div class="row"><span><b>'+r[0]+'</b>'+(r[1]?'<br><span class="muted">'+r[1]+'</span>':'')+'</span>'+(r[2]?'<span class="muted">'+r[2]+'</span>':'')+'</div>').join('')
  +(ev?calBouton(ev):'')
  +'<p class="muted">Billetterie officielle : pas de lien vérifié dans Kaya Sports pour le moment, aucun revendeur.</p>'
- +(archive?'<p><a href="archives.html?v=171#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
+ +(archive?'<p><a href="archives.html?v=172#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
  +'</section>';
 }
 const MONDE={
@@ -545,7 +545,7 @@ const MONDE={
  null,'mma')],
 'cyclisme.html':['🏆 Championnats du monde',mondeHtml('Championnats du monde',[
  ['Championnats du monde UCI Haute-Savoie Mont-Blanc','Course en ligne hommes élite le 29 août, femmes élite le 5 septembre · 📺 France Télévisions','24 août – 5 septembre 2027'],
- ['Dernier résultat · Tour de France 2026','Tadej Pogačar vainqueur, Remco Evenepoel 2e','2026']],
+ ['Dernier résultat mondial','Résultats passés des championnats du monde non relevés dans Kaya Sports pour le moment','']],
  {uid:'cyclisme-championnats-du-monde-2027@pages-sport.ben',titre:'Championnats du monde de cyclisme UCI 2027, début',jourEntier:'2027-08-24',debutSeul:true,description:'Haute-Savoie\nSource : Kaya Sports.',lieu:'Haute-Savoie'},'cyclisme')],
 'f1.html':['🏆 Championnat du monde',mondeHtml('Championnat du monde',[
  ['Championnat du monde de Formule 1 2027','24 Grands Prix, Bahreïn → Abu Dhabi · pas de Coupe du monde séparée · 📺 Canal+','14 mars – 12 décembre 2027'],
@@ -1010,8 +1010,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=171">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=171#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=172">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=172#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1031,20 +1031,20 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)majBoutonsDirect(dz)});
   const div=document.createElement('div');div.className='diffusion';
   const DIFF_ONGLET={
-   'rugby.html':{france:'Tournoi des 6 Nations : France 2, France 3',regional:'Régionale : chaîne non annoncée',national:'Pro D2 : Canal+ · Nationale, Fédérale : chaîne non annoncée',principal:'Top 14 : Canal+ · Pro D2 : Canal+ · Champions Cup : beIN SPORTS, France Télévisions · Nationale, Fédérale : chaîne non annoncée'},
-   'foot.html':{france:'Équipe de France : TF1',regional:'Régional : chaîne non annoncée',national:'Ligue 2 : beIN SPORTS · Ligue 3 : Ligue 1+ · National : chaîne non annoncée',principal:'Ligue 1 : Ligue 1+ · Ligue 2 : beIN SPORTS · Ligue 3 : Ligue 1+ · Coupe de France : beIN SPORTS · Ligue des champions : Canal+, finale sur M6 · National : chaîne non annoncée'},
-   'nba.html':{france:'Équipe de France : beIN SPORTS',regional:'Régional : chaîne non annoncée',national:'Betclic Élite : DAZN, La Chaîne L\u2019Équipe · Élite 2 : LNB TV · Wonderligue : Sport en France, LFB TV, france.tv · EuroLeague : beIN SPORTS',principal:'NBA : beIN SPORTS, Prime Video, NBA League Pass selon les matchs'},
-   'f1.html':{france:'Formule 1 : Canal+',principal:'Formule 1 : Canal+'},
-   'motogp.html':{france:'MotoGP : Canal+',principal:'MotoGP : Canal+'},
+   'rugby.html':{monde:'Coupe du monde : groupe TF1',france:'Tournoi des 6 Nations : France 2, France 3',regional:'Régionale : chaîne non annoncée',national:'Pro D2 : Canal+ · Nationale, Fédérale : chaîne non annoncée',principal:'Top 14 : Canal+ · Pro D2 : Canal+ · Champions Cup : beIN SPORTS, France Télévisions · Nationale, Fédérale : chaîne non annoncée'},
+   'foot.html':{monde:'Coupe du monde : chaîne non annoncée',france:'Équipe de France : TF1',regional:'Régional : chaîne non annoncée',national:'Ligue 2 : beIN SPORTS · Ligue 3 : Ligue 1+ · National : chaîne non annoncée',principal:'Ligue 1 : Ligue 1+ · Ligue 2 : beIN SPORTS · Ligue 3 : Ligue 1+ · Coupe de France : beIN SPORTS · Ligue des champions : Canal+, finale sur M6 · National : chaîne non annoncée'},
+   'nba.html':{monde:'Coupe du monde : beIN SPORTS',france:'Équipe de France : beIN SPORTS',regional:'Régional : chaîne non annoncée',national:'Betclic Élite : DAZN, La Chaîne L\u2019Équipe · Élite 2 : LNB TV · Wonderligue : Sport en France, LFB TV, france.tv · EuroLeague : beIN SPORTS',principal:'NBA : beIN SPORTS, Prime Video, NBA League Pass selon les matchs'},
+   'f1.html':{monde:'Championnat du monde : Canal+',france:'Formule 1 : Canal+',principal:'Formule 1 : Canal+'},
+   'motogp.html':{monde:'Championnat du monde : Canal+',france:'MotoGP : Canal+',principal:'MotoGP : Canal+'},
    'tennis.html':{france:'Coupe Davis, Billie Jean King Cup 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Championnats de France et interclubs : chaîne non annoncée',principal:'ATP : Eurosport · Roland-Garros : France Télévisions, Prime Video · Wimbledon : beIN SPORTS · WTA : chaîne non annoncée'},
-   'volley.html':{france:'Équipe de France, Ligue des nations 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Alterna Volstar : beIN SPORTS, LNV TV · Saforelle Volstar : Sport en France, LNV TV'},
-   'handball.html':{france:'Équipe de France et Mondiaux 2027 : beIN SPORTS',regional:'Régional : chaîne non annoncée',national:'StarLigue : beIN SPORTS, HandballTV · Ligue Butagaz Énergie : HandballTV, beIN SPORTS'},
-   'cyclisme.html':{france:'Mondiaux Haute-Savoie 2027 : France Télévisions',regional:'Régional : chaîne non annoncée',national:'Tour de France : France Télévisions, Eurosport · Grandes courses : Eurosport, France Télévisions selon la course'},
-   'water-polo.html':{france:'Équipe de France aux Mondiaux 2027 : France Télévisions',regional:'Régional : chaîne non annoncée',national:'Élite masculine et féminine : streaming des clubs, YouTube selon les matchs'},
-   'boxe.html':{france:'Boxe amateur, Mondiaux 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Championnat de France amateur élite : chaîne non annoncée',principal:'Boxe professionnelle : DAZN, RMC Sport selon le promoteur de la soirée'},
-   'mma.html':{france:'MMA amateur, Mondiaux et Europe IMMAF : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Hexagone MMA : RMC Sport · ARES : Canal+ Sport',principal:'UFC : RMC Sport'},
-   'lutte.html':{france:'Europe et Mondiaux UWW : UWW+',regional:'Régional : chaîne non annoncée',national:'Championnats de France seniors : Sport en France',principal:'Ranking Series, Europe et Mondiaux UWW : UWW+'},
-   'athletisme.html':{france:'Mondiaux 2027 : France Télévisions · Europe en salle 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Diamond League et championnats de France : L\u2019Équipe'}
+   'volley.html':{monde:'Coupe du monde : chaîne non annoncée',france:'Équipe de France, Ligue des nations 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Alterna Volstar : beIN SPORTS, LNV TV · Saforelle Volstar : Sport en France, LNV TV'},
+   'handball.html':{monde:'Championnat du monde : beIN SPORTS',france:'Équipe de France et Mondiaux 2027 : beIN SPORTS',regional:'Régional : chaîne non annoncée',national:'StarLigue : beIN SPORTS, HandballTV · Ligue Butagaz Énergie : HandballTV, beIN SPORTS'},
+   'cyclisme.html':{monde:'Championnats du monde : France Télévisions',france:'Mondiaux Haute-Savoie 2027 : France Télévisions',regional:'Régional : chaîne non annoncée',national:'Tour de France : France Télévisions, Eurosport · Grandes courses : Eurosport, France Télévisions selon la course'},
+   'water-polo.html':{monde:'Coupe du monde : chaîne non annoncée',france:'Équipe de France aux Mondiaux 2027 : France Télévisions',regional:'Régional : chaîne non annoncée',national:'Élite masculine et féminine : streaming des clubs, YouTube selon les matchs'},
+   'boxe.html':{monde:'Championnats du monde amateur : chaîne non annoncée',france:'Boxe amateur, Mondiaux 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Championnat de France amateur élite : chaîne non annoncée',principal:'Boxe professionnelle : DAZN, RMC Sport selon le promoteur de la soirée'},
+   'mma.html':{monde:'Championnats du monde amateur IMMAF : chaîne non annoncée',france:'MMA amateur, Mondiaux et Europe IMMAF : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Hexagone MMA : RMC Sport · ARES : Canal+ Sport',principal:'UFC : RMC Sport'},
+   'lutte.html':{monde:'Championnats du monde : UWW+',france:'Europe et Mondiaux UWW : UWW+',regional:'Régional : chaîne non annoncée',national:'Championnats de France seniors : Sport en France',principal:'Ranking Series, Europe et Mondiaux UWW : UWW+'},
+   'athletisme.html':{monde:'Championnats du monde : France Télévisions',france:'Mondiaux 2027 : France Télévisions · Europe en salle 2027 : chaîne non annoncée',regional:'Régional : chaîne non annoncée',national:'Diamond League et championnats de France : L\u2019Équipe'}
   };
   const majDiffusion=()=>{
    const brut=location.pathname.split('/').pop();
@@ -1135,7 +1135,26 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   };
   let sousActif='';
   const sousData=()=>(vueActive==='principal'||vueActive==='national')?SOUS_T[fichier+'|'+sousActif]:null;
+  /* Onglet Coupe/Championnats du monde (Ben, 29 dec. 2026, capture
+     Ligue 1 dans la Coupe du monde foot) : uniquement le mondial,
+     aucun contenu de championnat national. */
+  const MONDE_T={
+   'foot.html':{prochain:['🏆 Coupe du monde féminine 2027','24 juin – 25 juillet 2027 au Brésil · France qualifiée, groupe F : Islande, Cameroun, Jamaïque · Détail ci-dessous.'],passes:[['Coupe du monde 2026','France demi-finaliste · Demi-finale : Espagne 2-0 France · Match pour la 3e place : Angleterre 6-4 France.'],['Coupe du monde 2022','Finale : Argentine 3-3 France après prolongation, 4-2 aux tirs au but.']]},
+   'rugby.html':{prochain:['🏆 Coupe du monde masculine 2027','1er octobre – 13 novembre 2027 en Australie · France qualifiée, poule E : États-Unis, Japon, Samoa · 📺 groupe TF1 · Détail ci-dessous.'],passes:[['Coupe du monde 2023','Finale : Afrique du Sud 12-11 Nouvelle-Zélande · France quart de finaliste, France 28-29 Afrique du Sud.']]},
+   'nba.html':{prochain:['🏆 Coupe du monde masculine FIBA 2027','27 août – 12 septembre 2027 à Doha, Qatar · France qualifiée · 📺 beIN SPORTS · Détail ci-dessous.'],passes:[['Qualifications Coupe du monde 2027','Estonie 73 – 81 France · France 130 – 126 Suède · Bleus officiellement qualifiés.']]},
+   'volley.html':{prochain:['🏆 Coupe du monde féminine FIVB 2027','Août – 5 septembre 2027, États-Unis et Canada · France qualifiée, poule C à Québec · Coupe du monde masculine en Pologne du 9 au 26 septembre 2027, France poule G à Olsztyn · Détail ci-dessous.'],passes:[['Coupe du monde · résultats passés','Résultats passés de Coupe du monde non relevés dans Kaya Sports pour le moment.']]},
+   'water-polo.html':{prochain:['🏆 Coupe du monde World Aquatics, phase finale','24 – 28 février 2027 à Athènes · Bleues non qualifiées, Bleus en Division 2 à Istanbul en janvier 2027 · Détail ci-dessous.'],passes:[['Coupe du monde · résultats passés','Résultats passés de Coupe du monde non relevés dans Kaya Sports pour le moment.']]},
+   'handball.html':{prochain:['🏆 Championnat du monde masculin 2027','13 – 31 janvier 2027 en Allemagne · France qualifiée, groupe D à Stuttgart : Koweït, Brésil, Argentine · 📺 beIN SPORTS · Détail ci-dessous.'],passes:[['Championnat du monde · résultats passés','Résultats passés de championnat du monde non relevés dans Kaya Sports pour le moment.']]},
+   'athletisme.html':{prochain:['🏆 Championnats du monde d’athlétisme 2027','10 – 19 septembre 2027 à Pékin · Sélection de France non arrêtée · 📺 France Télévisions · Détail ci-dessous.'],passes:[['Championnats du monde · Tokyo 2025','Jimmy Gressier, or du 10 000 m et bronze du 5 000 m.'],['Championnats du monde · Budapest 2023','Argent du relais 4×400 m masculin, record de France.']]},
+   'lutte.html':{prochain:['🏆 Championnats du monde seniors 2027','11 – 19 septembre 2027 à Las Vegas · Lutte libre, gréco-romaine et féminine, premiers quotas olympiques Los Angeles 2028 · 📺 UWW+ · Détail ci-dessous.'],passes:[['Championnats du monde · Astana 2026','France sans médaille, meilleur résultat : Rakhim Magamadov, 9e en libre 86 kg.']]},
+   'boxe.html':{prochain:['🏆 Championnats du monde de boxe amateur World Boxing','10 – 26 avril 2027 à Astana, Kazakhstan, qualification olympique · Détail ci-dessous.'],passes:[['Championnats du monde amateur · résultats passés','Résultats passés non relevés dans Kaya Sports pour le moment.']]},
+   'mma.html':{prochain:['🏆 Championnats du monde MMA amateur IMMAF','Novembre 2027 à Tbilissi, Géorgie, dates exactes non annoncées · Détail ci-dessous.'],passes:[['Championnats du monde amateur · résultats passés','Résultats passés non relevés dans Kaya Sports pour le moment.']]},
+   'cyclisme.html':{prochain:['🏆 Championnats du monde UCI Haute-Savoie Mont-Blanc','24 août – 5 septembre 2027 · Course en ligne hommes élite le 29 août, femmes élite le 5 septembre · 📺 France Télévisions · Détail ci-dessous.'],passes:[['Championnats du monde · résultats passés','Résultats passés des championnats du monde non relevés dans Kaya Sports pour le moment.']]},
+   'f1.html':{prochain:['🏆 Championnat du monde de Formule 1 2027','Reprise le 14 mars 2027 à Bahreïn, 24 Grands Prix, fin le 12 décembre 2027 à Abou Dhabi · 📺 Canal+ · Détail ci-dessous.'],passes:[['Championnat du monde · saison 2026','Champion pilotes : Kimi Antonelli, Mercedes, 442 points · Constructeurs : Mercedes, 736 points.']]},
+   'motogp.html':{prochain:['🏆 Championnat du monde MotoGP 2027','Reprise le 7 mars 2027 en Thaïlande, 22 Grands Prix, Le Mans le 16 mai 2027 · 📺 Canal+ · Détail ci-dessous.'],passes:[['Championnat du monde · saison 2026','Champion : Marc Márquez, Ducati, 459 points.']]}
+  };
   const dataOnglet=vue=>{
+   if(vue==='monde')return MONDE_T[fichier]||{prochain:['🏆 Coupe du monde','Détail ci-dessous.'],passes:[]};
    const o=ONGLETS_T[fichier];
    if(o&&o[vue])return o[vue];
    if(vue==='regional'){
@@ -1179,20 +1198,20 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      billetterie officielle) : rien n'est inventé, ce qui n'est pas relevé
      est dit. Aucun favori : encart général et invitation à en choisir un. */
   const FAVS_ENCART={
-   'foot.html':[['fav-foot','Lille','⚽ Ligue 1','principal'],['fav-niveaux-foot',"US Boulogne Côte d'Opale",'🇫🇷 National','national']],
-   'nba.html':[['fav-nba','San Antonio Spurs','🏀 NBA','principal'],['fav-joueur-nba','__joueur__','🏀 Joueur favori','principal'],['fav-niveaux-basket','BCM Gravelines-Dunkerque','🇫🇷 Basket France','national']],
-   'rugby.html':[['fav-rugby','Pau','🏉 Top 14','principal'],['fav-niveaux-rugby','RC Roubaix','🇫🇷 National','national'],['fav-6nations','France','🏉 Tournoi des 6 Nations','france']],
-   'f1.html':[['fav-f1','Mercedes','🏎️ Écurie favorite','principal']],
-   'motogp.html':[['fav-motogp','Ducati Lenovo','🏍️ Écurie favorite','principal']],
+   'foot.html':[['fav-foot','','⚽ Ligue 1','principal'],['fav-niveaux-foot','','🇫🇷 National','national']],
+   'nba.html':[['fav-nba','San Antonio Spurs','🏀 NBA','principal'],['fav-joueur-nba','__joueur__','🏀 Joueur favori','principal'],['fav-niveaux-basket','','🇫🇷 Basket France','national']],
+   'rugby.html':[['fav-rugby','','🏉 Top 14','principal'],['fav-niveaux-rugby','','🇫🇷 National','national'],['fav-6nations','','🏉 Tournoi des 6 Nations','france']],
+   'f1.html':[['fav-f1','','🏎️ Écurie favorite','principal']],
+   'motogp.html':[['fav-motogp','','🏍️ Écurie favorite','principal']],
    'tennis.html':[['fav-tennis-atp','','🎾 ATP','principal'],['fav-tennis-wta','','🎾 WTA','principal']],
    'volley.html':[['fav-volley-masculin','','🏐 Volstar masculin','national'],['fav-volley-feminin','','🏐 Volstar féminin','national']],
    'handball.html':[['fav-handball-starligue','','🤾 Daikin StarLigue','national'],['fav-handball-lfh','','🤾 Ligue Butagaz Énergie','national']],
-   'cyclisme.html':[['fav-cyclisme','Paul Seixas','🚴 Coureur favori','national']],
-   'water-polo.html':[['fav-waterpolo-masculin','Douaisis Agglo Water-Polo','🤽 Élite masculine','national'],['fav-waterpolo-feminin','Lille UC Métropole Water-Polo','🤽 Élite féminine','national']],
-   'boxe.html':[['fav-boxe','Cédric Doumbé','🥊 Boxe','national']],
-   'mma.html':[['fav-mma-france','Damien Lapilus','🥋 MMA France','national'],['fav-mma-international','Benoît Saint Denis','🥋 MMA International','principal']],
-   'lutte.html':[['fav-lutte','Ibrahim Ghanem','🤼 Lutte','national']],
-   'athletisme.html':[['fav-athletisme','Jimmy Gressier','🏃 Athlète favori','national']]
+   'cyclisme.html':[['fav-cyclisme','','🚴 Coureur favori','national']],
+   'water-polo.html':[['fav-waterpolo-masculin','','🤽 Élite masculine','national'],['fav-waterpolo-feminin','','🤽 Élite féminine','national']],
+   'boxe.html':[['fav-boxe','','🥊 Boxe','national']],
+   'mma.html':[['fav-mma-france','','🥋 MMA France','national'],['fav-mma-international','','🥋 MMA International','principal']],
+   'lutte.html':[['fav-lutte','','🤼 Lutte','national']],
+   'athletisme.html':[['fav-athletisme','','🏃 Athlète favori','national']]
   };
   const AFF_ENCART={'Lille':'LOSC Lille','Pau':'Section Paloise (Pau)'};
   const normEncart=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -1412,7 +1431,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=171';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=172';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1531,7 +1550,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=171';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=172';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1633,7 +1652,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const titre=sec.querySelector('.tournoi-titre'),texte=sec.querySelector('.tournoi-texte');
    if(!titre||!texte||sousData())return;
    if(fichier==='foot.html'&&vueActive==='principal'){
-    const fav=lireFavEncart('fav-foot','Lille');
+    const fav=lireFavEncart('fav-foot','');
     texte.textContent=fav==='Lille'
      ?'Prochains matchs dès le 2 janvier 2027, LOSC – Strasbourg le 3 janvier 2027 à 17 h 15 · 📺 Ligue 1+ · Programme, classement et billetterie officielle ci-dessous.'
      :'Prochains matchs dès le 2 janvier 2027 · 📺 Ligue 1+ · Programme, classement et billetterie officielle ci-dessous.';
@@ -1762,7 +1781,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=171" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=172" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -2007,7 +2026,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=171';var s2=document.createElement('script');s2.src='logos-clubs.js?v=171';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=172';var s2=document.createElement('script');s2.src='logos-clubs.js?v=172';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2086,7 +2105,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=171';
+  var s=document.createElement('script');s.src='drapeaux.js?v=172';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2098,7 +2117,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 (function(){
  if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-   navigator.serviceWorker.register('sw.js?v=171').catch(function(){});
+   navigator.serviceWorker.register('sw.js?v=172').catch(function(){});
   });
  }
  var invite=null;
@@ -2333,7 +2352,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=171':'archives.html?v=171#'+id);
+  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=172':'archives.html?v=172#'+id);
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
