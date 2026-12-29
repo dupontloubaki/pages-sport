@@ -940,8 +940,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=168">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=168#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=169">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=169#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1342,7 +1342,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=168';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=169';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1461,7 +1461,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=168';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=169';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1692,7 +1692,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=168" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=169" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe" open><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -1936,7 +1936,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=168';var s2=document.createElement('script');s2.src='logos-clubs.js?v=168';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=169';var s2=document.createElement('script');s2.src='logos-clubs.js?v=169';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2015,7 +2015,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=168';
+  var s=document.createElement('script');s.src='drapeaux.js?v=169';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2027,7 +2027,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 (function(){
  if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-   navigator.serviceWorker.register('sw.js?v=168').catch(function(){});
+   navigator.serviceWorker.register('sw.js?v=169').catch(function(){});
   });
  }
  var invite=null;
@@ -2248,26 +2248,21 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 /* Archives visibles par sport (Ben, 29 dec. 2026) : bouton « Archives »
    au meme endroit sur chaque page sport, dans la barre de navigation a
    cote du choix du sport, ouvrant archives.html sur le sport de la page.
-   Sur l'accueil, gros bouton avant les tuiles des sports. */
+   Sur l'accueil, pas de gros bouton « Archives par sport » (retire le
+   29 dec. 2026 a 12 h 36, devenu inutile) : le lien Archives sous
+   chaque tuile sport suffit, 1 tap direct. */
 (function(){
  var fichier=(location.pathname.split('/').pop()||'index.html');
  var IDS={'nba.html':'basket','rugby.html':'rugby','foot.html':'foot','f1.html':'f1','motogp.html':'motogp','tennis.html':'tennis','volley.html':'volley','handball.html':'handball','cyclisme.html':'cyclisme','water-polo.html':'water-polo','boxe.html':'boxe','lutte.html':'lutte','mma.html':'mma','arts-martiaux.html':'arts-martiaux','athletisme.html':'athletisme','jeux-olympiques.html':'jeux-olympiques','jeux-olympiques-archives.html':'jeux-olympiques'};
  function poser(){
   if(document.querySelector('.btn-archives'))return;
-  if(fichier==='index.html'||fichier===''){
-   var grille=document.getElementById('sports');
-   if(!grille||!grille.parentNode)return;
-   var p=document.createElement('p');
-   p.innerHTML='<a class="btn-archives" style="display:flex;justify-content:center;width:100%;font-size:1.05rem" href="archives.html?v=168">🗄️ Archives par sport</a>';
-   grille.parentNode.insertBefore(p,grille);
-   return;
-  }
+  if(fichier==='index.html'||fichier==='')return;
   var base=fichier.replace('-regional.html','.html');
   var id=IDS[base];if(!id)return;
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=168':'archives.html?v=168#'+id);
+  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=169':'archives.html?v=169#'+id);
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
