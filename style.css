@@ -293,3 +293,8 @@ html,body{overflow-x:clip}
 .onglet-national{border-color:#16a34a;color:#86efac}.onglet-national.actif{background:#16a34a;border-color:#16a34a;color:#fff}
 .arena3.arena4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:600px){.arena3.arena4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Recherche générale par ville sur l'accueil (Ben, 29 déc. 2026) */
+.recherche-accueil input[type="search"]{width:100%;box-sizing:border-box;min-height:52px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:12px;font-size:1.05rem}
+.recherche-accueil .resultat-club{display:block;width:100%;box-sizing:border-box;text-align:left;min-height:52px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:10px 12px;font-size:1rem;text-decoration:none;overflow-wrap:break-word}
+.recherche-accueil .resultat-club:active,.recherche-accueil .resultat-club:focus{border-color:#f2762e}

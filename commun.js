@@ -728,6 +728,27 @@ document.addEventListener('DOMContentLoaded',()=>{
      .then(()=>{indexVille=construireIndexVille();afficherResultatsVille()});
    }
   });
+  /* Lien profond depuis la recherche générale par ville de l'accueil
+     (Ben, 29 déc. 2026) : #club=Nom&type=regional&region=Région ouvre
+     la région et choisit le club comme favori, comme un tap sur un
+     résultat de la recherche régionale de cette page. */
+  const mClubReg=(location.hash||'').match(/^#club=([^&]+)&type=regional(?:&region=([^&]+))?$/);
+  if(mClubReg){
+   const nomClub=decodeURIComponent(mClubReg[1]);
+   const regionClub=mClubReg[2]?decodeURIComponent(mClubReg[2]):'';
+   const ouvrirClub=()=>{
+    indexVille=construireIndexVille();
+    const e=indexVille.find(x=>normVille(x.equipe)===normVille(nomClub)&&(!regionClub||x.region===regionClub))
+      ||indexVille.find(x=>normVille(x.equipe)===normVille(nomClub));
+    if(e){ouvrirEquipeVille(e);return}
+    const i=regs.findIndex(r=>r.label===regionClub);
+    if(i>=0){regionalChoix=i;appliquerRegional()}
+    if(rechVille){rechVille.value=nomClub;afficherResultatsVille()}
+   };
+   const aChargerClub=(HDF_IDF_VILLE[sportVille]||[]).filter(c=>!window[c[2]]);
+   if(aChargerClub.length)Promise.all(aChargerClub.map(c=>chargeScript(c[1]).catch(()=>null))).then(ouvrirClub);
+   else setTimeout(ouvrirClub,60);
+  }
   retourRegions=document.createElement('div');retourRegions.className='retour-regions';retourRegions.hidden=true;
   const b1=document.createElement('button');b1.type='button';b1.className='bouton-retour-regions';b1.textContent='← Toutes les régions';
   b1.addEventListener('click',()=>{regionalChoix=null;appliquerRegional();cont.regional.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -879,6 +900,43 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   setTimeout(choisirVille,60);
  }
+ /* Lien profond depuis la recherche générale par ville de l'accueil
+    (Ben, 29 déc. 2026) : #club=Nom&type=national|principal ouvre le
+    bon onglet et choisit le club comme favori quand le sélecteur le
+    contient, sinon surligne sa ligne. Le régional est traité dans
+    construireTuilesRegional. */
+ const mClub=(location.hash||'').match(/^#club=([^&]+)&type=(national|principal)(?:&region=([^&]+))?$/);
+ if(mClub){
+  const nomClub=decodeURIComponent(mClub[1]);
+  const vueClub=(mClub[2]==='national'&&cfg.national)?'national':(cfg.principal?'principal':'national');
+  if(cfg[vueClub]){
+   activer(vueClub);
+   const normClub=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
+   let essaisClub=0;
+   const choisirClub=()=>{
+    const sels=cont[vueClub].querySelectorAll('select');
+    for(const sel of sels){
+     if(/joueur/.test(sel.id||''))continue;
+     const opt=Array.prototype.find.call(sel.options,o=>o.value&&normClub(o.value)===normClub(nomClub));
+     if(opt){
+      const sous=cfg[vueClub].sous;
+      if(sous){const i=sous.findIndex(it=>{const el=document.querySelector(it.sel);return el&&(el===sel||el.contains(sel))});
+       if(i>=0){activerSous(vueClub,i,true);reappliquer(vueClub)}}
+      sel.value=opt.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
+      sel.scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+     }
+    }
+    if(++essaisClub<30){setTimeout(choisirClub,200);return}
+    /* pas de sélecteur avec ce club : surligner sa ligne dans l'onglet */
+    cont[vueClub].querySelectorAll('.row').forEach(row=>{
+     if(normClub(row.textContent).indexOf(normClub(nomClub))>=0){
+      row.style.outline='2px solid #f2762e';row.scrollIntoView({behavior:'smooth',block:'center'});
+     }});
+   };
+   setTimeout(choisirClub,60);
+  }
+ }
 });
 })();
 
@@ -974,8 +1032,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=125">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=125#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=127">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=127#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
