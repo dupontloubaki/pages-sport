@@ -3,7 +3,7 @@
    le cache ne sert que hors ligne, avec la derniere copie visitee.
    Il sert aussi le manifest dynamique des raccourcis club (nom, icone
    initiales, lien profond) pour installer un club sur l'ecran d'accueil. */
-var CACHE='kaya-sports-v172';
+var CACHE='kaya-sports-v173';
 self.addEventListener('install',function(e){self.skipWaiting()});
 self.addEventListener('activate',function(e){
  e.waitUntil(caches.keys().then(function(noms){

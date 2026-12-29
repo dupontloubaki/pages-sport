@@ -126,7 +126,7 @@ function ligneRegional(m,fav,competition,dureeMin){
  let badge='';
  if(joue&&estFav){const sf=dom===fav?sd:se,sa=dom===fav?se:sd;const r=sf>sa?['VICTOIRE','win']:sf<sa?['DÉFAITE','loss']:['NUL','draw'];badge=' <b class="'+r[1]+' badge">'+r[0]+'</b>'}
  const score=joue?' <b class="'+cls(sd,se)+'">'+esc(sd)+'</b> – <b class="'+cls(se,sd)+'">'+esc(se)+'</b> ':' – ';
- const quand=fmtISO(m[0])+(m[5]?' · '+esc(m[5]):'');
+ const quand=fmtISO(m[0])+(m[5]?' · '+esc(m[5]):'')+(m[6]?'<br>'+esc(m[6]):'');
  let cal='';
  const aujourdhui=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  if(!joue&&m[0]>=aujourdhui)cal=calBouton(evenementRegional(m,competition,dureeMin),billetteriePour(dom,sportBilletterie(competition)))
@@ -136,6 +136,7 @@ function evenementRegional(m,competition,dureeMin){
   titre:m[1]+' – '+m[3],dureeMin:dureeMin||120,
   description:(competition||'Championnat régional')+'\nSource : Kaya Sports, données du championnat régional. Si le match est reporté ou change d\'heure, cet événement ne se mettra pas à jour tout seul.'};
  if(m[5])ev.debut=parisVersUTC(m[0],m[5]);else ev.jourEntier=m[0];
+ if(m[6])ev.lieu=m[6];
  return ev}
 function initRegional(cfg){
  const zone=$(cfg.zone);if(!zone)return;
@@ -150,14 +151,14 @@ function initRegional(cfg){
   '<section class="card fav"><div class="big" id="'+cfg.zone+'-favtitre"></div>'+
   '<p><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
   '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div>'+
-  '<p class="muted" id="'+cfg.zone+'-calmsg">Les données régionales ne contiennent que la prochaine journée : le bouton ajoute le prochain match programmé de ton équipe favorite, pas toute la saison. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.</p></section>'+
+  '<p class="muted" id="'+cfg.zone+'-calmsg"></p></section>'+
   '<section class="card"><h2>Calendrier · mon équipe</h2>'+
   '<p><button class="caltout" id="'+cfg.zone+'-caltous"></button></p>'+
-  '<p class="muted" id="'+cfg.zone+'-caltousmsg">Un seul fichier avec les matchs programmés de ton équipe sélectionnée dans cet onglet. Les données ne contiennent pas toute la saison : seulement la prochaine journée et les retards affichés. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>'+
+  '<p class="muted" id="'+cfg.zone+'-caltousmsg"></p></section>'+
   '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
   '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreres"></h2><div id="'+cfg.zone+'-resultats"></div></section>'+
-  '<section class="card"><h2 id="'+cfg.zone+'-titreprog"></h2><div id="'+cfg.zone+'-programme"></div></section>'+
+  '<section class="card"><h2 id="'+cfg.zone+'-titreprog"></h2><p class="muted" id="'+cfg.zone+'-programmemsg"></p><div id="'+cfg.zone+'-programme"></div></section>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titrecl"></h2><div id="'+cfg.zone+'-classement"></div></section>'+
   '<p class="muted">Données du '+esc(data.dateAffichee)+' · source : '+esc(data.source)+'. Aucune source publique ne permet de récupérer ces championnats automatiquement dans le navigateur : cette partie est mise à jour à la demande après chaque journée.</p>';
  const selFav=$(cfg.zone+'-choixfav');
@@ -175,48 +176,69 @@ function initRegional(cfg){
   if(!tf){$(cfg.zone+'-favclassement').textContent='';$(cfg.zone+'-favmatchs').innerHTML='<p class="muted">Choisis ton équipe favorite ci-dessus : classement, dernier résultat et prochain match s\'afficheront ici.</p>';}
   if(tf){const r=tf.ligne;$(cfg.zone+'-favclassement').textContent='Classement : '+r[0]+(r[0]===1?'er':'e')+' de '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule)+' · '+r[2]+' points';
    const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
-   const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
+   const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1],m[4]]);
    const compFav=(cfg.titre||'Championnat régional')+' · '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule);
    const blocFav=(titre,matchs)=>matchs.length?'<p class="encart-fav-titre">'+titre+'</p>'+matchs.map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join(''):'';
    $(cfg.zone+'-favmatchs').innerHTML=(blocFav('Prochain match',prog.slice(0,1))+blocFav('Dernier résultat',res.slice(-1)))||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';} /* un seul bouton calendrier, collé au prochain match (Ben, 29 déc. 2026) */
   const p=actuel,titre=p.niveau+(p.poule==='unique'?' · poule unique':' · Poule '+p.poule);
   $(cfg.zone+'-titreres').textContent=titre+' · résultats récents';
-  $(cfg.zone+'-titreprog').textContent=titre+' · prochains matchs';
+  $(cfg.zone+'-titreprog').textContent=titre+(p.programmeComplet?' · prochains matchs · programme restant complet':' · prochains matchs relevés');
+  $(cfg.zone+'-programmemsg').textContent=p.programmeComplet?'Tous les matchs restants de la phase régulière sont relevés dans cette poule, phases finales non comprises.':'Programme incomplet dans les données : seule la prochaine journée relevée et les retards affichés sont là, pas toute la saison.';
   $(cfg.zone+'-titrecl').textContent=titre+' · classement';
   const compPoule=(cfg.titre||'Championnat régional')+' · '+titre;
   $(cfg.zone+'-resultats').innerHTML=p.resultats.length?p.resultats.map(m=>ligneRegional(m,fav,compPoule,cfg.dureeMin)).join(''):'Aucun résultat récent.';
   const progFutur=p.programme.filter(m=>m[0]>=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
-  $(cfg.zone+'-programme').innerHTML=progFutur.length?progFutur.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match à venir dans les données.';
+  $(cfg.zone+'-programme').innerHTML=progFutur.length?progFutur.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1],m[4]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match à venir dans les données.';
   $(cfg.zone+'-classement').innerHTML='<table><tr><th>Rang</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+
    p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>';majBoutonCal()}
+ function couvertureCal(){
+  const tf=trouveFav();
+  return {complet:!!(tf&&tf.poule.programmeComplet),poule:tf?tf.poule:null};
+ }
  function tousMatchsRegionaux(){
-  /* Bouton calendrier global = matchs de l'equipe selectionnee seulement, jamais toute la journee (Ben, 29 dec. 2026, capture 178 matchs). */
+  /* Bouton calendrier global = matchs de l'equipe selectionnee seulement,
+     jamais toute la journee (Ben, 29 dec. 2026). Programme complet seulement
+     quand la poule porte programmeComplet (releve officiel) ; sinon les
+     donnees ne contiennent que la prochaine journee relevee et le libelle
+     le dit honnetement (Ben, 29 dec. 2026, capture ROC 1 match). */
   if(!fav)return [];
+  const tf=trouveFav();if(!tf)return [];
+  const p=tf.poule;
   const maintenant=Date.now();
   const aujourdhui=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const vus=new Set(),evenements=[];
-  for(const p of poules){
-   const competition=(cfg.titre||'Championnat régional')+' · '+p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule);
-   for(const x of p.programme){
-     if(x[2]!==fav&&x[3]!==fav)continue;
-    const m=[x[0],x[2],null,x[3],null,x[1]];
+  const competition=(cfg.titre||'Championnat régional')+' · '+p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule);
+  for(const x of p.programme){
+    if(x[2]!==fav&&x[3]!==fav)continue;
+    const m=[x[0],x[2],null,x[3],null,x[1],x[4]];
     const ev=evenementRegional(m,competition,cfg.dureeMin);
     const futur=ev.debut?ev.debut.getTime()>maintenant:m[0]>=aujourdhui;
-    if(futur&&!vus.has(ev.uid)){vus.add(ev.uid);evenements.push(ev)}}}
+    if(futur&&!vus.has(ev.uid)){vus.add(ev.uid);evenements.push(ev)}}
   return evenements.sort((a,b)=>String(a.debut?a.debut.toISOString():a.jourEntier).localeCompare(String(b.debut?b.debut.toISOString():b.jourEntier)))}
  const btnTous=$(cfg.zone+'-caltous');
  function majBoutonCal(){
-  if(!fav){btnTous.textContent='📅 Choisis ton équipe pour ajouter ses matchs à mon calendrier';btnTous.title='Choisis ton équipe dans la zone unique ci-dessus';return}
+  const msg=$(cfg.zone+'-calmsg'),msgTous=$(cfg.zone+'-caltousmsg');
+  if(!fav){btnTous.textContent='📅 Choisis ton équipe pour ajouter ses matchs à mon calendrier';btnTous.title='Choisis ton équipe dans la zone unique ci-dessus';
+   if(msg)msg.textContent='Choisis ton équipe favorite : le bouton calendrier dira exactement s\'il ajoute tous ses matchs restants ou seulement le prochain match relevé.';
+   if(msgTous)msgTous.textContent='Un seul fichier .ics pour ton équipe sélectionnée, jamais toute la journée. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.';
+   return}
   const n=tousMatchsRegionaux().length;
-  btnTous.textContent='📅 Ajouter à mon calendrier : les matchs de '+fav+' ('+n+' match'+(n>1?'s':'')+')';
-  btnTous.title='Ajouter les matchs de '+fav+' au calendrier';
+  const complet=couvertureCal().complet;
+  if(complet)btnTous.textContent='📅 Ajouter à mon calendrier : les matchs restants de '+fav+' ('+n+' match'+(n>1?'s':'')+')';
+  else if(n===1)btnTous.textContent='📅 Ajouter à mon calendrier : le prochain match de '+fav;
+  else if(n>1)btnTous.textContent='📅 Ajouter à mon calendrier : les prochains matchs relevés de '+fav+' ('+n+' matchs)';
+  else btnTous.textContent='📅 Aucun prochain match relevé pour '+fav;
+  btnTous.title=btnTous.textContent;
+  if(msg)msg.textContent=complet?'Programme restant complet relevé pour cette poule : le bouton ci-dessous ajoute les '+n+' matchs restants de '+fav+' en phase régulière, phases finales non comprises. Fichier instantané : un report ultérieur ne mettra pas les événements à jour tout seul.':'Programme incomplet dans les données de cette poule : seule la prochaine journée relevée est là, pas toute la saison. Le bouton ci-dessous ajoute donc '+(n===1?'le prochain match relevé':n>1?'les '+n+' prochains matchs relevés':'aucun match')+' de '+fav+'. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.';
+  if(msgTous)msgTous.textContent='Un seul fichier .ics avec '+(complet?'tous les matchs restants relevés':n===1?'le prochain match relevé':'les prochains matchs relevés')+' de ton équipe sélectionnée, jamais toute la journée. '+(complet?'Phases finales non comprises. ':'Ce n\'est pas toute la saison. ')+'Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.';
  }
  btnTous.onclick=()=>{
   if(!fav){$(cfg.zone+'-caltousmsg').textContent='Choisis ton équipe dans la zone unique ci-dessus, puis ce bouton ajoutera ses matchs.';selFav.focus();selFav.scrollIntoView({behavior:'smooth',block:'center'});return}
   const evenements=tousMatchsRegionaux();
   if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir pour '+fav+' dans les données, aucun fichier créé.';return}
   calTelecharger(evenements,calSlug(cfg.titre||cfg.zone)+'-'+calSlug(fav)+'.ics',(cfg.titre||'Championnat régional')+' · '+fav);
-  $(cfg.zone+'-caltousmsg').textContent='✅ '+evenements.length+' match'+(evenements.length>1?'s':'')+' de '+fav+' dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Ce n\'est pas toute la saison : les données ne contiennent que la prochaine journée et les retards affichés. Instantané : un report ultérieur ne mettra pas les événements à jour tout seul.'};
+  const complet=couvertureCal().complet;
+  $(cfg.zone+'-caltousmsg').textContent='✅ '+evenements.length+' match'+(evenements.length>1?'s':'')+' de '+fav+' dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. '+(complet?'Ce sont tous les matchs restants relevés de la phase régulière, phases finales non comprises.':'Ce n\'est pas toute la saison : les données ne contiennent que la prochaine journée relevée et les retards affichés.')+' Instantané : un report ultérieur ne mettra pas les événements à jour tout seul.'};
  selFav.onchange=()=>{fav=selFav.value;setFav(cfg.favCle,fav);const tf=trouveFav();if(tf){actuel=tf.poule;selNiv.value=actuel.niveau;remplitPoules()}affiche()};
  selNiv.onchange=()=>{remplitPoules();actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
  selPoule.onchange=()=>{actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
@@ -501,7 +523,7 @@ function mondeHtml(titre,rows,ev,archive){
  +rows.map(r=>'<div class="row"><span><b>'+r[0]+'</b>'+(r[1]?'<br><span class="muted">'+r[1]+'</span>':'')+'</span>'+(r[2]?'<span class="muted">'+r[2]+'</span>':'')+'</div>').join('')
  +(ev?calBouton(ev):'')
  +'<p class="muted">Billetterie officielle : pas de lien vérifié dans Kaya Sports pour le moment, aucun revendeur.</p>'
- +(archive?'<p><a href="archives.html?v=172#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
+ +(archive?'<p><a href="archives.html?v=173#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
  +'</section>';
 }
 const MONDE={
@@ -719,12 +741,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const normVille=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
   const ALIAS_VILLE={'tourcoing':['tourquennois'],'marcq':['marcquois'],'marcq en baroeul':['marcquois','marcq'],'lille':['lillois'],'dunkerque':['dunkerquois'],'valenciennes':['valenciennois'],'arras':['arrageois'],'amiens':['amienois'],'rouen':['rouennais'],'nantes':['nantais'],'bordeaux':['bordelais'],'toulouse':['toulousain'],'montpellier':['montpellierain'],'lyon':['lyonnais'],'marseille':['marseillais'],'nice':['nicois'],'rennes':['rennais'],'strasbourg':['strasbourgeois'],'dijon':['dijonnais'],'clermont':['clermontois'],'toulon':['toulonnais'],'perpignan':['perpignanais'],'bayonne':['bayonnais'],'pau':['palois'],'la rochelle':['rochelais'],'castres':['castrais'],'brive':['briviste'],'agen':['agenais'],'beziers':['biterrois'],'narbonne':['narbonnais'],'grenoble':['grenoblois'],'vannes':['vannetais'],'aurillac':['aurillacois'],'montauban':['montalbanais'],'dax':['dacquois'],'biarritz':['biarrot'],'chambery':['chamberien'],'saint etienne':['stephanois'],'bethune':['bethunois'],'compiegne':['compiegnois'],'laon':['laonnois'],'soissons':['soissonnais'],'boulogne':['boulonnais'],'calais':['calaisien'],'cambrai':['cambraisien'],'maubeuge':['maubeugeois'],'saint omer':['audomarois'],'arras':['arrageois']};
   const HDF_IDF_VILLE={
-   'rugby':[['Hauts-de-France','regional-rugby.js?v=98','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=98','REGIONAL_IDF_RUGBY','rugbyregidf']],
-   'foot':[['Hauts-de-France','regional-foot.js?v=98','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=98','REGIONAL_IDF_FOOT','footregidf']],
-   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=98','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=98','REGIONAL_BASKET_IDF','zone-regional-idf']],
-   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=98','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=98','REGIONAL_HANDBALL_IDF','regidf']],
-   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=98','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=98','REGIONAL_VOLLEY_IDF','regidf']],
-   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=98','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=98','REGIONAL_WATERPOLO_IDF','regidf']]
+   'rugby':[['Hauts-de-France','regional-rugby.js?v=173','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=173','REGIONAL_IDF_RUGBY','rugbyregidf']],
+   'foot':[['Hauts-de-France','regional-foot.js?v=173','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=173','REGIONAL_IDF_FOOT','footregidf']],
+   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=173','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=173','REGIONAL_BASKET_IDF','zone-regional-idf']],
+   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=173','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=173','REGIONAL_HANDBALL_IDF','regidf']],
+   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=173','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=173','REGIONAL_VOLLEY_IDF','regidf']],
+   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=173','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=173','REGIONAL_WATERPOLO_IDF','regidf']]
   };
   const NIVEAUX_VILLE={'rugby':['NIVEAUX_RUGBY','National'],'foot':['NIVEAUX_FOOT','National'],'nba':['NIVEAUX_BASKET','National']};
   let indexVille=null,chargementVille=null;
@@ -1010,8 +1032,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=172">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=172#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=173">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=173#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1431,7 +1453,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=172';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=173';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1550,7 +1572,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=172';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=173';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1781,7 +1803,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=172" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=173" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -2026,7 +2048,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=172';var s2=document.createElement('script');s2.src='logos-clubs.js?v=172';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=173';var s2=document.createElement('script');s2.src='logos-clubs.js?v=173';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2105,7 +2127,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=172';
+  var s=document.createElement('script');s.src='drapeaux.js?v=173';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2117,7 +2139,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 (function(){
  if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-   navigator.serviceWorker.register('sw.js?v=172').catch(function(){});
+   navigator.serviceWorker.register('sw.js?v=173').catch(function(){});
   });
  }
  var invite=null;
@@ -2352,7 +2374,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=172':'archives.html?v=172#'+id);
+  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=173':'archives.html?v=173#'+id);
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
