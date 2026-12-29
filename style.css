@@ -341,3 +341,25 @@ td .coordonnees-club{margin-top:6px;text-align:left}
 .choix-favori-chevron{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;background:transparent;border:0;color:#f2762e;font-size:1.3rem;cursor:pointer}
 .choix-favori-propositions{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .choix-favori-actuel{border-color:#f2762e!important}
+
+/* Logo sur l'équipe favorite + Coordonnées compactes en tableau (Ben, 29 déc. 2026) */
+.encart-fav-nom{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo-fav-slot{display:inline-flex;align-items:center;flex:0 0 auto}
+.logo-fav-slot:empty{display:none}
+.logo-fav-slot .logo-club{margin-right:0}
+.drapeau-fav{width:40px;height:30px;margin-right:0}
+.initiales-club{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800;font-size:.85rem;margin-right:8px;vertical-align:middle;flex:0 0 auto}
+.initiales-grand{width:52px;height:52px;font-size:1.05rem;margin-right:0}
+.logo-club-petit{width:32px;height:32px}
+td .logo-club-petit,li .logo-club-petit{margin-right:6px}
+.choix-favori-zone .logo-fav-slot-zone{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none}
+.choix-favori-zone .logo-fav-slot-zone .logo-club{width:36px;height:36px}
+.choix-favori-zone .logo-fav-slot-zone .initiales-club{width:36px;height:36px;margin-right:0}
+.choix-favori-zone .choix-favori-unique{padding-left:52px!important}
+td .coordonnees-club{display:inline-block;max-width:100%;margin:4px 0 2px;padding:0 10px;vertical-align:middle}
+td .coordonnees-club summary{min-height:36px;font-size:.92rem}
+td .coordonnees-club[open]{display:block;padding:4px 12px 8px}
+li .coordonnees-club{padding:0 10px}
+li .coordonnees-club summary{min-height:40px}
+li .coordonnees-club[open]{padding:4px 12px 8px}
+@media(max-width:600px){.logo-club-petit{width:28px;height:28px}.initiales-club{width:30px;height:30px}}

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="Kaya Sports"><meta name="apple-mobile-web-app-title" content="Kaya Sports"><meta property="og:title" content="Matchs en direct · Kaya Sports">
-<title>Matchs en direct · Kaya Sports</title><link rel="icon" href="icone.svg"><meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.svg"><link rel="stylesheet" href="style.css?v=140"></head><body>
-<header><h1 class="titre-principal titre-logo"><img class="logo-kaya-sports logo-kaya-sports-petit" src="logo-kaya-sports.svg?v=140" alt="Kaya Sports" width="1200" height="328"><span class="titre-page-sport">🔴 Matchs en direct</span></h1><nav class="nav-sport"><a class="retour-accueil" href="index.html?v=140">← Accueil</a></nav><div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par</span><span class="sponsor-sport">Photographie de sport</span></a></div></header>
+<title>Matchs en direct · Kaya Sports</title><link rel="icon" href="icone.svg"><meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.svg"><link rel="stylesheet" href="style.css?v=141"></head><body>
+<header><h1 class="titre-principal titre-logo"><img class="logo-kaya-sports logo-kaya-sports-petit" src="logo-kaya-sports.svg?v=141" alt="Kaya Sports" width="1200" height="328"><span class="titre-page-sport">🔴 Matchs en direct</span></h1><nav class="nav-sport"><a class="retour-accueil" href="index.html?v=141">← Accueil</a></nav><div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par</span><span class="sponsor-sport">Photographie de sport</span></a></div></header>
 <div class="contact-lecteur"><a class="contact-lecteur-lien" href="mailto:contact@kayaphoto.com?subject=Kaya%20Sports%20%E2%80%94%20demande%20d%27un%20lecteur&body=Bonjour%2C%0A%0AJ%27ai%20une%20demande%20particuli%C3%A8re%20au%20sujet%20de%20Kaya%20Sports.%0A%0AMa%20demande%20%3A%0A%0A%0APage%20d%27o%C3%B9%20j%27%C3%A9cris%20%3A%20Matchs%20en%20direct%20%28direct.html%29%0A" aria-label="Envoyer un message à KAYAPHOTO pour une demande particulière">✉️ Une demande ?</a></div>
 <main>
 <p class="muted">Tous les matchs en cours, tous sports confondus, quand une source en direct fiable répond dans ton navigateur. Actualisation chaque minute tant que cette page est ouverte et visible.</p>
@@ -10,7 +10,7 @@
 <section class="card"><h2>Prochains rendez-vous</h2><div id="prochains-zone"><p class="muted">Chargement du programme proche…</p></div></section>
 <p class="muted">Sports couverts en direct : rugby Top 14 et Tournoi des 6 Nations, foot Ligue 1, basket NBA, tennis ATP et WTA, quand ESPN répond. Handball féminin Ligue Butagaz Énergie : la source officielle ne donne pas de statut en direct fiable, seuls ses prochains matchs sont affichés, aucun score en cours inventé. Les autres sports n’ont pas de source en direct fiable dans le navigateur.</p>
 </main>
-<script src="commun.js?v=140"></script>
+<script src="commun.js?v=141"></script>
 <script>
 const CHAINES27={'Pau vs Clermont Auvergne':'Canal+','Perpignan vs Lyon':'Canal+ Sport','Vannes vs La Rochelle':'Canal+ Live 4','Castres Olympique vs Bordeaux Begles':'Canal+ Live 3','Montpellier Herault vs Bayonne':'Canal+ Live 5','Racing 92 vs Stade Francais Paris':'Canal+ Sport','Stade Toulousain vs Toulon':'Canal+'};
 const SOURCES=[
@@ -29,7 +29,7 @@ function ligneDirect(m){
  const score=m.s1!==null&&m.s1!==undefined?(' <b class="'+cls[0]+'">'+esc(m.s1)+'</b> – <b class="'+cls[1]+'">'+esc(m.s2)+'</b> '):' – ';
  return '<div class="row"><span><b>'+esc(m.competition)+'</b><br>'+esc(m.e1)+score+esc(m.e2)
   +(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')
-  +'</span><span class="muted">'+esc(m.quand)+'<br><a class="direct-retour" href="'+m.page+'?v=140">Voir le sport →</a></span></div>'
+  +'</span><span class="muted">'+esc(m.quand)+'<br><a class="direct-retour" href="'+m.page+'?v=141">Voir le sport →</a></span></div>'
   +(m.enCours&&boutonDirect(m.sport,m.chaine)?'<div class="calzone">'+boutonDirect(m.sport,m.chaine)+'</div>':'');
 }
 function rendre(liste,zone,vide){
