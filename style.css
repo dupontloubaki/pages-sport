@@ -305,6 +305,7 @@ html,body{overflow-x:clip}
 .coordonnees-club summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:#fdbA74;color:#fdba74}
 .coordonnees-club p{margin:6px 0;overflow-wrap:break-word}
 .coordonnees-club .tel-club{display:flex;align-items:center;min-height:56px;padding:8px 14px;background:#14532d;color:#fff;border-radius:10px;font-size:1.15rem;font-weight:800;text-decoration:none;overflow-wrap:break-word}
+.coordonnees-club .maps-club{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 14px;background:#0f766e;color:#fff;border-radius:10px;font-weight:800;text-decoration:none;text-align:center}
 .coordonnees-club .mail-club{display:flex;align-items:center;min-height:52px;padding:8px 14px;background:#1e3a5f;color:#fff;border-radius:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
 .coordonnees-club .site-club{display:inline-flex;align-items:center;min-height:48px;color:#93c5fd}
 td .coordonnees-club{margin-top:6px;text-align:left}
