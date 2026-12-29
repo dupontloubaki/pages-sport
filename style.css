@@ -393,3 +393,34 @@ td.n,th.n{text-align:center;white-space:nowrap}
 .coordonnees-club[open] .coords-ouvrir{display:none}
 .coordonnees-club[open] .coords-fermer{display:inline}
 td .coordonnees-club summary,li .coordonnees-club summary{min-height:44px}
+
+/* Présentation simplifiée (Ben, 29 déc. 2026) : densité réduite,
+   essentiel d'abord, détail derrière un tap. */
+main{padding:10px}
+.card{padding:12px;margin:10px 0;border-radius:12px}
+.card h2{font-size:1.12rem;margin:2px 0 8px}
+.card h3{font-size:1rem;margin:12px 0 4px}
+.row{padding:6px 0;gap:8px}
+.big{font-size:1.55rem}
+td,th{padding:5px 6px}
+.calzone{margin:2px 0 6px}
+details.bloc-detail>summary{cursor:pointer;font-weight:700;color:#fbbf24;padding:8px 0;min-height:44px;display:flex;align-items:center}
+.ligne-plafond{display:none!important}
+.voir-tout{width:100%;min-height:44px;margin:8px 0 2px;background:#334155;font-size:.92rem}
+.install-pwa .muted{display:none}
+.install-pwa h2{display:none}
+.install-pwa{padding:8px 12px}
+.intro-accueil{margin:4px 0 8px;font-size:.92rem}
+.actions-resultat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+.actions-resultat .raccourci-club{flex:1 1 150px;width:auto;margin:0;min-height:48px;font-size:.92rem}
+.bouton-favori-club{flex:1 1 150px;min-height:48px;padding:8px 12px;background:#451a03;border:2px solid #f59e0b;color:#fde68a;font-size:.95rem;border-radius:12px;white-space:normal;line-height:1.25}
+.bouton-favori-club.actif{background:#f59e0b;color:#1c1005}
+.clubs-favoris{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.clubs-favoris:empty{display:none}
+.club-favori{position:relative;background:#1e293b;border:2px solid #f59e0b;border-radius:12px}
+.club-favori-lien{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 26px 10px 8px;color:#e2e8f0;text-decoration:none;text-align:center;min-height:44px}
+.logo-club-favori{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;box-sizing:border-box}
+.initiales-club-favori{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800}
+.club-favori-nom{font-weight:800;line-height:1.2;overflow-wrap:break-word}
+.club-favori-detail{color:#94a3b8;font-size:.82rem;line-height:1.2}
+.retirer-club-favori{position:absolute;right:2px;top:2px;width:36px;height:36px;min-height:36px;padding:0;background:transparent;color:#fca5a5;font-size:1rem}

@@ -924,8 +924,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=146">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=146#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=148">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=148#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1323,7 +1323,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=146';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=148';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1442,7 +1442,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=146';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=148';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1836,7 +1836,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=146';var s2=document.createElement('script');s2.src='logos-clubs.js?v=146';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=148';var s2=document.createElement('script');s2.src='logos-clubs.js?v=148';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1914,7 +1914,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=146';
+  var s=document.createElement('script');s.src='drapeaux.js?v=148';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1990,4 +1990,156 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poserSport);
  else poserSport();
+})();
+
+/* --- Présentation simplifiée (Ben, 29 déc. 2026 : « trop d'informations
+   sur chaque sport, il faut simplifier ») ---
+   Essentiel visible d'emblée : onglets, encart favori, prochain
+   match/combat/course, classement, programme. Le détail reste là,
+   rangé derrière un tap : blocs secondaires repliés, listes longues
+   plafonnées avec bouton « Voir tout ». Aucune information perdue. */
+(function(){
+ const SECONDAIRES=/tous les résultats|historique|archives|records|palmarès|billetterie|français en vue|classement des joueurs|statistiques|compositions|événements datés/i;
+ let enCours=false;
+ function replierSecondaires(racine){
+  racine.querySelectorAll('main section.card').forEach(carte=>{
+   if(carte.dataset.simplifie||carte.classList.contains('fav')||carte.classList.contains('tournois-ordre'))return;
+   const h=carte.querySelector(':scope > h2');
+   if(!h||!SECONDAIRES.test(h.textContent))return;
+   const reste=[...carte.childNodes].filter(n=>n!==h);
+   if(!reste.length)return;
+   const det=document.createElement('details');det.className='bloc-detail';
+   const sum=document.createElement('summary');sum.textContent='Voir le détail ▾';
+   det.appendChild(sum);
+   reste.forEach(n=>det.appendChild(n));
+   carte.appendChild(det);carte.dataset.simplifie='1';
+  });
+ }
+ function plafonnerListes(racine){
+  const parents=new Set();
+  racine.querySelectorAll('main .row').forEach(r=>{
+   if(r.closest('.tournois-ordre,#section-favoris,.resultats-ville-grille,.encart-favori,details.bloc-detail'))return;
+   if(r.parentElement)parents.add(r.parentElement);
+  });
+  parents.forEach(parent=>{
+   const lignes=[...parent.children].filter(el=>el.classList&&el.classList.contains('row'));
+   if(lignes.length<=8)return;
+   const signature=lignes.length+'|'+(lignes[0].textContent||'').slice(0,40);
+   if(parent.dataset.plafond===signature)return;
+   parent.dataset.plafond=signature;
+   const extras=lignes.slice(8);
+   const cibles=[];
+   extras.forEach(r=>{cibles.push(r);
+    const suiv=r.nextElementSibling;
+    if(suiv&&suiv.classList&&suiv.classList.contains('calzone'))cibles.push(suiv);});
+   cibles.forEach(el=>el.classList.add('ligne-plafond'));
+   const btn=document.createElement('button');
+   btn.type='button';btn.className='voir-tout';
+   const maj=ouvert=>{btn.textContent=ouvert?'Réduire ▴':'Voir tout ('+lignes.length+') ▾'};
+   maj(false);
+   btn.addEventListener('click',()=>{
+    const ouvert=btn.dataset.ouvert==='1';
+    cibles.forEach(el=>el.classList.toggle('ligne-plafond',ouvert));
+    btn.dataset.ouvert=ouvert?'':'1';maj(!ouvert);
+   });
+   parent.appendChild(btn);
+  });
+ }
+ function simplifier(){
+  if(enCours||!document.body)return;enCours=true;
+  try{replierSecondaires(document);plafonnerListes(document)}finally{enCours=false}
+ }
+ let minuteur=null;
+ function demarrer(){
+  simplifier();
+  if(window.MutationObserver)new MutationObserver(()=>{
+   if(enCours)return;clearTimeout(minuteur);minuteur=setTimeout(simplifier,250);
+  }).observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);
+ else demarrer();
+})();
+
+/* --- Coupes intégrées dans chaque sport (Ben, 29 déc. 2026) ---
+   Plus de tuile Coupes séparée : chaque coupe/championnat vit dans la
+   page de son sport, dans le bon onglet, avec le nom officiel adapté
+   (Coupe du monde, Championnats du monde pour l'athlétisme, le judo,
+   le cyclisme…, Tournoi des 6 Nations, Ligue des champions…) et les
+   équipes/sélections correspondantes quand elles sont relevées. */
+(function(){
+ const SUPPLEMENT=[
+  {fichier:'arts-martiaux.html',vue:'france',titre:'Championnats du monde seniors de judo 2027',date:'2027-06-07',heure:'',lieu:'Astana, Kazakhstan',detail:'7-14 juin 2027 · individuels et équipes mixtes · équipe de France de judo · 📺 RMC Sport (à reconfirmer)'},
+  {fichier:'arts-martiaux.html',vue:'france',titre:'Championnats d’Europe seniors de karaté 2027',date:'2027-03-24',heure:'',lieu:'Palais des Sports de Marseille',detail:'24-28 mars 2027 · équipe de France de karaté · 📺 chaîne non annoncée'}
+ ];
+ function nomAdapte(titre){
+  if(/championnats du monde/i.test(titre))return 'Championnats du monde';
+  if(/championnat du monde/i.test(titre))return 'Championnat du monde';
+  if(/coupe du monde/i.test(titre))return 'Coupe du monde';
+  if(/6 nations/i.test(titre))return 'Tournoi des 6 Nations';
+  if(/ligue des champions/i.test(titre))return 'Ligue des champions';
+  if(/champions cup/i.test(titre))return 'Champions Cup';
+  if(/euroleague/i.test(titre))return 'EuroLeague';
+  if(/champions league/i.test(titre))return 'Champions League';
+  if(/coupe davis/i.test(titre))return 'Coupe Davis';
+  if(/championnats d.europe/i.test(titre))return 'Championnats d’Europe';
+  if(/euro/i.test(titre))return 'Euro';
+  if(/grand prix/i.test(titre))return 'Grand Prix';
+  return titre;
+ }
+ function ligneCoupe(it){
+  const ev={uid:'coupe-'+calSlug(it.titre+'-'+it.date)+'@pages-sport.ben',titre:it.titre,
+   dureeMin:180,description:it.titre+(it.detail?'\n'+it.detail:'')+'\nSource : Kaya Sports, données du 27 décembre 2026. Un report ultérieur ne mettra pas l’événement à jour tout seul.',lieu:it.lieu||''};
+  if(it.heure)ev.debut=parisVersUTC(it.date,it.heure);else ev.jourEntier=it.date;
+  const quand=fmtISO(it.date)+(it.heure?' · '+esc(it.heure):'');
+  return '<div class="row"><span><b>'+esc(it.titre)+'</b>'+(it.detail?'<br><span class="muted">'+esc(it.detail)+'</span>':'')+
+   (it.lieu&&it.lieu!=='—'?'<br><span class="muted">📍 '+esc(it.lieu)+'</span>':'')+'</span><span class="muted">'+quand+'</span></div>'+calBouton(ev);
+ }
+ function poser(){
+  const fichier=(location.pathname.split('/').pop()||'index.html').replace('-regional.html','.html');
+  if(fichier==='index.html'||fichier.startsWith('coupe-')||fichier.startsWith('raccourci'))return;
+  const items=Object.values(typeof ARENA_COUPES!=='undefined'?ARENA_COUPES:{}).concat(SUPPLEMENT)
+   .filter(it=>it.fichier===fichier&&it.date>='2026-12-29')
+   .sort((a,b)=>a.date.localeCompare(b.date));
+  if(!items.length)return;
+  const parVue={};
+  items.forEach(it=>{(parVue[it.vue||'france']=parVue[it.vue||'france']||[]).push(it)});
+  Object.entries(parVue).forEach(([vue,liste])=>{
+   const cont=document.getElementById('arena-vue-'+vue)||document.querySelector('main');
+   if(!cont||cont.querySelector('.bloc-coupes-integrees[data-vue="'+vue+'"]'))return;
+   const noms=[...new Set(liste.map(it=>nomAdapte(it.titre)))];
+   const sec=document.createElement('section');
+   sec.className='card bloc-coupes-integrees';sec.dataset.vue=vue;
+   sec.innerHTML='<h2>🏆 '+esc(noms.join(' · '))+'</h2>'+liste.map(ligneCoupe).join('');
+   cont.appendChild(sec);
+  });
+  if(fichier==='foot.html')poserCompetitionsFoot();
+ }
+ /* Foot détaillé par type de compétition (Ben, 29 déc. 2026), avec les
+     équipes correspondantes relevées ; rien d'inventé, le non-suivi est dit. */
+ function poserCompetitionsFoot(){
+  const cont=document.getElementById('arena-vue-principal')||document.querySelector('main');
+  if(!cont||cont.querySelector('.bloc-competitions-foot'))return;
+  const evLDC={uid:'foot-ligue-des-champions-finale-2027@pages-sport.ben',titre:'Ligue des champions, finale',jourEntier:'2027-06-05',
+   description:'Clubs français engagés : Paris Saint-Germain, RC Lens, LOSC Lille\n📺 Canal+, finale aussi sur M6\nSource : Kaya Sports, données du 27 décembre 2026.',lieu:'Estadio Metropolitano, Madrid'};
+  const sec=document.createElement('section');
+  sec.className='card bloc-competitions-foot';
+  sec.innerHTML='<h2>⚽ Compétitions foot, par type</h2>'
+   +'<h3>Championnats</h3>'
+   +'<div class="row"><span><b>Ligue 1</b><br><span class="muted">Équipes, classement et prochains matchs dans cet onglet, ci-dessus.</span></span></div>'
+   +'<div class="row"><span><b>Ligue 2 · Ligue 3 · National 1 · National 2</b><br><span class="muted">Équipes, classements et programmes dans l’onglet National.</span></span></div>'
+   +'<div class="row"><span><b>Régional 1 · Régional 2 · Régional 3 · District</b><br><span class="muted">Équipes et classements par région dans l’onglet Régional, district quand il est relevé.</span></span></div>'
+   +'<h3>Coupes nationales</h3>'
+   +'<div class="row"><span><b>Coupe de France</b><br><span class="muted">📺 beIN SPORTS · tableau et prochains matchs non suivis dans Kaya Sports pour le moment.</span></span></div>'
+   +'<div class="row"><span><b>Coupe Gambardella</b><br><span class="muted">Non suivie dans Kaya Sports pour le moment.</span></span></div>'
+   +'<h3>Coupes d’Europe</h3>'
+   +'<div class="row"><span><b>Ligue des champions</b><br><span class="muted">Clubs français engagés : Paris Saint-Germain, RC Lens, LOSC Lille · finale le 5 juin 2027 à Madrid · 📺 Canal+, finale aussi sur M6</span></span><span class="muted">'+fmtISO('2027-06-05')+'</span></div>'+calBouton(evLDC)
+   +'<div class="row"><span><b>Ligue Europa · Ligue Conférence</b><br><span class="muted">Clubs français et prochains matchs non relevés dans Kaya Sports pour le moment.</span></span></div>'
+   +'<h3>Équipe de France</h3>'
+   +'<div class="row"><span><b>Coupe du monde féminine 2027</b><br><span class="muted">France qualifiée, groupe F : Islande, Cameroun, Jamaïque · détail dans l’onglet Équipe de France.</span></span></div>'
+   +'<div class="row"><span><b>Coupe du monde masculine 2030 · Euro masculin 2028</b><br><span class="muted">Détail dans l’onglet Équipe de France.</span></span></div>'
+   +'<div class="row"><span><b>Ligue des nations · éliminatoires</b><br><span class="muted">Prochains rendez-vous non relevés dans Kaya Sports pour le moment.</span></span></div>';
+  cont.appendChild(sec);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(poser,350));
+ else setTimeout(poser,350);
 })();
