@@ -1,0 +1,26 @@
+{
+ "name": "Coupe d'Europe · Kaya Sports",
+ "short_name": "Coupe d'Europe",
+ "lang": "fr",
+ "id": "./raccourci-coupe-europe",
+ "start_url": "./coupe-europe.html?source=raccourci",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f172a",
+ "theme_color": "#0f172a",
+ "icons": [
+  {
+   "src": "icone-192.svg",
+   "sizes": "192x192",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

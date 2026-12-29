@@ -1033,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=133">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=133#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=134">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=134#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1683,13 +1683,14 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  if(!fichier||fichier==='index'||fichier==='direct'||fichier.indexOf('coupe')===0||fichier.indexOf('jeux')===0)return;
  function normC(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
  function escC(x){return String(x||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
- function htmlC(c){
+ function htmlC(c,nomClub){
   var h='<details class="coordonnees-club"><summary>Coordonnées</summary>';
   if(c.a)h+='<p>📍 '+escC(c.a)+'</p>';
   if(c.t)h+='<p><a class="tel-club" href="tel:'+escC(c.th)+'">☎️ Appeler le '+escC(c.t)+'</a></p>';
   if(c.m)h+='<p><a class="mail-club" href="mailto:'+escC(c.m)+'">✉️ '+escC(c.m)+'</a></p>';
   h+='<p>👤 '+(c.p?escC(c.p):'Président non relevé')+'</p>';
   if(c.s)h+='<p><a class="site-club" href="'+escC(c.s)+'" target="_blank" rel="noopener">🌐 Site officiel du club</a></p>';
+  if(nomClub){var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';h+='<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+'">📱 Ajouter ce club à l’écran d’accueil</a></p>'}
   return h+'</details>';
  }
  function poser(){
@@ -1702,7 +1703,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    var c=coords[fichier+'|'+normC(texte)];
    if(!c)return;
    el.dataset.coordsPosees='1';
-   el.insertAdjacentHTML('beforeend',htmlC(c));
+   el.insertAdjacentHTML('beforeend',htmlC(c,texte));
   });
  }
  var minuteur=null;
@@ -1710,10 +1711,80 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=133';
+  s.src='coordonnees-clubs.js?v=134';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',charger);
  else charger();
+})();
+
+/* Kaya Sports installable (PWA) : service worker reseau d'abord + bouton d'installation */
+(function(){
+ if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+   navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+ }
+ var invite=null;
+ window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();invite=e;
+ });
+ window.addEventListener('appinstalled',function(){
+  invite=null;
+  var zone=document.getElementById('install-pwa');
+  if(zone)zone.hidden=true;
+ });
+ function installee(){
+  return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+ }
+ function instructions(){
+  var ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)){
+   return '<p><b>Sur iPhone / iPad (Safari) :</b></p><ol><li>Touche le bouton <b>Partager</b> en bas de Safari.</li><li>Choisis <b>« Sur l’écran d’accueil »</b>.</li><li>Touche <b>Ajouter</b> : l’icône Kaya Sports arrive sur ton écran d’accueil.</li></ol>';
+  }
+  return '<p><b>Sur Android (Chrome ou Brave) :</b></p><ol><li>Touche le menu <b>⋮</b> du navigateur, en haut à droite.</li><li>Choisis <b>« Ajouter à l’écran d’accueil »</b> ou <b>« Installer l’application »</b>.</li><li>Confirme : l’icône Kaya Sports arrive sur ton écran d’accueil.</li></ol><p class="muted">Si le menu ne propose ni l’un ni l’autre, recharge la page une fois, puis réessaie.</p>';
+ }
+ function poser(){
+  var zone=document.getElementById('install-pwa');
+  var bouton=document.getElementById('bouton-installer');
+  if(!zone||!bouton)return;
+  if(installee()){zone.hidden=true;return}
+  bouton.addEventListener('click',function(){
+   var aide=document.getElementById('install-instructions');
+   if(invite){
+    var p=invite;invite=null;
+    p.prompt();
+    if(p.userChoice)p.userChoice.then(function(choix){
+     if(choix&&choix.outcome==='accepted'){zone.hidden=true}
+     else if(aide){aide.innerHTML=instructions();aide.hidden=false}
+    }).catch(function(){if(aide){aide.innerHTML=instructions();aide.hidden=false}});
+   }else if(aide){
+    aide.innerHTML=instructions();aide.hidden=false;
+   }
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poser);
+ else poser();
+})();
+
+/* Raccourci ecran d'accueil par sport et par club */
+(function(){
+ var SPORTS={'nba':'Basket','rugby':'Rugby','foot':'Foot','f1':'Formule 1','motogp':'MotoGP','tennis':'Tennis','volley':'Volley','handball':'Handball','cyclisme':'Cyclisme','water-polo':'Water-polo','boxe':'Boxe','lutte':'Lutte','mma':'MMA','arts-martiaux':'Arts martiaux','athletisme':'Athlétisme','coupe-du-monde':'Coupe du monde','coupe-europe':"Coupe d'Europe",'jeux-olympiques':'Jeux olympiques'};
+ function page(){return (location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')}
+ function poserSport(){
+  var slug=page().replace(/-regional$/,'');
+  var nom=SPORTS[slug];if(!nom)return;
+  if(document.querySelector('.raccourci-sport'))return;
+  var nav=document.querySelector('.nav-sport,header nav,header');
+  if(!nav)return;
+  var p=document.createElement('p');p.className='raccourci-sport';
+  var a=document.createElement('a');a.className='raccourci-lien';
+  a.href='raccourci-'+slug+'.html';
+  a.textContent='📱 Ajouter '+nom+' à l’écran d’accueil';
+  p.appendChild(a);
+  if(nav.parentNode)nav.parentNode.insertBefore(p,nav.nextSibling);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',poserSport);
+ else poserSport();
 })();

@@ -1,0 +1,131 @@
+{
+ "name": "Kaya Sports",
+ "short_name": "Kaya Sports",
+ "lang": "fr",
+ "description": "Résultats, programme et classements sportifs, clubs par ville.",
+ "id": "./",
+ "start_url": "./?source=pwa",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f172a",
+ "theme_color": "#0f172a",
+ "icons": [
+  {
+   "src": "icone-192.svg",
+   "sizes": "192x192",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-maskable-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Basket",
+   "short_name": "Basket",
+   "url": "./nba.html",
+   "icons": [
+    {
+     "src": "picto-basket.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "Rugby",
+   "short_name": "Rugby",
+   "url": "./rugby.html",
+   "icons": [
+    {
+     "src": "picto-rugby.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "Foot",
+   "short_name": "Foot",
+   "url": "./foot.html",
+   "icons": [
+    {
+     "src": "picto-foot.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "Formule 1",
+   "short_name": "Formule 1",
+   "url": "./f1.html",
+   "icons": [
+    {
+     "src": "picto-f1.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "MotoGP",
+   "short_name": "MotoGP",
+   "url": "./motogp.html",
+   "icons": [
+    {
+     "src": "picto-motogp.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "Tennis",
+   "short_name": "Tennis",
+   "url": "./tennis.html",
+   "icons": [
+    {
+     "src": "picto-tennis.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "Volley",
+   "short_name": "Volley",
+   "url": "./volley.html",
+   "icons": [
+    {
+     "src": "picto-volley.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  },
+  {
+   "name": "Handball",
+   "short_name": "Handball",
+   "url": "./handball.html",
+   "icons": [
+    {
+     "src": "picto-handball.svg",
+     "sizes": "192x192",
+     "type": "image/svg+xml"
+    }
+   ]
+  }
+ ]
+}

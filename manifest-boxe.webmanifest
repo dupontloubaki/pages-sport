@@ -1,0 +1,26 @@
+{
+ "name": "Boxe · Kaya Sports",
+ "short_name": "Boxe",
+ "lang": "fr",
+ "id": "./raccourci-boxe",
+ "start_url": "./boxe.html?source=raccourci",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f172a",
+ "theme_color": "#0f172a",
+ "icons": [
+  {
+   "src": "picto-boxe.svg",
+   "sizes": "192x192",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

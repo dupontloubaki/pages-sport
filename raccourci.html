@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Raccourci club · Kaya Sports</title>
+<script>
+(function(){
+ var q=new URLSearchParams(location.search);
+ var nom=q.get('nom')||'Kaya Sports';
+ var cible=q.get('url')||'index.html';
+ var sport=q.get('sport')||'';
+ var lien=document.createElement('link');lien.rel='manifest';
+ lien.href='manifest-raccourci.webmanifest?nom='+encodeURIComponent(nom)+'&url='+encodeURIComponent(cible)+'&sport='+encodeURIComponent(sport);
+ document.head.appendChild(lien);
+ document.title=nom+' · raccourci écran d’accueil · Kaya Sports';
+ window.KAYA_RACCOURCI={nom:nom,cible:cible,sport:sport};
+})();
+</script>
+<link rel="apple-touch-icon" href="icone-180.svg"><link rel="stylesheet" href="style.css?v=134"></head><body>
+<header><h1 class="titre-principal titre-logo"><img class="logo-kaya-sports" src="logo-kaya-sports.svg?v=134" alt="Kaya Sports" width="1200" height="328"></h1></header>
+<main><section class="card install-pwa"><h2 class="titre-section-accueil" id="titre-raccourci">📱 Club sur ton écran d’accueil</h2>
+<p class="muted" id="texte-raccourci">Ce raccourci ouvrira directement ce club dans Kaya Sports, favori posé, sans passer par l’accueil général.</p>
+<p><button type="button" id="bouton-installer" class="bouton-installer">📱 Ajouter ce club à l’écran d’accueil</button></p>
+<div id="install-instructions" class="install-instructions" hidden></div>
+<p><a class="btn" id="ouvrir-raccourci" href="index.html">Ouvrir maintenant</a></p>
+<p><a href="index.html?v=134">← Retour à l’accueil Kaya Sports</a></p></section></main>
+<script>
+(function(){
+ var r=window.KAYA_RACCOURCI||{nom:'Kaya Sports',cible:'index.html'};
+ document.getElementById('titre-raccourci').textContent='📱 '+r.nom+' sur ton écran d’accueil';
+ document.getElementById('texte-raccourci').innerHTML='Ce raccourci ouvrira directement <b></b> dans Kaya Sports, favori posé, sans passer par l’accueil général.';
+ document.querySelector('#texte-raccourci b').textContent=r.nom;
+ document.getElementById('bouton-installer').textContent='📱 Ajouter '+r.nom+' à l’écran d’accueil';
+ var o=document.getElementById('ouvrir-raccourci');o.href=r.cible;o.textContent='Ouvrir '+r.nom+' maintenant';
+})();
+</script>
+<script src="commun.js?v=134"></script></body></html>

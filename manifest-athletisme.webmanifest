@@ -1,0 +1,26 @@
+{
+ "name": "Athlétisme · Kaya Sports",
+ "short_name": "Athlétisme",
+ "lang": "fr",
+ "id": "./raccourci-athletisme",
+ "start_url": "./athletisme.html?source=raccourci",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f172a",
+ "theme_color": "#0f172a",
+ "icons": [
+  {
+   "src": "picto-athletisme.svg",
+   "sizes": "192x192",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "icone-512.svg",
+   "sizes": "512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}
