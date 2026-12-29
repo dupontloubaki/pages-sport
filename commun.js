@@ -150,7 +150,6 @@ function initRegional(cfg){
   '<section class="card fav"><div class="big" id="'+cfg.zone+'-favtitre"></div>'+
   '<p><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
   '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div>'+
-  '<p><button class="calsaison" id="'+cfg.zone+'-calprochain"></button></p>'+
   '<p class="muted" id="'+cfg.zone+'-calmsg">Les données régionales ne contiennent que la prochaine journée : le bouton ajoute le prochain match programmé de ton équipe favorite, pas toute la saison. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.</p></section>'+
   '<section class="card"><h2>Calendrier · prochaine journée</h2>'+
   '<p><button class="caltout" id="'+cfg.zone+'-caltous"></button></p>'+
@@ -173,18 +172,12 @@ function initRegional(cfg){
  function affiche(){
   const tf=trouveFav();
   $(cfg.zone+'-favtitre').textContent='⭐ '+(fav||'Aucun favori');
-  if(!tf){$(cfg.zone+'-favclassement').textContent='';$(cfg.zone+'-favmatchs').innerHTML='<p class="muted">Choisis ton équipe favorite ci-dessus : classement, dernier résultat et prochain match s\'afficheront ici.</p>';const b0=$(cfg.zone+'-calprochain');b0.textContent='📅 Ajouter à mon calendrier : prochain match';b0.disabled=true}
+  if(!tf){$(cfg.zone+'-favclassement').textContent='';$(cfg.zone+'-favmatchs').innerHTML='<p class="muted">Choisis ton équipe favorite ci-dessus : classement, dernier résultat et prochain match s\'afficheront ici.</p>';}
   if(tf){const r=tf.ligne;$(cfg.zone+'-favclassement').textContent='Classement : '+r[0]+(r[0]===1?'er':'e')+' de '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule)+' · '+r[2]+' points';
    const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
    const compFav=(cfg.titre||'Championnat régional')+' · '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule);
-   $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';
-   const btnCal=$(cfg.zone+'-calprochain');btnCal.textContent='📅 Ajouter à mon calendrier : prochain match';btnCal.title='Ajouter le prochain match de '+fav+' au calendrier';
-   btnCal.disabled=!prog.length;
-   btnCal.onclick=()=>{const m=prog[0];if(!m)return;
-    const ev=evenementRegional(m,compFav,cfg.dureeMin);
-    calTelecharger([ev],calSlug(m[1]+'-'+m[3])+'.ics',ev.titre);
-    $(cfg.zone+'-calmsg').textContent='✅ Prochain match de '+fav+' dans le fichier téléchargé : ouvre-le pour l\'ajouter à ton calendrier. Instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.'}}
+   $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';} /* un seul bouton calendrier, collé au prochain match (Ben, 29 déc. 2026) */
   const p=actuel,titre=p.niveau+(p.poule==='unique'?' · poule unique':' · Poule '+p.poule);
   $(cfg.zone+'-titreres').textContent=titre+' · résultats récents';
   $(cfg.zone+'-titreprog').textContent=titre+' · prochains matchs';
@@ -276,7 +269,6 @@ function sportBilletterie(txt){txt=String(txt||'');if(/rugby/i.test(txt))return 
 function calBouton(ev,billet){
  window.__calEvenements[ev.uid]=ev;
  return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Ajouter à mon calendrier</button>'+(billet?'<a class="billetbtn" href="'+esc(billet)+'" target="_blank" rel="noopener">🎟️ Billetterie</a>':'')+'</div>'}
-function calUn(uid){const ev=window.__calEvenements[uid];if(ev)calTelecharger([ev],calSlug(ev.titre)+'.ics',ev.titre)}
 function calEvenementESPN(e,competition,dureeMin,chaine){
  const c=e.competitions[0];
  const titre=c.competitors.map(x=>x.team.displayName).join(' – ');
@@ -463,7 +455,7 @@ const CFG={
 'foot.html':{principalLabel:'⚽ Ligue 1',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026, à rafraîchir après chaque rassemblement.</p><div class="row"><span><b>Coupe du monde féminine 2027</b><br><span class="muted">France qualifiée, groupe F : Islande, Cameroun, Jamaïque</span></span><span class="muted">24 juin – 25 juillet 2027 · Brésil</span></div>'+calBouton({uid:'foot-cdm-feminine-2027@pages-sport.ben',titre:'Coupe du monde féminine 2027',jourEntier:'2027-06-24',description:'France qualifiée, groupe F : Islande, Cameroun, Jamaïque\n24 juin – 25 juillet 2027\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Brésil'})+'<div class="row"><span><b>Euro masculin 2028</b><br><span class="muted">France non qualifiée dans les données relevées</span></span><span class="muted">9 juin – 9 juillet 2028 · Royaume-Uni et Irlande</span></div>'+calBouton({uid:'foot-euro-2028@pages-sport.ben',titre:'Euro masculin 2028',jourEntier:'2028-06-09',description:'9 juin – 9 juillet 2028\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Royaume-Uni et Irlande'})+'<p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a> · <a href="coupe-europe.html">Voir la page Coupe d\'Europe</a></p></section>'},regional:reg2('#bloc-regional','#bloc-regional-idf','bloc-regional','bloc-regional-idf'),national:{blocs:['#bloc-niveaux-foot']},principal:{blocs:['#bloc-ligue1'],old:'bloc-ligue1'}},
 'handball.html':{france:{blocs:['#bloc-edf'],old:'bloc-edf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-starligue','#bloc-lfh'],sous:[{label:'🤾 StarLigue',sel:'#bloc-starligue',old:'bloc-starligue'},{label:'🤾 Ligue Butagaz Énergie',sel:'#bloc-lfh',old:'bloc-lfh'}]}},
 'volley.html':{france:{blocs:['#bloc-edf'],old:'bloc-edf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-volm','#bloc-volf'],sous:[{label:'🏐 Alterna Volstar',sel:'#bloc-volm',old:'bloc-volm'},{label:'🏐 Saforelle Volstar',sel:'#bloc-volf',old:'bloc-volf'}]}},
-'water-polo.html':{france:{blocs:['#bloc-wpedf'],old:'bloc-wpedf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-wpm','#bloc-wpf'],sous:[{label:'🤽 Pro A masculine',sel:'#bloc-wpm',old:'bloc-wpm'},{label:'🤽 Élite féminine',sel:'#bloc-wpf',old:'bloc-wpf'}]}},
+'water-polo.html':{france:{blocs:['#bloc-wpedf'],old:'bloc-wpedf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-wpm','#bloc-wpf'],sous:[{label:'🤽 Élite masculine',sel:'#bloc-wpm',old:'bloc-wpm'},{label:'🤽 Élite féminine',sel:'#bloc-wpf',old:'bloc-wpf'}]}},
 'tennis.html':{principalLabel:'🎾 ATP / WTA',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026.</p><div class="row"><span><b>Coupe Davis, France – Chili</b><br><span class="muted">Épreuve mondiale par équipes</span></span><span class="muted">6-7 février 2027 · Caen</span></div>'+calBouton({uid:'tennis-coupe-davis-2027@pages-sport.ben',titre:'Coupe Davis, France – Chili',jourEntier:'2027-02-06',description:'6-7 février 2027 · épreuve mondiale par équipes\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Caen'})+'<div class="row"><span><b>Billie Jean King Cup</b><br><span class="muted">France à l\'échelon régional en 2027</span></span><span class="muted">2027</span></div><p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a></p></section>'},regional:{blocs:['#regional']},national:{html:'<section class="card"><h2>🇫🇷 National · championnats de France et interclubs</h2><p class="muted">Le tennis national français (championnats de France par équipes, interclubs Nationale 1 à 4) est distinct du Régional (ligues) et des circuits internationaux ATP / WTA, dans l\'onglet suivant. Classements détaillés des interclubs non relevés dans Kaya Sports au 28 décembre 2026 : aucun faux classement affiché. La recherche ci-dessus ne cherche que les équipes et clubs nationaux affichés sur cette page, jamais les clubs régionaux.</p></section>'},principal:{blocs:['#bloc-atp','#bloc-wta'],sous:[{label:'🎾 ATP',sel:'#bloc-atp',old:'bloc-atp'},{label:'🎾 WTA',sel:'#bloc-wta',old:'bloc-wta'}]}},
 'mma.html':{franceLabel:'🇫🇷 Équipe de France',principalLabel:'🌍 International',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France · MMA amateur</h2><p class="muted">Championnats du monde MMA amateur IMMAF en novembre 2027 à Tbilissi, championnats d\'Europe amateur du 26 janvier au 4 février 2027 à Belgrade. Les organisations professionnelles françaises (Hexagone MMA, ARES) sont dans l\'onglet National, l\'UFC dans l\'onglet International.</p></section>'},regional:{blocs:['#regional']},national:{blocs:['#bloc-mmafr'],old:'bloc-mmafr'},principal:{blocs:['#bloc-mmaint'],old:'bloc-mmaint'}},
 'boxe.html':{principalLabel:'🥊 Grandes soirées',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France · boxe amateur</h2><p class="muted">Championnats du monde de boxe amateur World Boxing du 10 au 26 avril 2027 à Astana, tournoi des Jeux européens du 16 au 27 juin 2027 à Istanbul. Le championnat de France amateur élite et les boxeurs français en vue sont dans l\'onglet National, les grandes soirées professionnelles dans l\'onglet suivant.</p></section>'},regional:{blocs:['#regional']},national:{extraire:{sel:'#bloc-boxe section',texte:'Français en vue'}},principal:{blocs:['#bloc-boxe']}},
@@ -925,8 +917,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=150">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=150#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=151">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=151#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -993,7 +985,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  'volley.html':{prochain:['🏐 Volley · reprise des championnats','Volstar masculin, journée 13 le 30 décembre 2026 · Volstar féminin, programme les 29 et 30 décembre 2026 · Programme ci-dessous.'],passes:[['Volstar masculin 2026-2027 · après 12 journées','Tourcoing VB Lille Métropole 1er avec 29 points · Classement complet ci-dessous.'],['Volstar féminin 2026-2027 · après 14 journées','Classement complet ci-dessous, retrait de 3 points de Vandœuvre-Nancy inclus.']]},
  'handball.html':{prochain:['🤾 Championnat du monde masculin 2027','13 – 31 janvier 2027 en Allemagne · France à Stuttgart : Koweït le 14 janvier, Brésil le 16, Argentine le 18 · 📺 beIN SPORTS · Tournoi de France le 8 janvier 2027 contre la Grèce à Décines.'],passes:[['Daikin StarLigue masculine 2026-2027 · après 15 journées','Nantes et Paris en tête avec 28 points, Dunkerque 16e avec 3 points · Résultats de la journée 15 et classement complet ci-dessous.'],['Ligue Butagaz Énergie féminine','Classement, résultats et prochains matchs ci-dessous, mis à jour quand la source officielle répond.']]},
  'cyclisme.html':{prochain:['🚴 Cyclisme · saison 2027 France et Belgique','Première course : la Marseillaise le 31 janvier 2027 · 82 courses jusqu’au Chrono des Nations le 17 octobre 2027 · Calendrier et boutons calendrier ci-dessous.'],passes:[['Cyclisme · grandes courses 2026 France et Belgique','Podiums complets des 26 grandes courses relevées, au tap sur chaque course ci-dessous.'],['Tour de France 2026','Classement général final, top 10, ci-dessous.']]},
- 'water-polo.html':{prochain:['🤽 Water-polo · Coupe du monde Division 2 masculine','Istanbul : Portugal, Malte et Roumanie les 18, 19 et 20 janvier 2027 · Amical France – Australie le 13 janvier 2027 à Paris · Programme ci-dessous.'],passes:[['Pro A masculine 2026-2027 · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17 · Classement complet ci-dessous.'],['Élite féminine 2026-2027','Marseille 27 points, Lille 21, Nancy 18 · Classement complet ci-dessous.']]},
+ 'water-polo.html':{prochain:['🤽 Water-polo · Coupe du monde Division 2 masculine','Istanbul : Portugal, Malte et Roumanie les 18, 19 et 20 janvier 2027 · Amical France – Australie le 13 janvier 2027 à Paris · Programme ci-dessous.'],passes:[['Élite masculine 2026-2027 · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17 · Classement complet ci-dessous.'],['Élite féminine 2026-2027','Marseille 27 points, Lille 21, Nancy 18 · Classement complet ci-dessous.']]},
  'boxe.html':{prochain:['🥊 Boxe · prochains combats','Serrano – Cruz le 3 janvier 2027, unification Zayas – Baraou le 31 janvier 2027 · Programme ci-dessous.'],passes:[['Boxe · résultats de décembre 2026','Cédric Doumbé bat Jake Paul par KO au 6e round le 24 décembre 2026 à Dubaï · Chantelle Cameron bat Mikaela Mayer · Skye Nicolson bat Narymane Benloucif-Berche.']]},
  'mma.html':{prochain:['🥋 MMA · Hexagone MMA 50','8 janvier 2027 à Paris, Lapilus – Kobakhidze · 📺 RMC Sport · ARES 47 le 16 janvier 2027 à Marseille · Programme ci-dessous.'],passes:[['MMA · soirées de décembre 2026','UFC 335 et UFC Riyad en décembre 2026 · Détail des combats non relevé dans Kaya Sports.']]},
  'lutte.html':{prochain:['🤼 Championnats de France seniors 2027','23 et 24 janvier 2027 à Besançon, lutte libre, gréco-romaine et féminine · Finales samedi 17 h et dimanche 16 h · 📺 Sport en France · Programme ci-dessous.'],passes:[['Lutte · championnats de France par équipes 2026','Sotteville-lès-Rouen conserve le titre D1 le 20 décembre 2026 à Paris, 27-26 contre Maizières-lès-Metz · Tourcoing 5e de D1 · Reims gagne la D2.'],['Lutte · Mondiaux 2026 et Europe 2026','Mondiaux d’Astana : France sans médaille, Rakhim Magamadov 9e · Europe de Tirana : or Ibrahim Ghanem, bronze Kendra Dacher et Zelimkhan Khadjiev.']]},
@@ -1018,7 +1010,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   'volley.html':{national:{prochain:['🏐 Volley · reprise des championnats','Volstar masculin, journée 13 le 30 décembre 2026 · Volstar féminin, programme les 29 et 30 décembre 2026 · Programme ci-dessous.'],passes:[['Volstar masculin 2026-2027 · après 12 journées','Tourcoing VB Lille Métropole 1er avec 29 points.'],['Volstar féminin 2026-2027 · après 14 journées','Classement complet ci-dessous.']]},france:{prochain:['🇫🇷 Équipe de France · Ligue des nations 2027','Prochain rendez-vous des Bleus et des Bleues en Ligue des nations 2027 · 📺 chaîne non annoncée · Détail ci-dessous.'],passes:[['Équipe de France · matchs passés','Résultats des matchs passés de l’équipe de France non relevés dans Kaya Sports.']]}},
   'handball.html':{national:{prochain:['🤾 Championnats · reprise','Daikin StarLigue masculine, journée 16 dès le 5 février 2027 · Ligue Butagaz Énergie féminine, classement, résultats et prochains matchs ci-dessous · 📺 beIN SPORTS, HandballTV.'],passes:[['Daikin StarLigue masculine 2026-2027 · après 15 journées','Nantes et Paris en tête avec 28 points, Dunkerque 16e avec 3 points · Résultats de la journée 15 et classement complet ci-dessous.'],['Ligue Butagaz Énergie féminine','Classement, résultats et prochains matchs ci-dessous.']]}},
   'cyclisme.html':{national:{prochain:['🚴 Cyclisme · saison 2027 France et Belgique','Première course : la Marseillaise le 31 janvier 2027 · 82 courses jusqu’au Chrono des Nations le 17 octobre 2027 · Calendrier et boutons calendrier ci-dessous.'],passes:[['Cyclisme · grandes courses 2026 France et Belgique','Podiums complets des 26 grandes courses relevées, au tap sur chaque course ci-dessous.']]},france:{prochain:['🇫🇷 Championnats du monde UCI Haute-Savoie 2027','24 août – 5 septembre 2027 · Course en ligne hommes élite le 29 août, femmes élite le 5 septembre · 📺 France Télévisions · Championnats d’Europe sur route du 28 septembre au 3 octobre 2027 à Herning.'],passes:[['Équipe de France · courses passées','Résultats passés des Bleus aux Mondiaux et aux Europe non relevés dans Kaya Sports.']]}},
-  'water-polo.html':{national:{prochain:['🤽 Pro A masculine et Élite féminine','Prochains matchs, classements et favoris ci-dessous · Streaming des clubs, YouTube selon les matchs.'],passes:[['Pro A masculine 2026-2027 · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17 · Classement complet ci-dessous.'],['Élite féminine 2026-2027','Marseille 27 points, Lille 21, Nancy 18 · Classement complet ci-dessous.']]}},
+  'water-polo.html':{national:{prochain:['🤽 Élite masculine et Élite féminine','Prochains matchs, classements et favoris ci-dessous · Streaming des clubs, YouTube selon les matchs.'],passes:[['Élite masculine 2026-2027 · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17 · Classement complet ci-dessous.'],['Élite féminine 2026-2027','Marseille 27 points, Lille 21, Nancy 18 · Classement complet ci-dessous.']]}},
   'boxe.html':{national:{prochain:['🇫🇷 Français en vue · championnat de France amateur élite','Français à suivre et championnat de France amateur élite ci-dessous · 📺 chaîne non annoncée.'],passes:[['Boxe · résultats de décembre 2026','Cédric Doumbé bat Jake Paul par KO au 6e round le 24 décembre 2026 à Dubaï.']]},france:{prochain:['🇫🇷 Équipe de France · boxe amateur','Mondiaux World Boxing du 10 au 26 avril 2027 à Astana · Jeux européens du 16 au 27 juin 2027 à Istanbul.'],passes:[['Boxe · résultats de décembre 2026','Cédric Doumbé bat Jake Paul par KO au 6e round le 24 décembre 2026 à Dubaï · Chantelle Cameron bat Mikaela Mayer · Skye Nicolson bat Narymane Benloucif-Berche.']]}},
   'mma.html':{national:{prochain:['🥋 MMA France · Hexagone MMA 50','8 janvier 2027 à Paris, Lapilus – Kobakhidze · 📺 RMC Sport · ARES 47 le 16 janvier 2027 à Marseille · Programme ci-dessous.'],passes:[['MMA France · soirées de décembre 2026','Détail des combats non relevé dans Kaya Sports.']]},principal:{prochain:['🌍 MMA International · prochains UFC','Prochaines soirées UFC ci-dessous, dont Benoît Saint Denis à Sydney et Nassourdine Imavov à Orlando · 📺 RMC Sport.'],passes:[['MMA International · soirées de décembre 2026','UFC 335 et UFC Riyad en décembre 2026 · Détail des combats non relevé dans Kaya Sports.']]}},
   'lutte.html':{national:{prochain:['🇫🇷 Championnats de France seniors 2027','23 et 24 janvier 2027 à Besançon · Français en vue ci-dessous · 📺 Sport en France.'],passes:[['Lutte · championnats de France par équipes 2026','Sotteville-lès-Rouen conserve le titre D1, 27-26 contre Maizières-lès-Metz · Tourcoing 5e de D1 · Reims gagne la D2.']]},france:{prochain:['🇫🇷 Équipe de France · Europe et Mondiaux 2027','Championnats d’Europe du 5 au 11 avril 2027 à Budapest · Mondiaux du 11 au 19 septembre 2027 à Las Vegas · 📺 UWW+.'],passes:[['Lutte · Mondiaux 2026 et Europe 2026','Mondiaux d’Astana : France sans médaille, Rakhim Magamadov 9e · Europe de Tirana : or Ibrahim Ghanem, bronze Kendra Dacher et Zelimkhan Khadjiev.']]},principal:{prochain:['🌍 International · Ranking Series et Mondiaux UWW','Ranking Series : Zagreb du 1er au 7 février 2027, Coralville du 2 au 8 juin, Oulan-Bator du 19 au 25 juillet · Mondiaux à Las Vegas du 11 au 19 septembre 2027 · 📺 UWW+.'],passes:[['Lutte · Mondiaux 2026 d’Astana','France sans médaille · Meilleur résultat français : Rakhim Magamadov, 9e en lutte libre 86 kg.']]}},
@@ -1043,7 +1035,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    'handball.html|🤾 Ligue Butagaz Énergie':{prochain:['🤾 Ligue Butagaz Énergie','Classement, résultats et prochains matchs ci-dessous · 📺 HandballTV, beIN SPORTS.'],passes:[['Ligue Butagaz Énergie · résultats déjà joués','Résultats et classement ci-dessous.']],favLabel:'Butagaz'},
    'volley.html|🏐 Alterna Volstar':{prochain:['🏐 Alterna Volstar masculin · journée 13','30 décembre 2026 · Programme, classement et favori ci-dessous · 📺 beIN SPORTS, LNV TV.'],passes:[['Alterna Volstar · après 12 journées','Tourcoing VB Lille Métropole 1er avec 29 points.']],favLabel:'masculin'},
    'volley.html|🏐 Saforelle Volstar':{prochain:['🏐 Saforelle Volstar féminin','Programme les 29 et 30 décembre 2026 · Classement et favori ci-dessous · 📺 Sport en France, LNV TV.'],passes:[['Saforelle Volstar · après 14 journées','Classement ci-dessous, retrait de 3 points de Vandœuvre-Nancy inclus.']],favLabel:'féminin'},
-   'water-polo.html|🤽 Pro A masculine':{prochain:['🤽 Pro A masculine','Prochains matchs, classement et favori ci-dessous.'],passes:[['Pro A masculine · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17.']],favLabel:'masculine'},
+   'water-polo.html|🤽 Élite masculine':{prochain:['🤽 Élite masculine','Prochains matchs, classement et favori ci-dessous.'],passes:[['Élite masculine · phase aller','Marseille 1er invaincu avec 27 points, Strasbourg 21, Taverny 20, Douai 17.']],favLabel:'masculine'},
    'water-polo.html|🤽 Élite féminine':{prochain:['🤽 Élite féminine','Prochains matchs, classement et favori ci-dessous.'],passes:[['Élite féminine · classement','Marseille 27 points, Lille 21, Nancy 18.']],favLabel:'féminine'},
    'tennis.html|🎾 ATP':{prochain:['🎾 ATP · tournois en cours et à venir','Tournois ATP en cours et des 4 prochaines semaines, résultats et prochains matchs ci-dessous.'],passes:[['ATP · résultats récents','Résultats récents ATP ci-dessous.']],favLabel:'ATP'},
    'tennis.html|🎾 WTA':{prochain:['🎾 WTA · tournois en cours et à venir','Tournois WTA en cours et des 4 prochaines semaines, résultats et prochains matchs ci-dessous.'],passes:[['WTA · résultats récents','Résultats récents WTA ci-dessous.']],favLabel:'WTA'}
@@ -1103,7 +1095,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    'volley.html':[['fav-volley-masculin','','🏐 Volstar masculin','national'],['fav-volley-feminin','','🏐 Volstar féminin','national']],
    'handball.html':[['fav-handball-starligue','','🤾 Daikin StarLigue','national'],['fav-handball-lfh','','🤾 Ligue Butagaz Énergie','national']],
    'cyclisme.html':[['fav-cyclisme','Paul Seixas','🚴 Coureur favori','national']],
-   'water-polo.html':[['fav-waterpolo-masculin','Douaisis Agglo Water-Polo','🤽 Pro A masculine','national'],['fav-waterpolo-feminin','Lille UC Métropole Water-Polo','🤽 Élite féminine','national']],
+   'water-polo.html':[['fav-waterpolo-masculin','Douaisis Agglo Water-Polo','🤽 Élite masculine','national'],['fav-waterpolo-feminin','Lille UC Métropole Water-Polo','🤽 Élite féminine','national']],
    'boxe.html':[['fav-boxe','Cédric Doumbé','🥊 Boxe','national']],
    'mma.html':[['fav-mma-france','Damien Lapilus','🥋 MMA France','national'],['fav-mma-international','Benoît Saint Denis','🥋 MMA International','principal']],
    'lutte.html':[['fav-lutte','Ibrahim Ghanem','🤼 Lutte','national']],
@@ -1124,7 +1116,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    [nom,AFF_ENCART[nom]||''].forEach(base=>{
     const sansPar=base.replace(/\s*\([^)]*\)\s*/g,' ').trim();out.add(sansPar);
     const mots=sansPar.split(/\s+/);
-    if(mots.length>1)out.add(mots[mots.length-1]);
+    const generiques=['basket','rugby','foot','football','volley','handball','club','association','sport','sports','olympique','athletique','union','racing','stade','equipe','france'];
+    if(mots.length>1&&!generiques.includes(normEncart(mots[mots.length-1])))out.add(mots[mots.length-1]); /* dernier mot seulement s'il identifie le club : « Basket » matchait Poissy Basket Association (Ben, 29 déc. 2026) */
    });
    return [...out].filter(x=>x&&normEncart(x).length>=3);
   }
@@ -1325,7 +1318,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=150';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=151';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1444,7 +1437,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=150';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=151';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1838,7 +1831,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=150';var s2=document.createElement('script');s2.src='logos-clubs.js?v=150';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=151';var s2=document.createElement('script');s2.src='logos-clubs.js?v=151';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1916,7 +1909,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=150';
+  var s=document.createElement('script');s.src='drapeaux.js?v=151';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
