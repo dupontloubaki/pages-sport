@@ -361,7 +361,8 @@ td .logo-club-petit,li .logo-club-petit{margin-right:6px}
 .choix-favori-zone .logo-fav-slot-zone .logo-club{width:36px;height:36px}
 .choix-favori-zone .logo-fav-slot-zone .initiales-club{width:36px;height:36px;margin-right:0}
 .choix-favori-zone .choix-favori-unique{padding-left:52px!important}
-td .coordonnees-club{display:inline-block;max-width:100%;margin:4px 0 2px;padding:0 10px;vertical-align:middle}
+td .coordonnees-club{display:block;width:fit-content;max-width:100%;margin:6px 0 2px;padding:0 10px;clear:both}
+td .coordonnees-club[open]{width:auto}
 td .coordonnees-club summary{min-height:36px;font-size:.92rem}
 td .coordonnees-club[open]{display:block;padding:4px 12px 8px}
 li .coordonnees-club{padding:0 10px}
@@ -554,3 +555,9 @@ section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
  #section-favoris .grille-sports{grid-template-columns:repeat(4,minmax(0,1fr))}
  #section-favoris .clubs-favoris{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Coordonnees / detail : etat evident, zone tactile 48px (Ben, 29 dec. 2026) */
+.coordonnees-club>summary,.bloc-detail>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;color:#fdba74;border:2px solid #ea580c;border-radius:10px;padding:6px 12px;background:rgba(234,88,12,.12);list-style:none}
+.coordonnees-club>summary::-webkit-details-marker,.bloc-detail>summary::-webkit-details-marker{display:none}
+.coordonnees-club[open]>summary,.bloc-detail[open]>summary{background:#ea580c;color:#fff}
+td .coordonnees-club>summary,li .coordonnees-club>summary{min-height:48px}
