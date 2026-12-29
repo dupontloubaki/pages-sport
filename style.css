@@ -597,3 +597,49 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
 .matchs-jour-liste .row.match-compact{border-top:1px solid rgba(148,163,184,.18)}
 .matchs-jour-note{font-size:.82rem;margin:8px 0 0}
 @media(max-width:600px){.matchs-jour{padding:4px 6px 8px}}
+
+/* Haut de page sport compact (Ben, 29 dec. 2026, 16 h 07 : « Les
+   boutons du haut prennent la moitie de l'ecran ») : une ligne retour
+   Accueil + sport + Archives, selecteur compact, onglets sur une ou
+   deux lignes compactes, hauteurs 40-44 px, libelles courts, aucun
+   gros bouton pleine largeur, aucun doublon, codes couleurs et
+   visuel colore conserves, mobile d'abord. */
+.barre-boutons-haut{gap:6px;padding:6px 12px 7px}
+.barre-boutons-haut .nav-sport{flex-wrap:nowrap;gap:6px;width:100%}
+.barre-boutons-haut .retour-accueil{min-height:40px;padding:5px 10px;font-size:.9rem;white-space:nowrap}
+.barre-boutons-haut .choix-sport{flex:1 1 0;min-width:0}
+.barre-boutons-haut .choix-sport select{width:100%;min-height:40px;padding:5px 8px;font-size:.92rem}
+.barre-boutons-haut .btn-archives{min-height:40px;padding:5px 10px;font-size:.9rem;white-space:nowrap}
+.barre-boutons-haut .arena3,.barre-boutons-haut .arena3.arena4{gap:6px;grid-auto-rows:minmax(40px,auto)}
+.barre-boutons-haut .arena-sous{gap:6px}
+.barre-boutons-haut .onglet,.barre-boutons-haut .arena-sous .onglet{min-height:40px;padding:5px 4px;font-size:.9rem;line-height:1.15}
+.barre-boutons-haut .retour-regions{display:flex;flex-wrap:nowrap;gap:6px;width:100%}
+.barre-boutons-haut .retour-regions button{flex:1 1 0;min-width:0;min-height:40px;padding:5px 8px;font-size:.9rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barre-dates{padding:4px 2px;margin:2px 0 6px;scroll-padding:0 24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.barre-dates button{min-height:40px;padding:5px 11px;font-size:.88rem}
+.contact-lecteur{margin-top:2px}
+.contact-lecteur-lien{min-height:36px;padding:4px 11px;font-size:.86rem}
+.majbar{margin:2px 0 6px}
+@media(max-width:600px){
+ html{scroll-padding-top:150px}
+ header{padding:5px 10px;gap:3px 8px}
+ .titre-logo{gap:8px;flex-wrap:nowrap;min-width:0}
+ .logo-kaya-sports,.logo-kaya-sports-petit{width:min(76px,34vw)}
+ .titre-page-sport{font-size:1.12rem;line-height:1.15;overflow-wrap:break-word}
+ .sponsor-lien{padding:2px 7px;gap:5px}
+ .sponsor-logo{width:66px}
+ .barre-boutons-haut{padding:5px 8px 6px;gap:5px}
+ .barre-boutons-haut .nav-sport{gap:5px}
+ .barre-boutons-haut .retour-accueil{padding:4px 8px;font-size:.86rem}
+ .barre-boutons-haut .btn-archives{padding:4px 8px;font-size:.86rem}
+ .barre-boutons-haut .arena3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .barre-boutons-haut .arena3.arena4{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .barre-boutons-haut .onglet,.barre-boutons-haut .arena-sous .onglet{font-size:.86rem;padding:4px 2px}
+ .barre-dates{margin-left:0;margin-right:0;padding:4px 2px 5px}
+}
+@media(max-width:380px){
+ .barre-boutons-haut .retour-accueil{padding:4px 6px;font-size:.82rem}
+ .barre-boutons-haut .btn-archives{padding:4px 6px;font-size:.82rem}
+ .barre-boutons-haut .choix-sport select{font-size:.86rem;padding:4px 5px}
+ .barre-boutons-haut .onglet,.barre-boutons-haut .arena-sous .onglet{font-size:.82rem}
+}
