@@ -191,7 +191,8 @@ function initRegional(cfg){
   $(cfg.zone+'-titrecl').textContent=titre+' · classement';
   const compPoule=(cfg.titre||'Championnat régional')+' · '+titre;
   $(cfg.zone+'-resultats').innerHTML=p.resultats.length?p.resultats.map(m=>ligneRegional(m,fav,compPoule,cfg.dureeMin)).join(''):'Aucun résultat récent.';
-  $(cfg.zone+'-programme').innerHTML=p.programme.length?p.programme.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match programmé.';
+  const progFutur=p.programme.filter(m=>m[0]>=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+  $(cfg.zone+'-programme').innerHTML=progFutur.length?progFutur.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match à venir dans les données.';
   $(cfg.zone+'-classement').innerHTML='<table><tr><th>Rang</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+
    p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>'}
  function tousMatchsRegionaux(){
@@ -924,8 +925,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=148">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=148#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=149">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=149#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1323,7 +1324,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=148';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=149';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1442,7 +1443,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=148';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=149';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1836,7 +1837,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=148';var s2=document.createElement('script');s2.src='logos-clubs.js?v=148';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=149';var s2=document.createElement('script');s2.src='logos-clubs.js?v=149';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1914,7 +1915,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=148';
+  var s=document.createElement('script');s.src='drapeaux.js?v=149';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
