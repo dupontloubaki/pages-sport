@@ -177,7 +177,8 @@ function initRegional(cfg){
    const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1]]);
    const compFav=(cfg.titre||'Championnat régional')+' · '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule);
-   $(cfg.zone+'-favmatchs').innerHTML=[...res.slice(-1),...prog.slice(0,1)].map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join('')||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';} /* un seul bouton calendrier, collé au prochain match (Ben, 29 déc. 2026) */
+   const blocFav=(titre,matchs)=>matchs.length?'<p class="encart-fav-titre">'+titre+'</p>'+matchs.map(m=>ligneRegional(m,fav,compFav,cfg.dureeMin)).join(''):'';
+   $(cfg.zone+'-favmatchs').innerHTML=(blocFav('Prochain match',prog.slice(0,1))+blocFav('Dernier résultat',res.slice(-1)))||'<p class="muted">Aucun match récent ou à venir dans les données.</p>';} /* un seul bouton calendrier, collé au prochain match (Ben, 29 déc. 2026) */
   const p=actuel,titre=p.niveau+(p.poule==='unique'?' · poule unique':' · Poule '+p.poule);
   $(cfg.zone+'-titreres').textContent=titre+' · résultats récents';
   $(cfg.zone+'-titreprog').textContent=titre+' · prochains matchs';
@@ -277,7 +278,17 @@ function billetteriePour(nom,sport){const t=BILLETTERIE_KAYA[sport];return t?t[n
 function sportBilletterie(txt){txt=String(txt||'');if(/rugby/i.test(txt))return 'rugby';if(/foot|soccer/i.test(txt))return 'foot';if(/basket/i.test(txt))return 'basket';return null}
 function calBouton(ev,billet){
  window.__calEvenements[ev.uid]=ev;
- return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">📅 Ajouter à mon calendrier</button>'+(billet?'<a class="billetbtn" href="'+esc(billet)+'" target="_blank" rel="noopener">🎟️ Billetterie</a>':'')+'</div>'}
+ /* Libellé exact (Ben, 29 déc. 2026) : un événement en journée entière dit
+    s'il n'ajoute que le début d'un tournoi, avec la date et le compte. */
+ let libelle='📅 Ajouter à mon calendrier';
+ if(ev.jourEntier)libelle='📅 Ajouter à mon calendrier : '+(ev.debutSeul?'le début, ':'')+ev.titre+' (1 événement, '+fmtISO(ev.jourEntier)+')';
+ return '<div class="calzone"><button class="calbtn" onclick="calUn(\''+ev.uid+'\')">'+esc(libelle)+'</button>'+(billet?'<a class="billetbtn" href="'+esc(billet)+'" target="_blank" rel="noopener">🎟️ Billetterie</a>':'')+'</div>'}
+/* Bouton individuel : télécharge le .ics de ce seul événement.
+   (calUn manquait : les boutons individuels ne faisaient rien, corrigé
+   le 29 déc. 2026 après la demande de Ben « Vérifie l'ajout au calendrier ».) */
+function calUn(uid){
+ const ev=window.__calEvenements[uid];if(!ev)return;
+ calTelecharger([ev],calSlug(ev.titre)+'.ics',ev.titre)}
 function calEvenementESPN(e,competition,dureeMin,chaine){
  const c=e.competitions[0];
  const titre=c.competitors.map(x=>x.team.displayName).join(' – ');
@@ -461,16 +472,16 @@ function reg2(a,b,oa,ob){return{blocs:[a,b],sous:[{label:REG2[0].label,sel:a,old
 const CFG={
 'nba.html':{principalLabel:'🏀 NBA',france:{blocs:['#zone-france'],old:'france'},regional:reg2('#zone-regional-hdf','#zone-regional-idf','regional-hdf','regional-idf'),national:{blocs:['#bloc-niveaux-basket']},principal:{blocs:['#zone-nba'],old:'nba'}},
 'rugby.html':{principalLabel:'🏉 Top 14',france:{blocs:['#bloc-6nations'],old:'bloc-6nations'},regional:reg2('#bloc-regional','#bloc-regional-idf','bloc-regional','bloc-regional-idf'),national:{blocs:['#bloc-niveaux-rugby']},principal:{blocs:['#bloc-top14'],old:'bloc-top14'}},
-'foot.html':{principalLabel:'⚽ Ligue 1',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026, à rafraîchir après chaque rassemblement.</p><div class="row"><span><b>Coupe du monde féminine 2027</b><br><span class="muted">France qualifiée, groupe F : Islande, Cameroun, Jamaïque</span></span><span class="muted">24 juin – 25 juillet 2027 · Brésil</span></div>'+calBouton({uid:'foot-cdm-feminine-2027@pages-sport.ben',titre:'Coupe du monde féminine 2027',jourEntier:'2027-06-24',description:'France qualifiée, groupe F : Islande, Cameroun, Jamaïque\n24 juin – 25 juillet 2027\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Brésil'})+'<div class="row"><span><b>Euro masculin 2028</b><br><span class="muted">France non qualifiée dans les données relevées</span></span><span class="muted">9 juin – 9 juillet 2028 · Royaume-Uni et Irlande</span></div>'+calBouton({uid:'foot-euro-2028@pages-sport.ben',titre:'Euro masculin 2028',jourEntier:'2028-06-09',description:'9 juin – 9 juillet 2028\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Royaume-Uni et Irlande'})+'<p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a> · <a href="coupe-europe.html">Voir la page Coupe d\'Europe</a></p></section>'},regional:reg2('#bloc-regional','#bloc-regional-idf','bloc-regional','bloc-regional-idf'),national:{blocs:['#bloc-niveaux-foot']},principal:{blocs:['#bloc-ligue1'],old:'bloc-ligue1'}},
+'foot.html':{principalLabel:'⚽ Ligue 1',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026, à rafraîchir après chaque rassemblement.</p><div class="row"><span><b>Coupe du monde féminine 2027</b><br><span class="muted">France qualifiée, groupe F : Islande, Cameroun, Jamaïque</span></span><span class="muted">24 juin – 25 juillet 2027 · Brésil</span></div>'+calBouton({uid:'foot-cdm-feminine-2027@pages-sport.ben',titre:'Coupe du monde féminine 2027',jourEntier:'2027-06-24',debutSeul:true,description:'France qualifiée, groupe F : Islande, Cameroun, Jamaïque\n24 juin – 25 juillet 2027\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Brésil'})+'<div class="row"><span><b>Euro masculin 2028</b><br><span class="muted">France non qualifiée dans les données relevées</span></span><span class="muted">9 juin – 9 juillet 2028 · Royaume-Uni et Irlande</span></div>'+calBouton({uid:'foot-euro-2028@pages-sport.ben',titre:'Euro masculin 2028',jourEntier:'2028-06-09',debutSeul:true,description:'9 juin – 9 juillet 2028\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Royaume-Uni et Irlande'})+'<p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a> · <a href="coupe-europe.html">Voir la page Coupe d\'Europe</a></p></section>'},regional:reg2('#bloc-regional','#bloc-regional-idf','bloc-regional','bloc-regional-idf'),national:{blocs:['#bloc-niveaux-foot']},principal:{blocs:['#bloc-ligue1'],old:'bloc-ligue1'}},
 'handball.html':{france:{blocs:['#bloc-edf'],old:'bloc-edf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-starligue','#bloc-lfh'],sous:[{label:'🤾 StarLigue',sel:'#bloc-starligue',old:'bloc-starligue'},{label:'🤾 Ligue Butagaz Énergie',sel:'#bloc-lfh',old:'bloc-lfh'}]}},
 'volley.html':{france:{blocs:['#bloc-edf'],old:'bloc-edf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-volm','#bloc-volf'],sous:[{label:'🏐 Alterna Volstar',sel:'#bloc-volm',old:'bloc-volm'},{label:'🏐 Saforelle Volstar',sel:'#bloc-volf',old:'bloc-volf'}]}},
 'water-polo.html':{france:{blocs:['#bloc-wpedf'],old:'bloc-wpedf'},regional:reg2('#bloc-regional-hdf','#bloc-regional-idf','bloc-regional-hdf','bloc-regional-idf'),national:{blocs:['#bloc-wpm','#bloc-wpf'],sous:[{label:'🤽 Élite masculine',sel:'#bloc-wpm',old:'bloc-wpm'},{label:'🤽 Élite féminine',sel:'#bloc-wpf',old:'bloc-wpf'}]}},
-'tennis.html':{principalLabel:'🎾 ATP / WTA',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026.</p><div class="row"><span><b>Coupe Davis, France – Chili</b><br><span class="muted">Épreuve mondiale par équipes</span></span><span class="muted">6-7 février 2027 · Caen</span></div>'+calBouton({uid:'tennis-coupe-davis-2027@pages-sport.ben',titre:'Coupe Davis, France – Chili',jourEntier:'2027-02-06',description:'6-7 février 2027 · épreuve mondiale par équipes\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Caen'})+'<div class="row"><span><b>Billie Jean King Cup</b><br><span class="muted">France à l\'échelon régional en 2027</span></span><span class="muted">2027</span></div><p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a></p></section>'},regional:{blocs:['#regional']},national:{html:'<section class="card"><h2>🇫🇷 National · championnats de France et interclubs</h2><p class="muted">Le tennis national français (championnats de France par équipes, interclubs Nationale 1 à 4) est distinct du Régional (ligues) et des circuits internationaux ATP / WTA, dans l\'onglet suivant. Classements détaillés des interclubs non relevés dans Kaya Sports au 28 décembre 2026 : aucun faux classement affiché. La recherche ci-dessus ne cherche que les équipes et clubs nationaux affichés sur cette page, jamais les clubs régionaux.</p></section>'},principal:{blocs:['#bloc-atp','#bloc-wta'],sous:[{label:'🎾 ATP',sel:'#bloc-atp',old:'bloc-atp'},{label:'🎾 WTA',sel:'#bloc-wta',old:'bloc-wta'}]}},
+'tennis.html':{principalLabel:'🎾 ATP / WTA',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France</h2><p class="muted">Données relevées le 27 décembre 2026.</p><div class="row"><span><b>Coupe Davis, France – Chili</b><br><span class="muted">Épreuve mondiale par équipes</span></span><span class="muted">6-7 février 2027 · Caen</span></div>'+calBouton({uid:'tennis-coupe-davis-2027@pages-sport.ben',titre:'Coupe Davis, France – Chili',jourEntier:'2027-02-06',debutSeul:true,description:'6-7 février 2027 · épreuve mondiale par équipes\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Caen'})+'<div class="row"><span><b>Billie Jean King Cup</b><br><span class="muted">France à l\'échelon régional en 2027</span></span><span class="muted">2027</span></div><p><a href="coupe-du-monde.html">Voir la page Coupe du monde</a></p></section>'},regional:{blocs:['#regional']},national:{html:'<section class="card"><h2>🇫🇷 National · championnats de France et interclubs</h2><p class="muted">Le tennis national français (championnats de France par équipes, interclubs Nationale 1 à 4) est distinct du Régional (ligues) et des circuits internationaux ATP / WTA, dans l\'onglet suivant. Classements détaillés des interclubs non relevés dans Kaya Sports au 28 décembre 2026 : aucun faux classement affiché. La recherche ci-dessus ne cherche que les équipes et clubs nationaux affichés sur cette page, jamais les clubs régionaux.</p></section>'},principal:{blocs:['#bloc-atp','#bloc-wta'],sous:[{label:'🎾 ATP',sel:'#bloc-atp',old:'bloc-atp'},{label:'🎾 WTA',sel:'#bloc-wta',old:'bloc-wta'}]}},
 'mma.html':{franceLabel:'🇫🇷 Équipe de France',principalLabel:'🌍 International',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France · MMA amateur</h2><p class="muted">Championnats du monde MMA amateur IMMAF en novembre 2027 à Tbilissi, championnats d\'Europe amateur du 26 janvier au 4 février 2027 à Belgrade. Les organisations professionnelles françaises (Hexagone MMA, ARES) sont dans l\'onglet National, l\'UFC dans l\'onglet International.</p></section>'},regional:{blocs:['#regional']},national:{blocs:['#bloc-mmafr'],old:'bloc-mmafr'},principal:{blocs:['#bloc-mmaint'],old:'bloc-mmaint'}},
 'boxe.html':{principalLabel:'🥊 Grandes soirées',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France · boxe amateur</h2><p class="muted">Championnats du monde de boxe amateur World Boxing du 10 au 26 avril 2027 à Astana, tournoi des Jeux européens du 16 au 27 juin 2027 à Istanbul. Le championnat de France amateur élite et les boxeurs français en vue sont dans l\'onglet National, les grandes soirées professionnelles dans l\'onglet suivant.</p></section>'},regional:{blocs:['#regional']},national:{extraire:{sel:'#bloc-boxe section',texte:'Français en vue'}},principal:{blocs:['#bloc-boxe']}},
 'lutte.html':{principalLabel:'🌍 International',france:{html:'<section class="card"><h2>🇫🇷 Équipe de France · lutte libre, gréco-romaine et féminine</h2><p class="muted">Championnats d\'Europe seniors du 5 au 11 avril 2027 à Budapest, championnats du monde seniors du 11 au 19 septembre 2027 à Las Vegas, premiers quotas olympiques pour Los Angeles 2028. Aux Mondiaux 2026 d\'Astana, la France est repartie sans médaille (meilleur résultat : Rakhim Magamadov, 9e en libre 86 kg) ; aux Europe 2026 de Tirana, 3 médailles, une par style : or Ibrahim Ghanem, bronze Kendra Dacher et Zelimkhan Khadjiev. Les championnats de France et les Français en vue sont dans l\'onglet National, le calendrier UWW dans l\'onglet International.</p></section>'},regional:{blocs:['#regional']},national:{extraire:{sel:'#bloc-lutte section',texte:'Français en vue'}},principal:{blocs:['#bloc-lutte']}},
 'athletisme.html':{france:{extraire:{sel:'main > section.card',texte:'Équipe de France'}},regional:{blocs:['#regional']},national:{reste:true}},
-'cyclisme.html':{franceLabel:'🇫🇷 France',france:{html:'<section class="card"><h2>🇫🇷 France</h2><p class="muted">Pas d\'équipe de France permanente en cyclisme sur route : les Bleus se retrouvent aux championnats du monde et d\'Europe. Données relevées les 26 et 27 décembre 2026.</p><div class="row"><span><b>Championnats du monde UCI Haute-Savoie Mont-Blanc</b><br><span class="muted">Course en ligne hommes élite 29 août, femmes élite 5 septembre</span></span><span class="muted">24 août – 5 septembre 2027 · Haute-Savoie</span></div>'+calBouton({uid:'cyclisme-mondiaux-2027@pages-sport.ben',titre:'Championnats du monde UCI Haute-Savoie Mont-Blanc',jourEntier:'2027-08-24',description:'24 août – 5 septembre 2027 · course en ligne hommes élite 29 août, femmes élite 5 septembre\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Haute-Savoie'})+'<div class="row"><span><b>Championnats d\'Europe sur route UEC</b></span><span class="muted">28 septembre – 3 octobre 2027 · Herning, Danemark</span></div>'+calBouton({uid:'cyclisme-europe-2027@pages-sport.ben',titre:'Championnats d\'Europe sur route UEC',jourEntier:'2027-09-28',description:'28 septembre – 3 octobre 2027\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Herning, Danemark'})+'<p class="muted">Les grandes courses disputées en France sont dans l\'onglet Grandes courses, avec le filtre par course et par coureur.</p></section>'},regional:{blocs:['#regional']},national:{reste:true}},
+'cyclisme.html':{franceLabel:'🇫🇷 France',france:{html:'<section class="card"><h2>🇫🇷 France</h2><p class="muted">Pas d\'équipe de France permanente en cyclisme sur route : les Bleus se retrouvent aux championnats du monde et d\'Europe. Données relevées les 26 et 27 décembre 2026.</p><div class="row"><span><b>Championnats du monde UCI Haute-Savoie Mont-Blanc</b><br><span class="muted">Course en ligne hommes élite 29 août, femmes élite 5 septembre</span></span><span class="muted">24 août – 5 septembre 2027 · Haute-Savoie</span></div>'+calBouton({uid:'cyclisme-mondiaux-2027@pages-sport.ben',titre:'Championnats du monde UCI Haute-Savoie Mont-Blanc',jourEntier:'2027-08-24',debutSeul:true,description:'24 août – 5 septembre 2027 · course en ligne hommes élite 29 août, femmes élite 5 septembre\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Haute-Savoie'})+'<div class="row"><span><b>Championnats d\'Europe sur route UEC</b></span><span class="muted">28 septembre – 3 octobre 2027 · Herning, Danemark</span></div>'+calBouton({uid:'cyclisme-europe-2027@pages-sport.ben',titre:'Championnats d\'Europe sur route UEC',jourEntier:'2027-09-28',debutSeul:true,description:'28 septembre – 3 octobre 2027\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Herning, Danemark'})+'<p class="muted">Les grandes courses disputées en France sont dans l\'onglet Grandes courses, avec le filtre par course et par coureur.</p></section>'},regional:{blocs:['#regional']},national:{reste:true}},
 'f1.html':{franceLabel:'🇫🇷 Français',principalLabel:'🏎️ Formule 1',france:{html:'<section class="card"><h2>🇫🇷 Français</h2><p class="muted">Pas d\'équipe de France en Formule 1 : voici les Français du classement 2026, données relevées le 24 décembre 2026.</p><div class="row"><span><b>Isack Hadjar</b> <span class="muted">Red Bull</span></span><span class="muted">8e · 130 points</span></div><div class="row"><span><b>Pierre Gasly</b> <span class="muted">Alpine</span></span><span class="muted">10e · 54 points</span></div><div class="row"><span><b>Alpine</b> <span class="muted">constructeurs</span></span><span class="muted">6e · 89 points</span></div></section>'},sansRegional:true,principal:{reste:true}},
 'motogp.html':{franceLabel:'🇫🇷 Français',principalLabel:'🏍️ MotoGP',france:{html:'<section class="card"><h2>🇫🇷 Français</h2><p class="muted">Pas d\'équipe de France en MotoGP : voici les Français du classement 2026, données relevées le 24 décembre 2026.</p><div class="row"><span><b>Fabio Quartararo</b></span><span class="muted">14e · 87 points</span></div><div class="row"><span><b>Johann Zarco</b></span><span class="muted">17e · 66 points</span></div><div class="row"><span><b>Grand Prix de France</b><br><span class="chan">📺 Canal+</span></span><span class="muted">16 mai 2027 · Le Mans</span></div>'+calBouton({uid:'motogp-france-2027@pages-sport.ben',titre:'Grand Prix de France MotoGP',jourEntier:'2027-05-16',description:'MotoGP\n📺 Canal+\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Le Mans'})+'</section>'},sansRegional:true,principal:{reste:true}}
 };
@@ -926,8 +937,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=158">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=158#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=159">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=159#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1163,7 +1174,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(classement){const p=document.createElement('p');p.className='encart-fav-classement';p.textContent=classement;zone.appendChild(p)}
    const zoneCoords=document.createElement('div');zoneCoords.className='encart-fav-coords';zoneCoords.dataset.club=nom;zone.appendChild(zoneCoords);
    let prochain=lignes.find(estFutur);
-   let titreProchain=MOT_PROCHAIN==='Prochain tournoi'?'Prochain tournoi':(MOT_PROCHAIN==='Prochains combats'?'Prochain combat':MOT_PROCHAIN);
+   let titreProchain=MOT_PROCHAIN==='Prochains combats'?'Prochain combat':MOT_PROCHAIN;
    if(!prochain&&['f1.html','motogp.html','cyclisme.html','athletisme.html','tennis.html'].includes(fichier)){
     prochain=[...racine.querySelectorAll('.row')].find(el=>!sec.contains(el)&&visible(el)&&estFutur(el));
     if(prochain)titreProchain=MOT_PROCHAIN;
@@ -1177,7 +1188,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
     if(suiv&&suiv.classList&&suiv.classList.contains('calzone'))zone.appendChild(cloneEncart(suiv));
    };
    ajouter(titreProchain,prochain);
-   ajouter('Dernier résultat',dernier);
+   const MOT_DERNIER={'f1.html':'Dernière course','motogp.html':'Dernière course','cyclisme.html':'Dernière course','athletisme.html':'Dernière épreuve','boxe.html':'Dernier combat','mma.html':'Dernier combat','arts-martiaux.html':'Dernier combat','lutte.html':'Dernier combat'}[fichier]||'Dernier résultat';
+   ajouter(MOT_DERNIER,dernier);
    if(!prochain&&!dernier&&!classement){
     const p=document.createElement('p');p.className='muted';
     p.textContent='Prochain rendez-vous et classement de ce favori non relevés dans les données affichées ci-dessous.';
@@ -1327,7 +1339,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=158';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=159';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1446,7 +1458,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=158';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=159';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1894,7 +1906,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=158';var s2=document.createElement('script');s2.src='logos-clubs.js?v=158';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=159';var s2=document.createElement('script');s2.src='logos-clubs.js?v=159';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1972,7 +1984,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=158';
+  var s=document.createElement('script');s.src='drapeaux.js?v=159';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2147,7 +2159,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function ligneCoupe(it){
   const ev={uid:'coupe-'+calSlug(it.titre+'-'+it.date)+'@pages-sport.ben',titre:it.titre,
    dureeMin:180,description:it.titre+(it.detail?'\n'+it.detail:'')+'\nSource : Kaya Sports, données du 27 décembre 2026. Un report ultérieur ne mettra pas l’événement à jour tout seul.',lieu:it.lieu||''};
-  if(it.heure)ev.debut=parisVersUTC(it.date,it.heure);else ev.jourEntier=it.date;
+  if(it.heure)ev.debut=parisVersUTC(it.date,it.heure);else{ev.jourEntier=it.date;ev.debutSeul=!/finale/i.test(it.titre)}
   const quand=fmtISO(it.date)+(it.heure?' · '+esc(it.heure):'');
   return '<div class="row"><span><b>'+esc(it.titre)+'</b>'+(it.detail?'<br><span class="muted">'+esc(it.detail)+'</span>':'')+
    (it.lieu&&it.lieu!=='—'?'<br><span class="muted">📍 '+esc(it.lieu)+'</span>':'')+'</span><span class="muted">'+quand+'</span></div>'+calBouton(ev);
