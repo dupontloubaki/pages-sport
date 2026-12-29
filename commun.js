@@ -1033,8 +1033,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=137">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=137#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=138">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=138#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1693,25 +1693,37 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   if(c.m)h+='<p><a class="mail-club" href="mailto:'+escC(c.m)+'">✉️ '+escC(c.m)+'</a></p>';
   h+='<p>👤 '+(c.p?escC(c.p):'Président non relevé')+'</p>';
   if(c.s)h+='<p><a class="site-club" href="'+escC(c.s)+'" target="_blank" rel="noopener">🌐 Site officiel du club</a></p>';
-  if(nomClub){var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';h+='<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+(((window.KAYA_LOGOS||{})[fichier+'|'+normC(nomClub)])?'&logo='+encodeURIComponent(window.KAYA_LOGOS[fichier+'|'+normC(nomClub)]):'')+'">📱 Ajouter ce club à l’écran d’accueil</a></p>'}
+  if(nomClub){var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';h+='<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+(logoPour(nomClub)?'&logo='+encodeURIComponent(logoPour(nomClub)):'')+'">📱 Ajouter ce club à l’écran d’accueil</a></p>'}
   return h+'</details>';
  }
+ function logoPour(nom){
+   var logos=window.KAYA_LOGOS||{};
+   var sansPar=String(nom||'').replace(/\s*\([^)]*\)\s*/g,' ').trim();
+   var alias={'pau':'section paloise pau','lille':'losc lille','section paloise':'section paloise pau','roc tourquennois':'r ol c tourquennois','tourcoing':'r ol c tourquennois'};
+   return logos[fichier+'|'+normC(nom)]||logos[fichier+'|'+normC(sansPar)]||(alias[normC(nom)]?logos[fichier+'|'+alias[normC(nom)]]:'')||(alias[normC(sansPar)]?logos[fichier+'|'+alias[normC(sansPar)]]:'')||'';
+  }
+ function boutonRaccourci(nomClub){
+   var cible=(location.pathname.split('/').pop()||'index.html')+'#club='+encodeURIComponent(nomClub)+'&type=regional';
+   var logo=logoPour(nomClub);
+   return '<p><a class="raccourci-club" href="raccourci.html?nom='+encodeURIComponent(nomClub)+'&sport='+encodeURIComponent(fichier)+'&url='+encodeURIComponent(cible)+(logo?'&logo='+encodeURIComponent(logo):'')+'">📱 Ajouter ce club à l’écran d’accueil</a></p>';
+  }
  function remplirEncarts(){
-   var coords=window.KAYA_COORDS;if(!coords)return;
+   var coords=window.KAYA_COORDS||{};
    document.querySelectorAll('.encart-fav-coords').forEach(function(zone){
     var nom=zone.dataset.club||'';
     var sansPar=nom.replace(/\s*\([^)]*\)\s*/g,' ').trim();
     var c=coords[fichier+'|'+normC(nom)]||coords[fichier+'|'+normC(sansPar)];
     if(!c){var alias={'pau':'section paloise pau','lille':'losc lille','section paloise':'section paloise pau'};if(alias[normC(nom)])c=coords[fichier+'|'+alias[normC(nom)]]}
-    var signature=nom+'|'+(c?c.a:'');
+    var logo=logoPour(nom);
+    var signature=nom+'|'+(c?c.a:'')+'|'+logo;
     if(zone.dataset.signature===signature&&zone.children.length)return;
     zone.dataset.signature=signature;
-    zone.innerHTML=c?htmlC(c,nom):'<details class="coordonnees-club"><summary>Coordonnées</summary><p class="muted">Coordonnées non relevées pour le moment.</p></details>';
+    zone.innerHTML=(logo?'<p class="encart-fav-logo"><img class="logo-club logo-club-grand" src="'+escC(logo)+'" alt="Logo '+escC(nom)+'" loading="lazy" onerror="this.parentNode.remove()"></p>':'')+(c?htmlC(c,nom):'<details class="coordonnees-club"><summary>Coordonnées</summary><p class="muted">Coordonnées non relevées pour le moment.</p>'+boutonRaccourci(nom)+'</details>');
     var d=zone.querySelector('details.coordonnees-club');if(d)d.open=true;
    });
   }
  function poser(){
-  var coords=window.KAYA_COORDS;if(!coords)return;
+  var coords=window.KAYA_COORDS||{};
   remplirEncarts();
   document.querySelectorAll('td,li').forEach(function(el){
    if(el.closest('.tournois-ordre'))return;
@@ -1720,11 +1732,11 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    var texte=(el.childNodes.length&&el.children.length===0)?el.textContent.trim():'';
    if(!texte||texte.length>80)return;
    var c=coords[fichier+'|'+normC(texte)];
-   if(!c)return;
+   var logo=logoPour(texte);
+   if(!c&&!logo)return;
    el.dataset.coordsPosees='1';
-   var logo=(window.KAYA_LOGOS||{})[fichier+'|'+normC(texte)];
    if(logo&&!el.querySelector('img.logo-club')){var img=document.createElement('img');img.className='logo-club';img.src=logo;img.alt='';img.loading='lazy';img.onerror=function(){img.remove()};el.insertBefore(img,el.firstChild)}
-   el.insertAdjacentHTML('beforeend',htmlC(c,texte));
+   if(c)el.insertAdjacentHTML('beforeend',htmlC(c,texte));
   });
  }
  var minuteur=null;
@@ -1732,7 +1744,85 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=137';var s2=document.createElement('script');s2.src='logos-clubs.js?v=137';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=138';var s2=document.createElement('script');s2.src='logos-clubs.js?v=138';s2.onload=poser;document.head.appendChild(s2);
+  s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
+  document.head.appendChild(s);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',charger);
+ else charger();
+})();
+
+/* Drapeaux des equipes nationales (Ben, 29 decembre 2026) : drapeau du pays
+   a cote du nom de chaque selection nationale affichee (cellule exacte,
+   ligne de match « Pays – Pays », encart favori). Images flagcdn legeres,
+   chargement paresseux ; Angleterre, Ecosse, pays de Galles et Irlande du
+   Nord ont leurs drapeaux propres. */
+(function(){
+ function normD(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
+ var parNom=null;
+ function table(){
+  if(parNom)return parNom;parNom={};
+  var d=window.KAYA_DRAPEAUX||{};
+  Object.keys(d).forEach(function(nom){parNom[normD(nom)]={nom:nom,code:d[nom]}});
+  return parNom;
+ }
+ function imgDrapeau(code,nom){
+  var img=document.createElement('img');
+  img.className='drapeau-pays';img.src='https://flagcdn.com/w80/'+code+'.png';
+  img.alt='Drapeau '+nom;img.loading='lazy';img.width=24;img.height=18;
+  img.onerror=function(){img.remove()};
+  return img;
+ }
+ function poserExact(el){
+  if(el.dataset.drapeauPose)return;
+  if(el.closest('select,option,script,style,.nav-sport'))return;
+  if(el.querySelector('img.drapeau-pays,img.logo-club,details'))return;
+  var texte=el.textContent.trim().replace(/[.:]+$/,'');
+  var entree=table()[normD(texte)];
+  if(!entree)return;
+  el.dataset.drapeauPose='1';
+  el.insertBefore(imgDrapeau(entree.code,entree.nom),el.firstChild);
+ }
+ function poserMatch(el){
+  if(el.dataset.drapeauxPose)return;
+  var texte=el.textContent||'';
+  var morceaux=texte.split(/\s+[–—-]\s+/);
+  if(morceaux.length<2)return;
+  var trouves=morceaux.map(function(m){
+   var propre=m.replace(/^[^A-Za-zÀ-ÿ]+/,'').replace(/\s+\d+.*$/,'').trim();
+   return table()[normD(propre)]||null;
+  });
+  if(trouves.filter(Boolean).length<2)return;
+  el.dataset.drapeauxPose='1';
+  /* insere un drapeau avant chaque nom de pays dans les noeuds texte */
+  var noms=Object.keys(window.KAYA_DRAPEAUX||{}).sort(function(a,b){return b.length-a.length});
+  var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  var noeuds=[];while(walker.nextNode())noeuds.push(walker.currentNode);
+  noeuds.forEach(function(noeud){
+   var t=noeud.nodeValue;
+   for(var i=0;i<noms.length;i++){
+    var nom=noms[i],idx=t.indexOf(nom);
+    if(idx<0)continue;
+    var avant=t.slice(0,idx),apres=t.slice(idx);
+    if(avant&&/[A-Za-zÀ-ÿ]/.test(avant.slice(-1)))continue;
+    var parent=noeud.parentNode;if(!parent)break;
+    if(avant)parent.insertBefore(document.createTextNode(avant),noeud);
+    parent.insertBefore(imgDrapeau(window.KAYA_DRAPEAUX[nom],nom),noeud);
+    noeud.nodeValue=apres;
+    break;
+   }
+  });
+ }
+ function poser(){
+  if(!window.KAYA_DRAPEAUX)return;
+  document.querySelectorAll('td,li,b,strong,h2,h3,.encart-fav-nom,.resultat-club b').forEach(poserExact);
+  document.querySelectorAll('.row,.resultat-club,p,li,td').forEach(poserMatch);
+ }
+ var minuteur=null;
+ function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
+ function charger(){
+  if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
+  var s=document.createElement('script');s.src='drapeaux.js?v=138';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }

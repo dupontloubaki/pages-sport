@@ -331,3 +331,6 @@ td .coordonnees-club{margin-top:6px;text-align:left}
 @media(max-width:600px){.raccourci-sport{padding:0 10px}}
 .logo-club{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;margin-right:8px;vertical-align:middle}
 .resultat-club .logo-club{float:left}
+.logo-club-grand{width:72px;height:72px}
+.encart-fav-logo{margin:6px 0}
+.drapeau-pays{width:24px;height:18px;object-fit:cover;border-radius:3px;margin-right:6px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
