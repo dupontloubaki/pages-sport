@@ -488,18 +488,88 @@ const CFG={
 'f1.html':{franceLabel:'🇫🇷 Français',principalLabel:'🏎️ Formule 1',france:{html:'<section class="card"><h2>🇫🇷 Français</h2><p class="muted">Pas d\'équipe de France en Formule 1 : voici les Français du classement 2026, données relevées le 24 décembre 2026.</p><div class="row"><span><b>Isack Hadjar</b> <span class="muted">Red Bull</span></span><span class="muted">8e · 130 points</span></div><div class="row"><span><b>Pierre Gasly</b> <span class="muted">Alpine</span></span><span class="muted">10e · 54 points</span></div><div class="row"><span><b>Alpine</b> <span class="muted">constructeurs</span></span><span class="muted">6e · 89 points</span></div></section>'},sansRegional:true,principal:{reste:true}},
 'motogp.html':{franceLabel:'🇫🇷 Français',principalLabel:'🏍️ MotoGP',france:{html:'<section class="card"><h2>🇫🇷 Français</h2><p class="muted">Pas d\'équipe de France en MotoGP : voici les Français du classement 2026, données relevées le 24 décembre 2026.</p><div class="row"><span><b>Fabio Quartararo</b></span><span class="muted">14e · 87 points</span></div><div class="row"><span><b>Johann Zarco</b></span><span class="muted">17e · 66 points</span></div><div class="row"><span><b>Grand Prix de France</b><br><span class="chan">📺 Canal+</span></span><span class="muted">16 mai 2027 · Le Mans</span></div>'+calBouton({uid:'motogp-france-2027@pages-sport.ben',titre:'Grand Prix de France MotoGP',jourEntier:'2027-05-16',description:'MotoGP\n📺 Canal+\nSource : Kaya Sports. Un report ultérieur ne mettra pas l\'événement à jour tout seul.',lieu:'Le Mans'})+'</section>'},sansRegional:true,principal:{reste:true}}
 };
+
+/* Bouton Coupe/Championnat(s) du monde dans la barre d'onglets (Ben,
+   29 dec. 2026, capture page Foot : « je ne vois pas le bouton coupe du
+   monde, ajoute le pour les sports qui en on avec la bonne appellation »).
+   La coupe reste integree dans son sport : le bouton ouvre directement
+   son contenu, prochain rendez-vous, France, equipes correspondantes,
+   calendrier compact, codes couleurs. Billetterie seulement si verifiee,
+   sinon dit honnetement. */
+function mondeHtml(titre,rows,ev,archive){
+ return '<section class="card"><h2>🏆 '+titre+'</h2>'
+ +rows.map(r=>'<div class="row"><span><b>'+r[0]+'</b>'+(r[1]?'<br><span class="muted">'+r[1]+'</span>':'')+'</span>'+(r[2]?'<span class="muted">'+r[2]+'</span>':'')+'</div>').join('')
+ +(ev?calBouton(ev):'')
+ +'<p class="muted">Billetterie officielle : pas de lien vérifié dans Kaya Sports pour le moment, aucun revendeur.</p>'
+ +(archive?'<p><a href="archives.html?v=170#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
+ +'</section>';
+}
+const MONDE={
+'foot.html':['🏆 Coupe du monde',mondeHtml('Coupe du monde',[
+ ['Coupe du monde féminine 2027','Brésil, finale au Maracanã · France qualifiée, groupe F : Islande, Cameroun, Jamaïque · 📺 chaîne non annoncée','24 juin – 25 juillet 2027'],
+ ['Coupe du monde masculine 2030','Espagne, Portugal, Maroc · France non qualifiée pour le moment','13 juin – 21 juillet 2030'],
+ ['Dernier résultat · Coupe du monde 2026','France demi-finaliste, Espagne 2-0 France en demi-finale','2026']],
+ {uid:'foot-coupe-du-monde-feminine-2027@pages-sport.ben',titre:'Coupe du monde féminine de football 2027, début',jourEntier:'2027-06-24',debutSeul:true,description:'France qualifiée, groupe F : Islande, Cameroun, Jamaïque\nSource : Kaya Sports.',lieu:'Brésil'},'foot')],
+'rugby.html':['🏆 Coupe du monde',mondeHtml('Coupe du monde',[
+ ['Coupe du monde masculine 2027','Australie, finale à Sydney · France qualifiée, poule E : États-Unis, Japon, Samoa · 📺 groupe TF1','1er octobre – 13 novembre 2027'],
+ ['Dernier résultat · Coupe du monde 2023','Finale Afrique du Sud 12-11 Nouvelle-Zélande · France quart de finaliste, France 28-29 Afrique du Sud','2023']],
+ {uid:'rugby-coupe-du-monde-2027@pages-sport.ben',titre:'Coupe du monde de rugby 2027, début',jourEntier:'2027-10-01',debutSeul:true,description:'France qualifiée, poule E : États-Unis, Japon, Samoa\nSource : Kaya Sports.',lieu:'Australie'},'rugby')],
+'nba.html':['🏆 Coupe du monde',mondeHtml('Coupe du monde',[
+ ['Coupe du monde masculine FIBA 2027','Doha, Qatar · France qualifiée · 📺 beIN SPORTS','27 août – 12 septembre 2027'],
+ ['Équipes correspondantes','Sélections nationales qualifiées, France comprise ; liste complète des poules pas encore relevée','']],
+ {uid:'basket-coupe-du-monde-2027@pages-sport.ben',titre:'Coupe du monde de basket 2027, début',jourEntier:'2027-08-27',debutSeul:true,description:'France qualifiée\nSource : Kaya Sports.',lieu:'Doha, Qatar'},'basket')],
+'volley.html':['🏆 Coupe du monde',mondeHtml('Coupe du monde',[
+ ['Coupe du monde féminine FIVB 2027','États-Unis et Canada, finale à Anaheim · France qualifiée, poule C à Québec','août – 5 septembre 2027'],
+ ['Coupe du monde masculine FIVB 2027','Pologne, finale à Cracovie · France qualifiée, poule G à Olsztyn','9 – 26 septembre 2027']],
+ {uid:'volley-coupe-du-monde-masculine-2027@pages-sport.ben',titre:'Coupe du monde masculine de volley 2027, début',jourEntier:'2027-09-09',debutSeul:true,description:'France qualifiée, poule G à Olsztyn\nSource : Kaya Sports.',lieu:'Pologne'},'volley')],
+'water-polo.html':['🏆 Coupe du monde',mondeHtml('Coupe du monde',[
+ ['Coupe du monde World Aquatics, phase finale','Athènes · Bleues non qualifiées, Bleus en Division 2 à Istanbul en janvier 2027','24 – 28 février 2027'],
+ ['Championnats du monde World Aquatics','Budapest · qualification de la France non confirmée au 27 décembre 2026 · 📺 France Télévisions','26 juin – 9 juillet 2027']],
+ {uid:'waterpolo-coupe-du-monde-2027@pages-sport.ben',titre:'Coupe du monde de water-polo, phase finale',jourEntier:'2027-02-24',debutSeul:true,description:'Athènes\nSource : Kaya Sports.',lieu:'Athènes'},'water-polo')],
+'handball.html':['🏆 Championnat du monde',mondeHtml('Championnat du monde',[
+ ['Championnat du monde masculin 2027','Allemagne, finale à Cologne · France qualifiée, groupe D à Stuttgart : Koweït, Brésil, Argentine · 📺 beIN SPORTS','13 – 31 janvier 2027'],
+ ['Championnat du monde féminin 2027','Hongrie · France qualifiée · 📺 beIN SPORTS','30 novembre – 19 décembre 2027']],
+ {uid:'handball-championnat-du-monde-2027@pages-sport.ben',titre:'Championnat du monde masculin de handball 2027, début',jourEntier:'2027-01-13',debutSeul:true,description:'France, groupe D à Stuttgart\nSource : Kaya Sports.',lieu:'Allemagne'},'handball')],
+'athletisme.html':['🏆 Championnats du monde',mondeHtml('Championnats du monde',[
+ ['Championnats du monde d’athlétisme 2027','Pékin, Stade national · sélection de France non arrêtée · 📺 France Télévisions','10 – 19 septembre 2027'],
+ ['Dernier résultat · Tokyo 2025','Jimmy Gressier, or du 10 000 m et bronze du 5 000 m','2025']],
+ {uid:'athletisme-championnats-du-monde-2027@pages-sport.ben',titre:'Championnats du monde d’athlétisme 2027, début',jourEntier:'2027-09-10',debutSeul:true,description:'Pékin\nSource : Kaya Sports.',lieu:'Pékin'},'athletisme')],
+'lutte.html':['🏆 Championnats du monde',mondeHtml('Championnats du monde',[
+ ['Championnats du monde seniors 2027','Las Vegas · lutte libre, gréco-romaine et féminine, premiers quotas olympiques Los Angeles 2028 · 📺 UWW+','11 – 19 septembre 2027']],
+ {uid:'lutte-championnats-du-monde-2027@pages-sport.ben',titre:'Championnats du monde de lutte 2027, début',jourEntier:'2027-09-11',debutSeul:true,description:'Las Vegas\nSource : Kaya Sports.',lieu:'Las Vegas'},'lutte')],
+'boxe.html':['🏆 Championnats du monde',mondeHtml('Championnats du monde',[
+ ['Championnats du monde de boxe amateur World Boxing','Astana, Kazakhstan, qualification olympique · pas de Coupe du monde unique en boxe professionnelle','10 – 26 avril 2027']],
+ {uid:'boxe-championnats-du-monde-2027@pages-sport.ben',titre:'Championnats du monde de boxe amateur 2027, début',jourEntier:'2027-04-10',debutSeul:true,description:'Astana\nSource : Kaya Sports.',lieu:'Astana'},'boxe')],
+'mma.html':['🏆 Championnats du monde',mondeHtml('Championnats du monde',[
+ ['Championnats du monde MMA amateur IMMAF','Tbilissi, Géorgie, dates exactes non annoncées · pas de Coupe du monde unique en MMA professionnel','novembre 2027']],
+ null,'mma')],
+'cyclisme.html':['🏆 Championnats du monde',mondeHtml('Championnats du monde',[
+ ['Championnats du monde UCI Haute-Savoie Mont-Blanc','Course en ligne hommes élite le 29 août, femmes élite le 5 septembre · 📺 France Télévisions','24 août – 5 septembre 2027'],
+ ['Dernier résultat · Tour de France 2026','Tadej Pogačar vainqueur, Remco Evenepoel 2e','2026']],
+ {uid:'cyclisme-championnats-du-monde-2027@pages-sport.ben',titre:'Championnats du monde de cyclisme UCI 2027, début',jourEntier:'2027-08-24',debutSeul:true,description:'Haute-Savoie\nSource : Kaya Sports.',lieu:'Haute-Savoie'},'cyclisme')],
+'f1.html':['🏆 Championnat du monde',mondeHtml('Championnat du monde',[
+ ['Championnat du monde de Formule 1 2027','24 Grands Prix, Bahreïn → Abu Dhabi · pas de Coupe du monde séparée · 📺 Canal+','14 mars – 12 décembre 2027'],
+ ['Dernier résultat · Saison 2026','Champion pilotes : Kimi Antonelli, Mercedes, 442 points · Constructeurs : Mercedes','2026']],
+ {uid:'f1-championnat-du-monde-2027@pages-sport.ben',titre:'Championnat du monde de Formule 1 2027, premier Grand Prix',jourEntier:'2027-03-14',debutSeul:true,description:'Bahreïn\nSource : Kaya Sports.',lieu:'Bahreïn'},'f1')],
+'motogp.html':['🏆 Championnat du monde',mondeHtml('Championnat du monde',[
+ ['Championnat du monde MotoGP 2027','22 Grands Prix, GP de France au Mans le 16 mai 2027 · pas de Coupe du monde séparée · 📺 Canal+','7 mars – 28 novembre 2027'],
+ ['Dernier résultat · Saison 2026','Champion : Marc Márquez, Ducati, 459 points','2026']],
+ {uid:'motogp-championnat-du-monde-2027@pages-sport.ben',titre:'Championnat du monde MotoGP 2027, premier Grand Prix',jourEntier:'2027-03-07',debutSeul:true,description:'Thaïlande\nSource : Kaya Sports.',lieu:'Thaïlande'},'motogp')]
+};
+Object.keys(MONDE).forEach(f=>{if(CFG[f]){CFG[f].mondeLabel=MONDE[f][0];CFG[f].monde={html:MONDE[f][1]}}});
+
 document.addEventListener('DOMContentLoaded',()=>{
  const fichier=location.pathname.split('/').pop();
  const regionalDedie=fichier.indexOf('-regional.html')>0;
  const cfg=CFG[regionalDedie?fichier.replace('-regional.html','.html'):fichier];if(!cfg)return;
  if(document.querySelector('.arena3'))return; /* jamais deux barres d'onglets */
- const VUES=cfg.sansRegional?['france','principal']:['france','regional'].concat(cfg.national?['national']:[]).concat(cfg.principal?['principal']:[]);
+ const VUES=(cfg.sansRegional?['france','principal']:['france','regional'].concat(cfg.national?['national']:[]).concat(cfg.principal?['principal']:[])).concat(cfg.monde?['monde']:[]);
  const main=document.querySelector('main');if(!main)return;
  const anciens={};
  document.querySelectorAll('.onglet').forEach(b=>{const c=b.dataset.cible||(b.id||'').replace(/^tab-/,'');if(c)anciens[c]=b});
  const nav=document.createElement('div');nav.className='choix arena3';nav.setAttribute('role','tablist');nav.setAttribute('aria-label',cfg.sansRegional?'Français, compétition principale':'Équipe de France, Régional, National'+(cfg.principal?', compétition principale':''));if(VUES.length>3)nav.classList.add('arena4');
- const libelles={france:cfg.franceLabel||'🇫🇷 Équipe de France',regional:'⭐ Régional',national:cfg.nationalLabel||'🇫🇷 National',principal:cfg.principalLabel};
- const classes={france:'onglet onglet-6nations',regional:'onglet onglet-regional',national:'onglet onglet-national',principal:'onglet onglet-top14'};
+ const libelles={france:cfg.franceLabel||'🇫🇷 Équipe de France',regional:'⭐ Régional',national:cfg.nationalLabel||'🇫🇷 National',principal:cfg.principalLabel,monde:cfg.mondeLabel};
+ const classes={france:'onglet onglet-6nations',regional:'onglet onglet-regional',national:'onglet onglet-national',principal:'onglet onglet-top14',monde:'onglet onglet-monde'};
  const boutons={},cont={};
  VUES.forEach((cle,i)=>{
   let b;
@@ -940,8 +1010,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=169">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=169#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=170">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=170#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1342,7 +1412,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=169';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=170';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1461,7 +1531,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=169';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=170';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1692,7 +1762,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=169" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=170" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe" open><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -1936,7 +2006,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=169';var s2=document.createElement('script');s2.src='logos-clubs.js?v=169';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=170';var s2=document.createElement('script');s2.src='logos-clubs.js?v=170';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2015,7 +2085,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=169';
+  var s=document.createElement('script');s.src='drapeaux.js?v=170';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2027,7 +2097,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 (function(){
  if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-   navigator.serviceWorker.register('sw.js?v=169').catch(function(){});
+   navigator.serviceWorker.register('sw.js?v=170').catch(function(){});
   });
  }
  var invite=null;
@@ -2262,7 +2332,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=169':'archives.html?v=169#'+id);
+  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=170':'archives.html?v=170#'+id);
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
