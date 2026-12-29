@@ -151,9 +151,9 @@ function initRegional(cfg){
   '<p><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
   '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div>'+
   '<p class="muted" id="'+cfg.zone+'-calmsg">Les données régionales ne contiennent que la prochaine journée : le bouton ajoute le prochain match programmé de ton équipe favorite, pas toute la saison. Fichier instantané : un report ultérieur ne mettra pas l\'événement à jour tout seul.</p></section>'+
-  '<section class="card"><h2>Calendrier · prochaine journée</h2>'+
+  '<section class="card"><h2>Calendrier · mon équipe</h2>'+
   '<p><button class="caltout" id="'+cfg.zone+'-caltous"></button></p>'+
-  '<p class="muted" id="'+cfg.zone+'-caltousmsg">Un seul fichier avec tous les matchs programmés disponibles de cet onglet, toutes poules confondues. Les données régionales ne contiennent pas toute la saison : seulement la prochaine journée et les retards affichés. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>'+
+  '<p class="muted" id="'+cfg.zone+'-caltousmsg">Un seul fichier avec les matchs programmés de ton équipe sélectionnée dans cet onglet. Les données ne contiennent pas toute la saison : seulement la prochaine journée et les retards affichés. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.</p></section>'+
   '<div class="regchoix"><label>Niveau<br><select id="'+cfg.zone+'-niveau"></select></label>'+
   '<label>Poule<br><select id="'+cfg.zone+'-poule"></select></label></div>'+
   '<section class="card"><h2 id="'+cfg.zone+'-titreres"></h2><div id="'+cfg.zone+'-resultats"></div></section>'+
@@ -187,26 +187,35 @@ function initRegional(cfg){
   const progFutur=p.programme.filter(m=>m[0]>=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
   $(cfg.zone+'-programme').innerHTML=progFutur.length?progFutur.map(m=>ligneRegional([m[0],m[2],null,m[3],null,m[1]],fav,compPoule,cfg.dureeMin)).join(''):'Aucun match à venir dans les données.';
   $(cfg.zone+'-classement').innerHTML='<table><tr><th>Rang</th><th>Équipe</th><th class="n">J</th><th class="n">V-N-D</th><th class="n">Pts</th></tr>'+
-   p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>'}
+   p.classement.map(r=>'<tr class="'+(r[1]===fav?'hl':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="n">'+esc(r[3])+'</td><td class="n">'+esc(r[4])+'-'+esc(r[5])+'-'+esc(r[6])+'</td><td class="n"><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table>';majBoutonCal()}
  function tousMatchsRegionaux(){
+  /* Bouton calendrier global = matchs de l'equipe selectionnee seulement, jamais toute la journee (Ben, 29 dec. 2026, capture 178 matchs). */
+  if(!fav)return [];
   const maintenant=Date.now();
   const aujourdhui=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const vus=new Set(),evenements=[];
   for(const p of poules){
    const competition=(cfg.titre||'Championnat régional')+' · '+p.niveau+(p.poule==='unique'?'':' · Poule '+p.poule);
    for(const x of p.programme){
+     if(x[2]!==fav&&x[3]!==fav)continue;
     const m=[x[0],x[2],null,x[3],null,x[1]];
     const ev=evenementRegional(m,competition,cfg.dureeMin);
     const futur=ev.debut?ev.debut.getTime()>maintenant:m[0]>=aujourdhui;
     if(futur&&!vus.has(ev.uid)){vus.add(ev.uid);evenements.push(ev)}}}
   return evenements.sort((a,b)=>String(a.debut?a.debut.toISOString():a.jourEntier).localeCompare(String(b.debut?b.debut.toISOString():b.jourEntier)))}
  const btnTous=$(cfg.zone+'-caltous');
- btnTous.textContent='📅 Ajouter à mon calendrier : prochaine journée ('+tousMatchsRegionaux().length+' matchs)';btnTous.title='Ajouter la prochaine journée, toutes poules, au calendrier';
+ function majBoutonCal(){
+  if(!fav){btnTous.textContent='📅 Choisis ton équipe pour ajouter ses matchs à mon calendrier';btnTous.title='Choisis ton équipe dans la zone unique ci-dessus';return}
+  const n=tousMatchsRegionaux().length;
+  btnTous.textContent='📅 Ajouter à mon calendrier : les matchs de '+fav+' ('+n+' match'+(n>1?'s':'')+')';
+  btnTous.title='Ajouter les matchs de '+fav+' au calendrier';
+ }
  btnTous.onclick=()=>{
+  if(!fav){$(cfg.zone+'-caltousmsg').textContent='Choisis ton équipe dans la zone unique ci-dessus, puis ce bouton ajoutera ses matchs.';selFav.focus();selFav.scrollIntoView({behavior:'smooth',block:'center'});return}
   const evenements=tousMatchsRegionaux();
-  if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir dans les données régionales, aucun fichier créé.';return}
-  calTelecharger(evenements,calSlug(cfg.titre||cfg.zone)+'-prochaine-journee.ics',cfg.titre||'Championnat régional');
-  $(cfg.zone+'-caltousmsg').textContent='✅ '+evenements.length+' matchs de la prochaine journée, toutes poules confondues, dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Ce n\'est pas toute la saison : les données régionales ne contiennent que la prochaine journée et les retards affichés. Instantané : un report ultérieur ne mettra pas les événements à jour tout seul.'};
+  if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir pour '+fav+' dans les données, aucun fichier créé.';return}
+  calTelecharger(evenements,calSlug(cfg.titre||cfg.zone)+'-'+calSlug(fav)+'.ics',(cfg.titre||'Championnat régional')+' · '+fav);
+  $(cfg.zone+'-caltousmsg').textContent='✅ '+evenements.length+' match'+(evenements.length>1?'s':'')+' de '+fav+' dans le fichier téléchargé. Ouvre-le pour les ajouter à ton calendrier. Ce n\'est pas toute la saison : les données ne contiennent que la prochaine journée et les retards affichés. Instantané : un report ultérieur ne mettra pas les événements à jour tout seul.'};
  selFav.onchange=()=>{fav=selFav.value;setFav(cfg.favCle,fav);const tf=trouveFav();if(tf){actuel=tf.poule;selNiv.value=actuel.niveau;remplitPoules()}affiche()};
  selNiv.onchange=()=>{remplitPoules();actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
  selPoule.onchange=()=>{actuel=poules.find(p=>p.niveau===selNiv.value&&p.poule===selPoule.value);affiche()};
@@ -917,8 +926,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=157">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=157#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=158">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=158#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1318,7 +1327,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficherIndex();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=157';sc.onload=afficherIndex;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=158';sc.onload=afficherIndex;document.head.appendChild(sc);
      }
     }
     rech.addEventListener('focus',()=>{
@@ -1437,7 +1446,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      };
      if(window.KAYA_VILLE_INDEX)afficher();
      else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=157';sc.onload=afficher;document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src='recherche-ville.js?v=158';sc.onload=afficher;document.head.appendChild(sc);
      }
     };
     rech.addEventListener('input',proposerReg);
@@ -1885,7 +1894,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=157';var s2=document.createElement('script');s2.src='logos-clubs.js?v=157';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=158';var s2=document.createElement('script');s2.src='logos-clubs.js?v=158';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -1963,7 +1972,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=157';
+  var s=document.createElement('script');s.src='drapeaux.js?v=158';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
