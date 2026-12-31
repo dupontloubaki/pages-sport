@@ -354,13 +354,10 @@ summary .drapeau-pays{vertical-align:-3px}
 .logo-fav-slot:empty{display:none}
 .logo-fav-slot .logo-club{margin-right:0}
 .drapeau-fav{width:40px;height:30px;margin-right:0}
-.initiales-club{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800;font-size:.85rem;margin-right:8px;vertical-align:middle;flex:0 0 auto}
-.initiales-grand{width:52px;height:52px;font-size:1.05rem;margin-right:0}
 .logo-club-petit{width:32px;height:32px}
 td .logo-club-petit,li .logo-club-petit{margin-right:6px}
 .choix-favori-zone .logo-fav-slot-zone{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none}
 .choix-favori-zone .logo-fav-slot-zone .logo-club{width:36px;height:36px}
-.choix-favori-zone .logo-fav-slot-zone .initiales-club{width:36px;height:36px;margin-right:0}
 .choix-favori-zone .choix-favori-unique{padding-left:52px!important}
 td .coordonnees-club{display:block;width:fit-content;max-width:100%;margin:6px 0 2px;padding:0 10px;clear:both}
 td .coordonnees-club[open]{width:auto}
@@ -369,7 +366,7 @@ td .coordonnees-club[open]{display:block;padding:4px 12px 8px}
 li .coordonnees-club{padding:0 10px}
 li .coordonnees-club summary{min-height:40px}
 li .coordonnees-club[open]{padding:4px 12px 8px}
-@media(max-width:600px){.logo-club-petit{width:28px;height:28px}.initiales-club{width:30px;height:30px}}
+@media(max-width:600px){.logo-club-petit{width:28px;height:28px}}
 
 /* Haut d'accueil compact (Ben, 29 decembre 2026 : gagner de la place en
    hauteur) : phrase d'intro resserree, cartes installation et recherche
@@ -427,7 +424,6 @@ details.bloc-detail>summary{cursor:pointer;font-weight:700;color:#fbbf24;padding
 .club-favori{position:relative;background:#1e293b;border:2px solid #f59e0b;border-radius:12px}
 .club-favori-lien{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 26px 10px 8px;color:#e2e8f0;text-decoration:none;text-align:center;min-height:44px}
 .logo-club-favori{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px;box-sizing:border-box}
-.initiales-club-favori{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#ea580c;color:#fff;font-weight:800}
 .club-favori-nom{font-weight:800;line-height:1.2;overflow-wrap:break-word}
 .club-favori-detail{color:#94a3b8;font-size:.82rem;line-height:1.2}
 .retirer-club-favori{position:absolute;right:2px;top:2px;width:36px;height:36px;min-height:36px;padding:0;background:transparent;color:#fca5a5;font-size:1rem}
@@ -516,7 +512,6 @@ section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
 .match-equipes{min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.22}
 .match-equipe{display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:break-word}
 .match-equipe .logo-club,.match-equipe .logo-club-petit{width:24px;height:24px;margin:0;flex:0 0 auto}
-.match-equipe .initiales-club{width:24px;height:24px;margin:0;font-size:.68rem;flex:0 0 auto}
 .match-equipe .drapeau-pays{margin:0;flex:0 0 auto}
 .match-sous{color:#94a3b8;font-size:.82rem;line-height:1.25;overflow-wrap:break-word}
 .match-sous .chan{font-size:.95em}
@@ -540,7 +535,7 @@ section.card.bloc-prochains,section.card.bloc-derniers{padding:12px}
 #section-favoris .grille-sports .sport-picto{width:30px;height:30px}
 #section-favoris .clubs-favoris{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin:6px 0 2px}
 #section-favoris .club-favori-lien{padding:7px 24px 7px 6px}
-#section-favoris .logo-club-favori,#section-favoris .initiales-club-favori{width:34px;height:34px}
+#section-favoris .logo-club-favori{width:34px;height:34px}
 @media(max-width:600px){.row.match-compact{grid-template-columns:4.55rem minmax(0,1fr) auto;gap:6px;padding:5px 4px}.match-heure{font-size:.8rem}}
 /* Mobile d'abord (Ben, 29 dec. 2026 : Kaya Sports sera surtout utilise
    sur smartphone) : zones tactiles 48 px minimum, barre de dates
@@ -575,7 +570,7 @@ td .coordonnees-club>summary,li .coordonnees-club>summary{min-height:48px}
    accueil. Mobile d'abord, visuel colore conserve, aucun pari. */
 .ligne-nom-coords{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
 .ligne-nom-coords>.nom-equipe-coords{order:1;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ligne-nom-coords>img.logo-club,.ligne-nom-coords>img.drapeau-pays,.ligne-nom-coords>.drapeau-neutre,.ligne-nom-coords>.initiales-club,.ligne-nom-coords>.logo-fav-slot{order:0;flex:0 0 auto}
+.ligne-nom-coords>img.logo-club,.ligne-nom-coords>img.drapeau-pays,.ligne-nom-coords>.drapeau-neutre,.ligne-nom-coords>.logo-fav-slot{order:0;flex:0 0 auto}
 .ligne-nom-coords>.encart-fav-coords{display:contents}
 .ligne-nom-coords details.coordonnees-club{display:contents}
 .ligne-nom-coords details.coordonnees-club>summary{order:2;flex:0 0 auto;margin-left:auto;min-height:48px;padding:6px 10px;font-size:.9rem;line-height:1.15;white-space:nowrap;touch-action:manipulation}
