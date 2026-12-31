@@ -619,7 +619,7 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
 .contact-lecteur-lien{min-height:36px;padding:4px 11px;font-size:.86rem}
 .majbar{margin:2px 0 6px}
 @media(max-width:600px){
- html{scroll-padding-top:150px}
+ html{scroll-padding-top:360px} /* repli avant mesure JS de la barre collante (Ben, 31 dec. 2026) */
  header{padding:5px 10px;gap:3px 8px}
  .titre-logo{gap:8px;flex-wrap:nowrap;min-width:0}
  .logo-kaya-sports,.logo-kaya-sports-petit{width:min(76px,34vw)}
