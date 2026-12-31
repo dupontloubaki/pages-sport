@@ -646,3 +646,11 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
  .barre-boutons-haut .choix-sport select{font-size:.86rem;padding:4px 5px}
  .barre-boutons-haut .onglet,.barre-boutons-haut .arena-sous .onglet{font-size:.82rem}
 }
+
+/* Boutons calendrier précisés et sur une ligne (Ben, 31 déc. 2026) :
+   « seul » contre « d'un coup », compacts, jamais pleine largeur. */
+.calsaison,.caltout{width:auto;max-width:100%}
+.info-avec-bouton .calsaison,.info-avec-bouton .caltout,.info-avec-bouton .calbtn{flex:0 1 auto}
+.cal-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0 8px}
+.cal-ligne>.calzone,.cal-ligne>.info-ligne,.cal-ligne>p{flex:0 1 auto;min-width:0;margin:0}
+.cal-ligne .calzone{margin:0}
