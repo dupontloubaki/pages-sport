@@ -649,3 +649,9 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
 .cal-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:3px 0 8px}
 .cal-ligne>.calzone,.cal-ligne>.info-ligne,.cal-ligne>p{flex:0 1 auto;min-width:0;margin:0}
 .cal-ligne .calzone{margin:0}
+
+/* Sélection des favoris uniquement sur l'accueil (Ben, 31 déc. 2026) */
+.choix-favori-accueil{margin:8px 0 4px}
+.bouton-choix-favori-accueil{display:inline-flex;align-items:center;min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #f59e0b;border-radius:999px;background:rgba(245,158,11,.12);color:#fbbf24;font-weight:700;text-decoration:none;overflow-wrap:break-word}
+.bouton-choix-favori-accueil:active,.bouton-choix-favori-accueil:focus{border-color:#f2762e}
+#selection-favoris{scroll-margin-top:12px}

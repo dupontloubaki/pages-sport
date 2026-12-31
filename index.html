@@ -1,11 +1,12 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="application-name" content="Kaya Sports"><meta name="apple-mobile-web-app-title" content="Kaya Sports"><meta property="og:title" content="Kaya Sports">
-<title>Kaya Sports</title><link rel="icon" href="icone.svg"><meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.svg"><link rel="stylesheet" href="style.css?v=194"></head><body>
-<header><h1 class="titre-principal titre-logo"><img class="logo-kaya-sports" src="logo-kaya-sports.svg?v=194" alt="Kaya Sports" width="1200" height="328"></h1><div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par</span><span class="sponsor-sport">Photographie de sport</span></a></div></header>
+<title>Kaya Sports</title><link rel="icon" href="icone.svg"><meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.svg"><link rel="stylesheet" href="style.css?v=195"></head><body>
+<header><h1 class="titre-principal titre-logo"><img class="logo-kaya-sports" src="logo-kaya-sports.svg?v=195" alt="Kaya Sports" width="1200" height="328"></h1><div class="sponsor"><a class="sponsor-lien" href="https://kayaphoto.com/photographe-sport-tourcoing.html" target="_blank" rel="noopener" aria-label="KAYAPHOTO, photographie de sport"><img class="sponsor-logo" src="logo-kayaphoto.svg" alt="Logo KAYAPHOTO" width="560" height="159"><span class="sponsor-texte">Application présentée par</span><span class="sponsor-sport">Photographie de sport</span></a></div></header>
 <div class="contact-lecteur"><a class="contact-lecteur-lien" href="mailto:contact@kayaphoto.com?subject=Kaya%20Sports%20%E2%80%94%20demande%20d%27un%20lecteur&body=Bonjour%2C%0A%0AJ%27ai%20une%20demande%20particuli%C3%A8re%20au%20sujet%20de%20Kaya%20Sports.%0A%0AMa%20demande%20%3A%0A%0A%0APage%20d%27o%C3%B9%20j%27%C3%A9cris%20%3A%20Accueil%20%28index.html%29%0A" aria-label="Envoyer un message à KAYAPHOTO pour une demande particulière">✉️ Une demande ?</a></div>
 <div class="direct-zone" hidden></div>
 <main><p class="muted intro-accueil">Résultats, programme et classements, mis à jour à chaque ouverture de page.</p>
-<section id="section-favoris" hidden><h2 class="titre-section-accueil">⭐ Mes favoris</h2><div id="clubs-favoris" class="clubs-favoris"></div><div id="sports-favoris" class="grille-sports"></div></section>
-<section class="card install-pwa" id="install-pwa"><h2 class="titre-section-accueil">📱 Kaya Sports sur ton téléphone</h2><p class="muted">Ajoute l’application à l’écran d’accueil pour l’ouvrir comme une vraie appli, sans passer par le navigateur.</p><p><button type="button" id="bouton-installer" class="bouton-installer">📱 Ajouter Kaya Sports à l’écran d’accueil</button></p><div id="install-instructions" class="install-instructions" hidden></div></section><section class="card recherche-accueil"><div class="titre-avec-info"><h2 class="titre-section-accueil">🔎 Rechercher une ville, un sport</h2><details class="info-accueil"><summary aria-label="À propos de la recherche">ⓘ</summary><p class="muted">Tape une ville, un sport, ou les deux (ex. « Lille foot », « Lille karaté », « Tourcoing rugby ») pour voir <b>tous ses clubs présents dans Kaya Sports</b>, tous sports confondus, du régional à la compétition principale. La recherche couvre les clubs relevés dans l’application, pas tous les clubs de France. Sous chaque club, « Coordonnées » déplie adresse, téléphone à toucher pour appeler, e-mail et président quand ils sont publics : au 29 décembre 2026, 175 lignes clubs sur 5737 ont leurs coordonnées vérifiées (Tourcoing, métropole lilloise, Hauts-de-France, compétitions principales et clubs marseillais de foot d’abord), les autres disent « coordonnées non relevées » en attendant les lots suivants. Logos officiels affichés quand relevés sur le site du club : 52 lignes clubs au 29 décembre 2026, sinon aucun faux logo.</p></details></div><p class="champ-recherche-accueil"><label class="sr-only" for="recherche-ville-accueil">Rechercher une ville, un sport</label><input type="search" id="recherche-ville-accueil" aria-label="Rechercher une ville, un sport" placeholder="Ex. Lille foot, Lille karaté, Tourcoing…" autocomplete="off"></p><div id="resultats-ville-accueil" aria-live="polite"></div></section>
+<section id="section-favoris"><h2 class="titre-section-accueil">⭐ Mes favoris</h2><p id="favoris-vide" class="muted">Aucun favori pour le moment : choisis-les juste ci-dessous, c’est le seul endroit pour les sélectionner.</p><div id="clubs-favoris" class="clubs-favoris"></div><div id="sports-favoris" class="grille-sports"></div></section>
+<section class="card recherche-accueil selection-favoris" id="selection-favoris"><div class="titre-avec-info"><h2 class="titre-section-accueil">⭐ Choisir mes favoris</h2><details class="info-accueil"><summary aria-label="À propos du choix des favoris">ⓘ</summary><p class="muted">La sélection des favoris se fait uniquement ici, juste sous le pavé Mes favoris. Tape au moins 3 lettres : un club, une ville, un sport, ou les deux (ex. « Lille foot », « Lille karaté », « Tourcoing rugby ») puis touche « ⭐ Ajouter à mes favoris » sous le club choisi, regroupé par sport. Tu peux aussi ouvrir le club pour le poser comme favori de son onglet. Recherche unique pour <b>tous les clubs présents dans Kaya Sports</b>, tous sports confondus, du régional à la compétition principale. La recherche couvre les clubs relevés dans l’application, pas tous les clubs de France. Sous chaque club, « Coordonnées » déplie adresse, téléphone à toucher pour appeler, e-mail et président quand ils sont publics : au 29 décembre 2026, 175 lignes clubs sur 5737 ont leurs coordonnées vérifiées (Tourcoing, métropole lilloise, Hauts-de-France, compétitions principales et clubs marseillais de foot d’abord), les autres disent « coordonnées non relevées » en attendant les lots suivants. Logos officiels affichés quand relevés sur le site du club : 52 lignes clubs au 29 décembre 2026, sinon aucun faux logo.</p></details></div><p class="champ-recherche-accueil"><label class="sr-only" for="recherche-ville-accueil">Rechercher une ville, un sport</label><input type="search" id="recherche-ville-accueil" aria-label="Rechercher une ville, un sport" placeholder="🔎 Tape 3 lettres : club, ville ou sport…" autocomplete="off"></p><div id="resultats-ville-accueil" aria-live="polite"></div></section>
+<section class="card install-pwa" id="install-pwa"><h2 class="titre-section-accueil">📱 Kaya Sports sur ton téléphone</h2><p class="muted">Ajoute l’application à l’écran d’accueil pour l’ouvrir comme une vraie appli, sans passer par le navigateur.</p><p><button type="button" id="bouton-installer" class="bouton-installer">📱 Ajouter Kaya Sports à l’écran d’accueil</button></p><div id="install-instructions" class="install-instructions" hidden></div></section>
 <section id="section-tous"><h2 class="titre-section-accueil" id="titre-tous">Tous les sports</h2><div id="sports" class="grille-sports">
 <div class="sportcard" data-sport="nba" data-nom="Basket"><a class="btn" href="nba.html"><img class="sport-picto" src="picto-basket.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Basket</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Basket en favori">☆</button></div>
 <div class="sportcard" data-sport="rugby" data-nom="Rugby"><a class="btn" href="rugby.html"><img class="sport-picto" src="picto-rugby.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Rugby</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Rugby en favori">☆</button></div>
@@ -18,9 +19,9 @@
 <div class="sportcard" data-sport="cyclisme" data-nom="Cyclisme"><a class="btn" href="cyclisme.html"><img class="sport-picto" src="picto-cyclisme.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Cyclisme</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Cyclisme en favori">☆</button></div>
 <div class="sportcard" data-sport="water-polo" data-nom="Water-polo"><a class="btn" href="water-polo.html"><img class="sport-picto" src="picto-water-polo.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Water-polo</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Water-polo en favori">☆</button></div>
 <div class="sportcard" data-sport="boxe" data-nom="Boxe"><a class="btn" href="boxe.html"><img class="sport-picto" src="picto-boxe.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Boxe</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Boxe en favori">☆</button></div>
-<div class="sportcard" data-sport="lutte" data-nom="Lutte"><a class="btn" href="lutte.html"><img class="sport-picto" src="picto-lutte.svg?v=194" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Lutte</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Lutte en favori">☆</button></div>
+<div class="sportcard" data-sport="lutte" data-nom="Lutte"><a class="btn" href="lutte.html"><img class="sport-picto" src="picto-lutte.svg?v=195" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Lutte</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Lutte en favori">☆</button></div>
 <div class="sportcard" data-sport="mma" data-nom="MMA"><a class="btn" href="mma.html"><img class="sport-picto" src="picto-mma.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">MMA</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre MMA en favori">☆</button></div>
-<div class="sportcard" data-sport="arts-martiaux" data-nom="Arts martiaux"><a class="btn" href="arts-martiaux.html"><img class="sport-picto" src="picto-arts-martiaux.svg?v=194" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Arts martiaux</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Arts martiaux en favori">☆</button></div>
+<div class="sportcard" data-sport="arts-martiaux" data-nom="Arts martiaux"><a class="btn" href="arts-martiaux.html"><img class="sport-picto" src="picto-arts-martiaux.svg?v=195" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Arts martiaux</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Arts martiaux en favori">☆</button></div>
 <div class="sportcard" data-sport="athletisme" data-nom="Athlétisme"><a class="btn" href="athletisme.html"><img class="sport-picto" src="picto-athletisme.svg" alt="" width="72" height="72" loading="lazy"><span class="sport-nom">Athlétisme</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Athlétisme en favori">☆</button></div>
 <div class="sportcard" data-sport="jeux-olympiques" data-nom="Jeux olympiques"><a class="btn" href="jeux-olympiques.html"><span class="sport-icone">🏅</span><span class="sport-nom">Jeux olympiques</span></a><button type="button" class="etoile" aria-pressed="false" aria-label="Mettre Jeux olympiques en favori">☆</button></div>
 </div></section><p class="muted credits-pictos">Pictogrammes sportifs : Wikimedia Commons, domaine public pour basket, rugby, foot, tennis, volley, handball, cyclisme, water-polo, boxe et athlétisme ; pictogrammes lutte et arts martiaux dessinés pour Kaya Sports ; Formule 1 et MotoGP par Citius Altius Fortius, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a> ; MMA par DaniDF1995, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a>. Pictogrammes officiels des Jeux et logos des fédérations : protégés, non utilisés.</p></main>
@@ -64,7 +65,7 @@ function afficher(){
   if(actif){zoneFav.appendChild(carte);nbFav++}else{zone.appendChild(carte);nbAutres++}
  });
  zoneFav.dataset.nb=nbFav;zone.dataset.nb=nbAutres;
- sectionFav.hidden=nbFav===0&&!(window.__nbClubsFavoris>0);
+ sectionFav.hidden=false;var vide=document.getElementById('favoris-vide');if(vide)vide.hidden=!(nbFav===0&&!(window.__nbClubsFavoris>0));
  titreTous.textContent=nbFav?'Tous les autres sports':'Tous les sports';
 }
 cartes.forEach(function(carte){
@@ -123,7 +124,7 @@ function afficherClubs(){
    '<span class="club-favori-detail">'+esc(NOMS[c.sport]||c.sport)+(c.niveau?' · '+esc(c.niveau):'')+(c.region?' · '+esc(c.region):'')+'</span></a>'+
    '<button type="button" class="retirer-club-favori" data-i="'+i+'" aria-label="Retirer '+esc(c.nom)+' des favoris">✕</button></div>';
  }).join('');
- if(section&&clubs.length)section.hidden=false;
+ if(section)section.hidden=false;var videC=document.getElementById('favoris-vide');if(videC&&clubs.length)videC.hidden=true;
  zone.querySelectorAll('.retirer-club-favori').forEach(function(b){
   b.addEventListener('click',function(){
    clubs.splice(+b.dataset.i,1);enregistrer();afficherClubs();majBoutonsResultats();
@@ -251,7 +252,7 @@ function titreVille(v){
 var chargement=null;
 function afficher(){
  var q=norm(champ.value);
- if(q.length<2){zone.innerHTML='';return}
+ if(q.length<3){zone.innerHTML=q?'<p class="muted">Tape au moins 3 lettres pour chercher un favori.</p>':'';return}
  var idx=window.KAYA_VILLE_INDEX;
  if(!idx){zone.innerHTML='<p class="muted">Recherche des clubs…</p>';return}
  var analyse=analyserRecherche(q);
@@ -299,7 +300,7 @@ function afficher(){
  }
  zone.innerHTML='<p class="muted"><b>'+esc(compris)+' : '+trouves.length+' club'+(trouves.length>1?'s':'')+'</b>'+(trouves.length>60?' (60 premiers affichés, précise la ville ou le sport pour réduire)':'')+' — clubs regroupés par sport, touche un club pour ouvrir son sport au bon niveau.</p>'+
   affiches.map(function(g){
-   var entete='<h3 class="groupe-sport-ville">'+(PICTOS[g.sport]?'<img class="sport-picto groupe-picto" src="'+PICTOS[g.sport]+'?v=194" alt="" width="36" height="36" loading="lazy">':'')+'<span>'+esc(NOMS[g.sport]||g.sport)+'</span><span class="groupe-compte">'+g.total+' club'+(g.total>1?'s':'')+(g.clubs.length<g.total?' ('+g.clubs.length+' affichés)':'')+'</span></h3>';
+   var entete='<h3 class="groupe-sport-ville">'+(PICTOS[g.sport]?'<img class="sport-picto groupe-picto" src="'+PICTOS[g.sport]+'?v=195" alt="" width="36" height="36" loading="lazy">':'')+'<span>'+esc(NOMS[g.sport]||g.sport)+'</span><span class="groupe-compte">'+g.total+' club'+(g.total>1?'s':'')+(g.clubs.length<g.total?' ('+g.clubs.length+' affichés)':'')+'</span></h3>';
    return '<section class="groupe-ville">'+entete+'<div class="resultats-ville-grille">'+
    g.clubs.map(function(e){
    var sport=idx.sports[e[1]];
@@ -314,13 +315,13 @@ function afficher(){
   }).join('');
 }
 champ.addEventListener('input',function(){
- if(norm(champ.value).length<2){zone.innerHTML='';return}
+ if(norm(champ.value).length<3){zone.innerHTML=norm(champ.value)?'<p class="muted">Tape au moins 3 lettres pour chercher un favori.</p>':'';return}
  if(window.KAYA_VILLE_INDEX){afficher();return}
  afficher();
  if(!chargement){
   chargement=new Promise(function(resolve,reject){
    var restants=3;
-   ['recherche-ville.js?v=194','coordonnees-clubs.js?v=194','logos-clubs.js?v=194'].forEach(function(src){
+   ['recherche-ville.js?v=195','coordonnees-clubs.js?v=195','logos-clubs.js?v=195'].forEach(function(src){
     var s=document.createElement('script');
     s.src=src;
     s.onload=function(){if(--restants===0)resolve()};
@@ -334,4 +335,4 @@ champ.addEventListener('input',function(){
  }
 });
 })();
-</script><script src="commun.js?v=194"></script></body></html>
+</script><script src="commun.js?v=195"></script></body></html>

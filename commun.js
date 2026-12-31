@@ -180,7 +180,7 @@ function initRegional(cfg){
  const niveaux=[...new Set(poules.map(p=>p.niveau))];
  zone.innerHTML=
   '<section class="card fav"><div class="big" id="'+cfg.zone+'-favtitre"></div>'+
-  '<p><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
+  '<p class="fusion-encart"><label>Mon équipe favorite : <select id="'+cfg.zone+'-choixfav"></select></label></p>'+
   '<p id="'+cfg.zone+'-favclassement"></p><div id="'+cfg.zone+'-favmatchs"></div>'+
   '<p class="muted" id="'+cfg.zone+'-calmsg"></p></section>'+
   '<section class="card"><h2>Calendrier · mon équipe</h2>'+
@@ -204,7 +204,7 @@ function initRegional(cfg){
  function affiche(){
   const tf=trouveFav();
   $(cfg.zone+'-favtitre').textContent='⭐ '+(fav||'Aucun favori');
-  if(!tf){$(cfg.zone+'-favclassement').textContent='';$(cfg.zone+'-favmatchs').innerHTML='<p class="muted">Choisis ton équipe favorite ci-dessus : classement, dernier résultat et prochain match s\'afficheront ici.</p>';}
+  if(!tf){$(cfg.zone+'-favclassement').textContent='';$(cfg.zone+'-favmatchs').innerHTML='<p class="muted">Choisis ton équipe favorite sur l\'accueil, juste sous le pavé Mes favoris : classement, dernier résultat et prochain match s\'afficheront ici.</p>';}
   if(tf){const r=tf.ligne;$(cfg.zone+'-favclassement').textContent='Classement : '+r[0]+(r[0]===1?'er':'e')+' de '+tf.poule.niveau+(tf.poule.poule==='unique'?'':' · Poule '+tf.poule.poule)+' · '+r[2]+' points';
    const res=tf.poule.resultats.filter(m=>m[1]===fav||m[3]===fav);
    const prog=tf.poule.programme.filter(m=>m[2]===fav||m[3]===fav).map(m=>[m[0],m[2],null,m[3],null,m[1],m[4]]);
@@ -249,8 +249,8 @@ function initRegional(cfg){
  const btnTous=$(cfg.zone+'-caltous');
  function majBoutonCal(){
   const msg=$(cfg.zone+'-calmsg'),msgTous=$(cfg.zone+'-caltousmsg');
-  if(!fav){btnTous.textContent='📅 Choisis ton équipe pour ajouter ses matchs';btnTous.title='Choisis ton équipe dans la zone unique ci-dessus';
-   if(msg)msg.textContent='Choisis ton équipe favorite : le bouton calendrier dira exactement s\'il ajoute tous ses matchs restants ou seulement le prochain match relevé.';
+  if(!fav){btnTous.textContent='📅 Choisis ton équipe sur l\'accueil';btnTous.title='La sélection des favoris se fait sur l\'accueil, juste sous le pavé Mes favoris';
+   if(msg)msg.textContent='Choisis ton équipe favorite sur l\'accueil : le bouton calendrier dira exactement s\'il ajoute tous ses matchs restants ou seulement le prochain match relevé.';
    if(msgTous)msgTous.textContent='Un seul fichier .ics pour ton équipe sélectionnée, jamais toute la journée. Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.';
    return}
   const n=tousMatchsRegionaux().length;
@@ -264,7 +264,7 @@ function initRegional(cfg){
   if(msgTous)msgTous.textContent='Un seul fichier .ics avec '+(complet?'tous les matchs restants relevés':n===1?'le prochain match relevé':'les prochains matchs relevés')+' de ton équipe sélectionnée, jamais toute la journée. '+(complet?'Phases finales non comprises. ':'Ce n\'est pas toute la saison. ')+'Instantané : un report ou un changement d\'horaire ultérieur ne mettra pas les événements à jour tout seul.';
  }
  btnTous.onclick=()=>{
-  if(!fav){$(cfg.zone+'-caltousmsg').textContent='Choisis ton équipe dans la zone unique ci-dessus, puis ce bouton ajoutera ses matchs.';selFav.focus({preventScroll:true});defilerVersHaut(selFav.closest('.card')||selFav,true);return}
+  if(!fav){location.href='index.html#selection-favoris';return}
   const evenements=tousMatchsRegionaux();
   if(!evenements.length){$(cfg.zone+'-caltousmsg').textContent='❌ Aucun match programmé à venir pour '+fav+' dans les données, aucun fichier créé.';return}
   calTelecharger(evenements,calSlug(cfg.titre||cfg.zone)+'-'+calSlug(fav)+'.ics',(cfg.titre||'Championnat régional')+' · '+fav);
@@ -533,7 +533,7 @@ function initRegionalEvenements(cfg){
    h+='<section class="card"><h2>'+esc(s.titre)+'</h2>';
    if(clubsS.length){
     h+='<div class="card fav"><div class="big">⭐ '+(favRegion?esc(favRegion):'Aucun favori dans cette région')+'</div>';
-    h+='<p><label>Mon club / équipe favorite : <select id="'+cfg.zone+'-fav-'+idx+'" class="'+cfg.zone+'-favsel"><option value="">Aucun favori</option>'+clubsS.map(x=>'<option value="'+esc(x)+'"'+(x===favRegion?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></p></div>';
+    h+='<p class="fusion-encart"><label>Mon club / équipe favorite : <select id="'+cfg.zone+'-fav-'+idx+'" class="'+cfg.zone+'-favsel"><option value="">Aucun favori</option>'+clubsS.map(x=>'<option value="'+esc(x)+'"'+(x===favRegion?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></p></div>';
    }
    if(s.note)h+='<p class="muted">'+esc(s.note)+'</p>';
    if(clubsS.length)h+='<h3>Clubs / équipes</h3>'+clubsS.map(x=>'<div class="row'+(x===favRegion?' favrow':'')+'"><span>'+esc(x)+'</span></div>').join('');
@@ -594,7 +594,7 @@ function mondeHtml(titre,rows,ev,archive){
  +rows.map(r=>'<div class="row"><span><b>'+r[0]+'</b>'+(r[1]?'<br><span class="muted">'+r[1]+'</span>':'')+'</span>'+(r[2]?'<span class="muted">'+r[2]+'</span>':'')+'</div>').join('')
  +(ev?calBouton(ev):'')
  +'<p class="muted">Billetterie officielle : pas de lien vérifié dans Kaya Sports pour le moment, aucun revendeur.</p>'
- +(archive?'<p><a href="archives.html?v=194#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
+ +(archive?'<p><a href="archives.html?v=195#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
  +'</section>';
 }
 const MONDE={
@@ -812,12 +812,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const normVille=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
   const ALIAS_VILLE={'tourcoing':['tourquennois'],'marcq':['marcquois'],'marcq en baroeul':['marcquois','marcq'],'lille':['lillois'],'dunkerque':['dunkerquois'],'valenciennes':['valenciennois'],'arras':['arrageois'],'amiens':['amienois'],'rouen':['rouennais'],'nantes':['nantais'],'bordeaux':['bordelais'],'toulouse':['toulousain'],'montpellier':['montpellierain'],'lyon':['lyonnais'],'marseille':['marseillais'],'nice':['nicois'],'rennes':['rennais'],'strasbourg':['strasbourgeois'],'dijon':['dijonnais'],'clermont':['clermontois'],'toulon':['toulonnais'],'perpignan':['perpignanais'],'bayonne':['bayonnais'],'pau':['palois'],'la rochelle':['rochelais'],'castres':['castrais'],'brive':['briviste'],'agen':['agenais'],'beziers':['biterrois'],'narbonne':['narbonnais'],'grenoble':['grenoblois'],'vannes':['vannetais'],'aurillac':['aurillacois'],'montauban':['montalbanais'],'dax':['dacquois'],'biarritz':['biarrot'],'chambery':['chamberien'],'saint etienne':['stephanois'],'bethune':['bethunois'],'compiegne':['compiegnois'],'laon':['laonnois'],'soissons':['soissonnais'],'boulogne':['boulonnais'],'calais':['calaisien'],'cambrai':['cambraisien'],'maubeuge':['maubeugeois'],'saint omer':['audomarois'],'arras':['arrageois']};
   const HDF_IDF_VILLE={
-   'rugby':[['Hauts-de-France','regional-rugby.js?v=194','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=194','REGIONAL_IDF_RUGBY','rugbyregidf']],
-   'foot':[['Hauts-de-France','regional-foot.js?v=194','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=194','REGIONAL_IDF_FOOT','footregidf']],
-   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=194','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=194','REGIONAL_BASKET_IDF','zone-regional-idf']],
-   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=194','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=194','REGIONAL_HANDBALL_IDF','regidf']],
-   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=194','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=194','REGIONAL_VOLLEY_IDF','regidf']],
-   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=194','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=194','REGIONAL_WATERPOLO_IDF','regidf']]
+   'rugby':[['Hauts-de-France','regional-rugby.js?v=195','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=195','REGIONAL_IDF_RUGBY','rugbyregidf']],
+   'foot':[['Hauts-de-France','regional-foot.js?v=195','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=195','REGIONAL_IDF_FOOT','footregidf']],
+   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=195','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=195','REGIONAL_BASKET_IDF','zone-regional-idf']],
+   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=195','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=195','REGIONAL_HANDBALL_IDF','regidf']],
+   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=195','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=195','REGIONAL_VOLLEY_IDF','regidf']],
+   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=195','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=195','REGIONAL_WATERPOLO_IDF','regidf']]
   };
   const NIVEAUX_VILLE={'rugby':['NIVEAUX_RUGBY','National'],'foot':['NIVEAUX_FOOT','National'],'nba':['NIVEAUX_BASKET','National']};
   let indexVille=null,chargementVille=null;
@@ -1103,8 +1103,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=194">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=194#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=195">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=195#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1394,265 +1394,18 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      le sélecteur de l'onglet actif est remonté dans l'encart, noms entiers,
      « Aucun favori » sélectionnable, changement appliqué immédiatement à
      l'encart. Le contrôle d'origine reste dans son contenu, synchronisé. */
+  /* Sélection des favoris uniquement sur l'accueil (Ben, 31 déc. 2026 :
+     « La sélection des favoris ne doit pouvoir se faire uniquement sur
+     la page d'accueil juste en dessous du pavé favoris »). Ici, encart
+     en lecture seule : favori choisi, prochain match, dernier résultat,
+     calendrier, GPS et coordonnées restent affichés ; aucun champ de
+     recherche ni sélecteur, un seul lien compact vers l'accueil. */
   let signatureChoixFav='';
   function rendreChoixFavori(){
    const zone=sec.querySelector('.choix-favori-onglet');if(!zone)return;
-   const racine=document.getElementById('arena-vue-'+vueActive)||main;
-   const visible=el=>!el.closest('[hidden]')&&!sec.contains(el);
-   /* Basket France (Ben, 28 déc. 2026) : aucun joueur favori ni équipe NBA ici.
-      Le sélecteur joueur, replié dans sa carte NBA, n'est remonté que si la
-      carte NBA elle-même est visible ; un bloc masqué (autre sous-onglet)
-      ne fournit jamais de choix à l'encart. */
-   const visibleChoix=el=>{for(let n=el;n&&n!==racine;n=n.parentElement){if(n.hidden&&n.id!=='choixjoueurzone')return false}return !sec.contains(el)};
-   const selects=[...racine.querySelectorAll('select')].filter(el=>visibleChoix(el)&&/choixfav|choix6n|choixeq|choixjoueur|equipejoueur|^fav-|-fav-/.test(el.id||''));
-   const recherches=[...racine.querySelectorAll('input[type="search"]')].filter(el=>visible(el)&&/recherchefav|recherche-athlete|^rech-/.test(el.id||''));
-   const signature=vueActive+'|'+sousActif+'|'+selects.map(el=>el.id+':'+el.options.length+':'+el.value).join(',')+'|'+recherches.map(el=>el.id).join(',');
-   if(signature===signatureChoixFav&&zone.children.length)return;
-   signatureChoixFav=signature;
-   zone.innerHTML='';
-   const styleChamp='width:100%;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #f2762e;border-radius:10px;padding:11px 12px;font-size:1rem;margin-top:4px';
-   selects.forEach(orig=>{
-    /* Joueur favori NBA (Ben, 28 déc. 2026) : l'équipe du joueur est déjà
-       choisie (Spurs par défaut) mais l'effectif n'était chargé qu'au tap
-       sur « Choisir un autre joueur » dans la carte d'origine, masquée par
-       la fusion : la copie dans l'encart restait bloquée sur « Choisis
-       d'abord une équipe… ». On charge l'effectif dès l'affichage de
-       l'encart ; le menu copié se reconstruit quand les joueurs arrivent
-       (signature options), Wembanyama sélectionné par défaut. */
-    if(orig.id==='choixjoueur'){
-     if(orig.options.length>1)delete orig.dataset.effectifDemande;
-     else if(window.chargerEffectifJoueurNBA){
-      const eq=document.getElementById('equipejoueur');
-      const equipe=eq?eq.value:'';
-      if(equipe&&orig.dataset.effectifDemande!==equipe){
-       orig.dataset.effectifDemande=equipe;
-       window.chargerEffectifJoueurNBA(equipe);
-      }
-     }
-    }
-    const lab=orig.closest('label');
-    let texte=lab?lab.childNodes[0].textContent.trim():'';
-    if(orig.id==='zone-niveaux-basket-choixfav')texte='Mon équipe française favorite :';
-    else if(!texte||texte.length<3)texte=/equipejoueur/.test(orig.id)?'Équipe du joueur :':/joueur/.test(orig.id)?'Mon joueur favori :':'Mon équipe favorite :';
-    const p=document.createElement('p');
-    const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
-    /* Une seule zone de recherche (Ben, 29 dec. 2026) : le champ affiche
-       le favori actuel, un tap ouvre la liste complete de l'onglet
-       (« Aucun favori » compris), taper des 3 lettres (affine en tapant
-       plus) propose les clubs du sport tous niveaux, tap = favori choisi. */
-    const normFav=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-    /* Initiales comprises : « roc » trouve R OL C Tourquennois. */
-    const correspondFav=(nom,q)=>{const n=normFav(nom);return n.includes(q)||n.replace(/ /g,'').includes(q.replace(/ /g,''))||n.split(' ').map(m=>m.charAt(0)).join('').startsWith(q.replace(/ /g,''))};
-    const zoneUnique=document.createElement('div');zoneUnique.className='choix-favori-zone';
-    const rech=document.createElement('input');rech.type='search';rech.className='choix-favori-unique';
-    rech.placeholder='🔎 Tape 3 lettres pour trouver ton club…';rech.style.cssText=styleChamp;
-    rech.setAttribute('aria-label',texte+' Tape 3 lettres pour chercher, ou touche pour ouvrir la liste complète.');
-    rech.autocomplete='off';
-    const chevron=document.createElement('button');chevron.type='button';chevron.className='choix-favori-chevron';
-    chevron.textContent='▾';chevron.setAttribute('aria-label','Ouvrir la liste complète');
-    const slotLogo=document.createElement('span');slotLogo.className='logo-fav-slot logo-fav-slot-zone';
-    zoneUnique.appendChild(slotLogo);zoneUnique.appendChild(rech);zoneUnique.appendChild(chevron);
-    const propositions=document.createElement('div');propositions.className='choix-favori-propositions';
-    l.appendChild(zoneUnique);p.appendChild(l);zone.appendChild(p);zone.appendChild(propositions);
-    const texteActuel=()=>{
-     const o=[...orig.options].find(x=>x.value===orig.value);
-     return o?o.textContent.trim():(orig.value||'Aucun favori');
-    };
-    rech.value=texteActuel();
-    slotLogo.dataset.logoClub=orig.value||'';
-    const sportPage=fichier.replace(/-regional\.html$/,'').replace(/\.html$/,'');
-    const estJoueur=/joueur/.test(orig.id);
-    let listeOuverte=false;
-    function choisirValeur(valeur){
-     orig.value=valeur;
-     orig.dispatchEvent(new Event('change',{bubbles:true}));
-     signatureChoixFav='';
-     propositions.innerHTML='';listeOuverte=false;rech.value=texteActuel();
-     slotLogo.dataset.logoClub=orig.value||'';delete slotLogo.dataset.logoRempli;
-     setTimeout(()=>{rendreChoixFavori();majEncartFavori()},60);
-    }
-    function boutonProposition(texteB,sousTexte,action,actuel){
-     const b=document.createElement('button');b.type='button';b.className='choix-favori-proposition'+(actuel?' choix-favori-actuel':'');
-     b.innerHTML='<span class="logo-fav-slot"></span><b></b>'+(sousTexte?'<br><span class="muted"></span>':'');
-     b.firstChild.dataset.logoClub=texteB;
-     b.querySelector('b').textContent=(actuel?'⭐ ':'')+texteB;
-     if(sousTexte)b.querySelector('span').textContent=sousTexte;
-     b.addEventListener('mousedown',e=>e.preventDefault());
-     b.addEventListener('click',action);
-     propositions.appendChild(b);
-    }
-    function ouvrirListe(){
-     propositions.innerHTML='';listeOuverte=true;
-     boutonProposition('Aucun favori','',()=>choisirValeur(''),!orig.value);
-     [...orig.querySelectorAll('option')].forEach(o=>{
-      if(!o.value)return;
-      const groupe=o.parentElement&&o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'';
-      boutonProposition(o.textContent.trim(),groupe,()=>choisirValeur(o.value),o.value===orig.value);
-     });
-     const actuel=propositions.querySelector('.choix-favori-actuel');
-     if(actuel)propositions.scrollTop=Math.max(0,actuel.offsetTop-60);
-    }
-    function fermerListe(){
-     propositions.innerHTML='';listeOuverte=false;rech.value=texteActuel();
-    }
-    function proposer(){
-     const q=normFav(rech.value);
-     if(q.length<3){ouvrirListe();return}
-     propositions.innerHTML='';listeOuverte=true;
-     const vus=new Set();let compte=0;
-     if(normFav('Aucun favori').includes(q))boutonProposition('Aucun favori','',()=>choisirValeur(''),!orig.value);
-     [...orig.querySelectorAll('option')].forEach(o=>{
-      if(compte>=12||!o.value)return;
-      const nom=o.textContent.trim();
-      if(!correspondFav(nom,q)||vus.has(normFav(nom)))return;
-      vus.add(normFav(nom));compte++;
-      const groupe=o.parentElement&&o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'';
-      boutonProposition(nom,groupe,()=>choisirValeur(o.value),o.value===orig.value);
-     });
-     if(estJoueur||compte>=12)return;
-     const afficherIndex=()=>{
-      if(normFav(rech.value)!==q)return;
-      const idx=window.KAYA_VILLE_INDEX;if(!idx)return;
-      const si=idx.sports.indexOf(sportPage);if(si<0)return;
-      const trouves=idx.clubs.filter(c=>c[1]===si&&correspondFav(c[0],q)&&!vus.has(normFav(c[0])));
-      trouves.sort((a,b)=>(normFav(a[0]).startsWith(q)?0:1)-(normFav(b[0]).startsWith(q)?0:1)||b[4]-a[4]||a[0].localeCompare(b[0],'fr'));
-      trouves.slice(0,12-compte).forEach(c=>{
-       const region=idx.regions[c[3]]||'';
-       const lien=(c[4]===0?sportPage+'-regional.html':sportPage+'.html')+'#club='+encodeURIComponent(c[0])+'&type='+(c[4]===0?'regional':c[4]===1?'national':'principal')+(region?'&region='+encodeURIComponent(region):'');
-       boutonProposition(c[0],(idx.niveaux[c[2]]||'')+(region?' · '+region:''),()=>{location.href=lien;setTimeout(()=>location.reload(),50)});
-      });
-      if(!propositions.children.length){
-       const m=document.createElement('p');m.className='muted';m.textContent='Aucun club trouvé pour « '+rech.value.trim()+' » dans ce sport.';
-       propositions.appendChild(m);
-      }
-     };
-     if(window.KAYA_VILLE_INDEX)afficherIndex();
-     else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=194';sc.onload=afficherIndex;document.head.appendChild(sc);
-     }
-    }
-    rech.addEventListener('focus',()=>{
-     if(orig.id==='choixjoueur'&&orig.options.length<=1&&window.chargerEffectifJoueurNBA){
-      const eq=document.getElementById('equipejoueur');
-      delete orig.dataset.effectifDemande;
-      if(eq&&eq.value){orig.dataset.effectifDemande=eq.value;window.chargerEffectifJoueurNBA(eq.value)}
-     }
-     rech.select();ouvrirListe();
-    });
-    rech.addEventListener('input',proposer);
-    rech.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==rech)fermerListe()},150));
-    rech.addEventListener('keydown',e=>{if(e.key==='Escape'){fermerListe();rech.blur()}});
-    chevron.addEventListener('mousedown',e=>e.preventDefault());
-    chevron.addEventListener('click',()=>{
-     if(listeOuverte&&document.activeElement===rech)fermerListe();
-     else{rech.focus();rech.select();ouvrirListe()}
-    });
-   });
-   recherches.forEach(orig=>{
-    const lab=orig.closest('label')||document.querySelector('label[for="'+orig.id+'"]');
-    const texte=(lab?lab.childNodes[0].textContent.trim():'')||'Rechercher mon favori';
-    const p=document.createElement('p');
-    const l=document.createElement('label');l.textContent='⭐ '+texte.replace(/:\s*$/,'')+' :';
-    const inp=document.createElement('input');inp.type='search';inp.className='choix-favori-visible';
-    inp.placeholder=orig.placeholder||'';inp.style.cssText=styleChamp;inp.setAttribute('aria-label',texte);
-    const resultats=document.createElement('div');resultats.className='choix-favori-resultats';
-    const listeOrig=()=>{
-     const id=orig.id.replace('recherchefav-','listefav-').replace('recherche-athlete','liste-athletes').replace(/^rech-/,'favliste-');
-     return document.getElementById(id);
-    };
-    const copierListe=()=>{
-     const liste=listeOrig();resultats.innerHTML='';
-     if(!liste)return;
-     [...liste.querySelectorAll('button')].slice(0,30).forEach(b=>{
-      const c=document.createElement('button');c.type='button';c.textContent=b.textContent;
-      c.style.cssText='width:100%;text-align:left;min-height:48px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:10px;padding:10px 12px;font-size:1rem;margin:4px 0';
-      c.addEventListener('click',()=>{b.click();signatureChoixFav='';setTimeout(()=>{rendreChoixFavori();majEncartFavori()},60)});
-      resultats.appendChild(c);
-     });
-    };
-    inp.addEventListener('input',()=>{
-     orig.value=inp.value;
-     orig.dispatchEvent(new Event('input',{bubbles:true}));
-     setTimeout(copierListe,60);
-    });
-    inp.addEventListener('focus',()=>setTimeout(copierListe,60));
-    l.appendChild(inp);p.appendChild(l);zone.appendChild(p);zone.appendChild(resultats);
-   });
-   if(!selects.length&&!recherches.length&&vueActive==='regional'){
-    /* Zone unique du favori dès l'arrivée dans Régional (Ben, 29 déc.
-       2026 : « la zone de recherche a disparu dans regional »). Avant le
-       choix d'une région, aucun sélecteur de club n'est visible : la zone
-       cherche donc directement les clubs régionaux du sport dans l'index
-       (type régional seulement), dès 3 lettres, affinée en tapant plus.
-       Un tap ouvre la bonne région et pose le club comme favori, via le
-       lien profond déjà traité. Ce n'est pas la deuxième zone « par sa
-       ville » retirée le 29 déc. : une seule zone, celle du favori, plus
-       les tuiles des régions ci-dessous. Dès qu'une région avec clubs est
-       choisie, le sélecteur de cette région prend le relais dans la même
-       zone unique. */
-    const normReg=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-    const sportReg=fichier.replace(/-regional\.html$/,'').replace(/\.html$/,'');
-    const p=document.createElement('p');
-    const l=document.createElement('label');l.textContent='⭐ Mon équipe favorite régionale :';
-    const zoneUnique=document.createElement('div');zoneUnique.className='choix-favori-zone';
-    const rech=document.createElement('input');rech.type='search';rech.className='choix-favori-unique';
-    rech.placeholder='🔎 Tape 3 lettres pour trouver ton club…';rech.style.cssText=styleChamp;
-    rech.setAttribute('aria-label','Mon équipe favorite régionale. Tape 3 lettres pour chercher ton club régional, ou choisis ta région ci-dessous.');
-    rech.autocomplete='off';
-    zoneUnique.appendChild(rech);
-    const propositions=document.createElement('div');propositions.className='choix-favori-propositions';
-    const aide=document.createElement('p');aide.className='muted choix-favori-aide';
-    aide.textContent='Ou choisis ta région dans les tuiles ci-dessous.';
-    l.appendChild(zoneUnique);p.appendChild(l);zone.appendChild(p);zone.appendChild(propositions);zone.appendChild(aide);
-    const proposerReg=()=>{
-     const q=normReg(rech.value);
-     propositions.innerHTML='';
-     if(q.length<3)return;
-     const afficher=()=>{
-      if(normReg(rech.value)!==q)return;
-      const idx=window.KAYA_VILLE_INDEX;if(!idx)return;
-      const si=idx.sports.indexOf(sportReg);if(si<0)return;
-      const vus=new Set();
-      const gentilesReg={'tourcoing':'tourquennois','marcq':'marcquois','lille':'lillois','dunkerque':'dunkerquois','valenciennes':'valenciennois','arras':'arrageois','amiens':'amienois','rouen':'rouennais','nantes':'nantais','bordeaux':'bordelais','toulouse':'toulousain','montpellier':'montpellierain','lyon':'lyonnais','marseille':'marseillais','nice':'nicois','rennes':'rennais','strasbourg':'strasbourgeois','dijon':'dijonnais','clermont':'clermontois','toulon':'toulonnais','perpignan':'perpignanais','bayonne':'bayonnais','pau':'palois','castres':'castrais','agen':'agenais','beziers':'biterrois','narbonne':'narbonnais','grenoble':'grenoblois','vannes':'vannetais','aurillac':'aurillacois','montauban':'montalbanais','dax':'dacquois','biarritz':'biarrot','bethune':'bethunois','compiegne':'compiegnois','laon':'laonnois','soissons':'soissonnais','boulogne':'boulonnais','calais':'calaisien','cambrai':'cambraisien','maubeuge':'maubeugeois'};
-      const requetesReg=[q];if(gentilesReg[q])requetesReg.push(gentilesReg[q]);
-      const correspondReg=nomBrut=>{const n=normReg(nomBrut);return requetesReg.some(r=>n.includes(r)||n.replace(/ /g,'').includes(r.replace(/ /g,''))||n.split(' ').map(m=>m.charAt(0)).join('').startsWith(r.replace(/ /g,'')))};
-      const rangReg=nomBrut=>{const n=normReg(nomBrut);return (n.startsWith(q)||n.split(' ').map(m=>m.charAt(0)).join('').startsWith(q.replace(/ /g,'')))?0:(n.split(' ').some(m=>m.startsWith(q))?1:2)};
-      const trouves=idx.clubs.filter(c=>{
-       if(c[1]!==si||c[4]!==0)return false;
-       const nom=normReg(c[0]);
-       if(!correspondReg(c[0])&&!(c[5]&&correspondReg(c[5])))return false;
-       const cle=nom+'|'+(idx.regions[c[3]]||'');
-       if(vus.has(cle))return false;vus.add(cle);return true;
-      });
-      trouves.sort((a,b)=>rangReg(a[0])-rangReg(b[0])
-       ||((idx.regions[a[3]]==='Hauts-de-France'||idx.regions[a[3]]==='Île-de-France')?0:1)-((idx.regions[b[3]]==='Hauts-de-France'||idx.regions[b[3]]==='Île-de-France')?0:1)
-       ||a[0].localeCompare(b[0],'fr'));
-      trouves.slice(0,12).forEach(c=>{
-       const region=idx.regions[c[3]]||'';
-       const lien=sportReg+'-regional.html#club='+encodeURIComponent(c[0])+'&type=regional'+(region?'&region='+encodeURIComponent(region):'');
-       const b=document.createElement('button');b.type='button';b.className='choix-favori-proposition';
-       b.innerHTML='<span class="logo-fav-slot"></span><b></b><br><span class="muted"></span>';
-       b.firstChild.dataset.logoClub=c[0];
-       b.querySelector('b').textContent=c[0];
-       b.querySelector('span.muted').textContent=(idx.niveaux[c[2]]||'Régional')+(region?' · '+region:'');
-       b.addEventListener('mousedown',e=>e.preventDefault());
-       b.addEventListener('click',()=>{location.href=lien;setTimeout(()=>location.reload(),50)});
-       propositions.appendChild(b);
-      });
-      if(!propositions.children.length){
-       const m=document.createElement('p');m.className='muted';
-       m.textContent='Aucun club régional trouvé pour « '+rech.value.trim()+' » dans ce sport.';
-       propositions.appendChild(m);
-      }
-     };
-     if(window.KAYA_VILLE_INDEX)afficher();
-     else{
-      const sc=document.createElement('script');sc.src='recherche-ville.js?v=194';sc.onload=afficher;document.head.appendChild(sc);
-     }
-    };
-    rech.addEventListener('input',proposerReg);
-    rech.addEventListener('keydown',e=>{if(e.key==='Escape'){propositions.innerHTML='';rech.blur()}});
-   }
+   if(signatureChoixFav==='accueil'&&zone.children.length)return;
+   signatureChoixFav='accueil';
+   zone.innerHTML='<p class="choix-favori-accueil"><a class="bouton-choix-favori-accueil" href="index.html#selection-favoris">⭐ Choisir / changer mon favori sur l\'accueil</a></p>';
   }
 
   /* Fusion du doublon d'encart favori (Ben, 28 déc. 2026) : un seul
@@ -1799,7 +1552,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
      cible.dataset.signatureEncart=signatureBase+'|invite';
      cible.innerHTML='';
      const p=document.createElement('p');p.className='encart-fav-invite';
-     p.textContent='⭐ Choisis ton favori ci-dessus : cet encart affichera '+(MOT_MATCH.startsWith('prochaine')?'sa ':'son ')+MOT_MATCH+', son classement et son dernier résultat.';
+     p.textContent='⭐ Choisis ton favori sur l\'accueil, juste sous le pavé Mes favoris : cet encart affichera '+(MOT_MATCH.startsWith('prochaine')?'sa ':'son ')+MOT_MATCH+', son classement et son dernier résultat.';
      cible.appendChild(p);
      fusionnerDoublonFavori(racine,cible,true);
      return;
@@ -1904,7 +1657,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=194" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=195" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -2285,7 +2038,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=194';var s2=document.createElement('script');s2.src='logos-clubs.js?v=194';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=195';var s2=document.createElement('script');s2.src='logos-clubs.js?v=195';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2557,7 +2310,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=194';
+  var s=document.createElement('script');s.src='drapeaux.js?v=195';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2569,7 +2322,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 (function(){
  if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-   navigator.serviceWorker.register('sw.js?v=194').catch(function(){});
+   navigator.serviceWorker.register('sw.js?v=195').catch(function(){});
   });
  }
  var invite=null;
@@ -2835,7 +2588,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=194':'archives.html?v=194#'+id);
+  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=195':'archives.html?v=195#'+id);
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
@@ -3337,7 +3090,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var badge=m.enCours?' <b class="loss badge">EN DIRECT</b>':(m.termine?' <b class="draw badge">TERMINÉ</b>':'');
   var sous=m.emoji+' '+esc(m.sport)+' · '+esc(m.competition)
    +(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')
-   +' <a class="direct-retour" href="'+m.page+'?v=194">Voir le sport →</a>';
+   +' <a class="direct-retour" href="'+m.page+'?v=195">Voir le sport →</a>';
   return '<div class="row match-compact" data-jour="'+iso+'" data-compact="1">'
    +'<span class="match-heure">'+heure+'</span>'
    +'<span class="match-equipes"><span class="match-equipe">'+logo(m.logo1,m.e1)+esc(m.e1)+'</span>'
@@ -3427,7 +3180,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   });
   var favorisSection=document.getElementById('section-favoris');
   var intro=main.querySelector('.intro-accueil');
-  if(favorisSection&&favorisSection.parentNode===main)favorisSection.after(section);
+  var ancreFavoris=document.getElementById('selection-favoris')||favorisSection;if(ancreFavoris&&ancreFavoris.parentNode===main)ancreFavoris.after(section);
   else if(intro)intro.after(section);
   else main.insertBefore(section,main.firstChild);
   charger();
@@ -3439,3 +3192,30 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);
  else demarrer();
 })();
+
+/* Sélection des favoris uniquement sur l'accueil (Ben, 31 déc. 2026).
+   Les contrôles d'origine des pages sport restent dans le DOM (liens
+   profonds depuis l'accueil, données, synchronisation) mais ne sont
+   jamais visibles ni utilisables ici : pas de recherche, pas de
+   sélecteur, pas de liste de choix de favori hors accueil. Les filtres
+   qui ne choisissent pas un favori (niveau, poule, journée, course,
+   discipline, édition) restent visibles. */
+(function(){
+ var fichier=(location.pathname.split('/').pop()||'index.html');
+ if(fichier==='index.html'||fichier==='')return;
+ var motif=/^(choixfav|choix6n|choixeq|choixjoueur|equipejoueur|choix-am-|fav-|recherchefav-|recherche-athlete$|rech-)/;
+ function masquer(){
+  document.querySelectorAll('select,input[type="search"]').forEach(function(el){
+   var id=el.id||'';
+   if(!motif.test(id)&&!/-choixfav$/.test(id)&&!/-fav-\d+$/.test(id))return;
+   var bloc=el.closest('p')||el.closest('label')||el;
+   bloc.classList.add('fusion-encart');
+  });
+  document.querySelectorAll('[id^="favliste-"],[id^="listefav-"],#liste-athletes,[id^="favcompte-"],.favitem,#choisirjoueur').forEach(function(el){
+   el.classList.add('fusion-encart');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',masquer);else masquer();
+ if(window.MutationObserver)new MutationObserver(function(muts){var touche=muts.some(function(m){return Array.prototype.some.call(m.addedNodes,function(n){return n.nodeType===1&&(n.matches('select,input,[id^="favliste-"],[id^="listefav-"],.favitem,#choisirjoueur')||n.querySelector('select,input,[id^="favliste-"],[id^="listefav-"],.favitem,#choisirjoueur'))})});if(touche)masquer()}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+
