@@ -594,7 +594,16 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
 .barre-dates-accueil{margin:2px 0 6px}
 .matchs-jour-liste .row.match-compact{border-top:1px solid rgba(148,163,184,.18)}
 .matchs-jour-note{font-size:.82rem;margin:8px 0 0}
-@media(max-width:600px){.matchs-jour{padding:4px 6px 8px}}
+/* Résultat d'un favori sur l'accueil (Ben, 1er janv. 2027) :
+   reconnaissable au premier coup d'œil, bordure orange épaisse,
+   fond orange/violet, badge ⭐ MON FAVORI, nom et score renforcés.
+   Codes couleurs gardés : terminé violet, scores vert/rouge/orange. */
+.matchs-jour-liste .row.match-compact.match-mon-favori{border-left:6px solid #f97316;border-radius:10px;background:linear-gradient(90deg,rgba(249,115,22,.30),rgba(124,58,237,.16) 75%);box-shadow:inset 0 0 0 1px rgba(249,115,22,.55);padding-left:8px;padding-right:6px;margin:4px 0}
+.matchs-jour-liste .match-equipe.equipe-mon-favori{font-weight:800}
+.nom-mon-favori{background:rgba(249,115,22,.35);border-radius:6px;padding:1px 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.badge-mon-favori{background:#f97316;color:#fff;border:1px solid #ffedd5;border-radius:999px;padding:1px 7px;font-size:.72rem;letter-spacing:.02em;white-space:nowrap}
+.match-scores .score-mon-favori{background:rgba(249,115,22,.30);outline:2px solid #f97316;border-radius:8px;padding:0 5px}
+@media(max-width:600px){.matchs-jour{padding:4px 6px 8px}.badge-mon-favori{font-size:.68rem;padding:1px 6px}}
 
 /* Haut de page sport compact (Ben, 29 dec. 2026, 16 h 07 : « Les
    boutons du haut prennent la moitie de l'ecran ») : une ligne retour

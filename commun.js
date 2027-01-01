@@ -594,7 +594,7 @@ function mondeHtml(titre,rows,ev,archive){
  +rows.map(r=>'<div class="row"><span><b>'+r[0]+'</b>'+(r[1]?'<br><span class="muted">'+r[1]+'</span>':'')+'</span>'+(r[2]?'<span class="muted">'+r[2]+'</span>':'')+'</div>').join('')
  +(ev?calBouton(ev):'')
  +'<p class="muted">Billetterie officielle : pas de lien vérifié dans Kaya Sports pour le moment, aucun revendeur.</p>'
- +(archive?'<p><a href="archives.html?v=195#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
+ +(archive?'<p><a href="archives.html?v=196#'+archive+'">🗄️ Archives de ce sport</a></p>':'')
  +'</section>';
 }
 const MONDE={
@@ -812,12 +812,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const normVille=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
   const ALIAS_VILLE={'tourcoing':['tourquennois'],'marcq':['marcquois'],'marcq en baroeul':['marcquois','marcq'],'lille':['lillois'],'dunkerque':['dunkerquois'],'valenciennes':['valenciennois'],'arras':['arrageois'],'amiens':['amienois'],'rouen':['rouennais'],'nantes':['nantais'],'bordeaux':['bordelais'],'toulouse':['toulousain'],'montpellier':['montpellierain'],'lyon':['lyonnais'],'marseille':['marseillais'],'nice':['nicois'],'rennes':['rennais'],'strasbourg':['strasbourgeois'],'dijon':['dijonnais'],'clermont':['clermontois'],'toulon':['toulonnais'],'perpignan':['perpignanais'],'bayonne':['bayonnais'],'pau':['palois'],'la rochelle':['rochelais'],'castres':['castrais'],'brive':['briviste'],'agen':['agenais'],'beziers':['biterrois'],'narbonne':['narbonnais'],'grenoble':['grenoblois'],'vannes':['vannetais'],'aurillac':['aurillacois'],'montauban':['montalbanais'],'dax':['dacquois'],'biarritz':['biarrot'],'chambery':['chamberien'],'saint etienne':['stephanois'],'bethune':['bethunois'],'compiegne':['compiegnois'],'laon':['laonnois'],'soissons':['soissonnais'],'boulogne':['boulonnais'],'calais':['calaisien'],'cambrai':['cambraisien'],'maubeuge':['maubeugeois'],'saint omer':['audomarois'],'arras':['arrageois']};
   const HDF_IDF_VILLE={
-   'rugby':[['Hauts-de-France','regional-rugby.js?v=195','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=195','REGIONAL_IDF_RUGBY','rugbyregidf']],
-   'foot':[['Hauts-de-France','regional-foot.js?v=195','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=195','REGIONAL_IDF_FOOT','footregidf']],
-   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=195','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=195','REGIONAL_BASKET_IDF','zone-regional-idf']],
-   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=195','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=195','REGIONAL_HANDBALL_IDF','regidf']],
-   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=195','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=195','REGIONAL_VOLLEY_IDF','regidf']],
-   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=195','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=195','REGIONAL_WATERPOLO_IDF','regidf']]
+   'rugby':[['Hauts-de-France','regional-rugby.js?v=196','REGIONAL_RUGBY','rugbyreg'],['Île-de-France','regional-idf-rugby.js?v=196','REGIONAL_IDF_RUGBY','rugbyregidf']],
+   'foot':[['Hauts-de-France','regional-foot.js?v=196','REGIONAL_FOOT','footreg'],['Île-de-France','regional-idf-foot.js?v=196','REGIONAL_IDF_FOOT','footregidf']],
+   'nba':[['Hauts-de-France','regional-basket-hdf.js?v=196','REGIONAL_BASKET_HDF','zone-regional-hdf'],['Île-de-France','regional-basket-idf.js?v=196','REGIONAL_BASKET_IDF','zone-regional-idf']],
+   'handball':[['Hauts-de-France','regional-handball-hdf.js?v=196','REGIONAL_HANDBALL_HDF','reghdf'],['Île-de-France','regional-handball-idf.js?v=196','REGIONAL_HANDBALL_IDF','regidf']],
+   'volley':[['Hauts-de-France','regional-volley-hdf.js?v=196','REGIONAL_VOLLEY_HDF','reghdf'],['Île-de-France','regional-volley-idf.js?v=196','REGIONAL_VOLLEY_IDF','regidf']],
+   'water-polo':[['Hauts-de-France','regional-waterpolo-hdf.js?v=196','REGIONAL_WATERPOLO_HDF','reghdf'],['Île-de-France','regional-waterpolo-idf.js?v=196','REGIONAL_WATERPOLO_IDF','regidf']]
   };
   const NIVEAUX_VILLE={'rugby':['NIVEAUX_RUGBY','National'],'foot':['NIVEAUX_FOOT','National'],'nba':['NIVEAUX_BASKET','National']};
   let indexVille=null,chargementVille=null;
@@ -1103,8 +1103,8 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    const sports=[...new Set([...trouves.values()].map(x=>x.sport))];
    dz.hidden=false;
    dz.innerHTML=sports.length>1
-    ?'<a class="bouton-direct" href="direct.html?v=195">🔴 Voir les directs</a>'
-    :'<a class="bouton-direct" href="direct.html?v=195#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
+    ?'<a class="bouton-direct" href="direct.html?v=196">🔴 Voir les directs</a>'
+    :'<a class="bouton-direct" href="direct.html?v=196#direct-'+esc(sports[0].toLowerCase())+'">🔴 '+esc(sports[0])+' en direct</a>';
   }catch(e){dz.innerHTML='';dz.hidden=true}
   majDirectEnCours=false;
  }
@@ -1657,7 +1657,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(det){
     const titresBlocs=[...blocs.children].map(el=>{const h=el.querySelector('h2');return h?h.textContent:''});
     const boutonArchives=fichier==='jeux-olympiques.html'
-     ?'<p><a href="jeux-olympiques-archives.html?v=195" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
+     ?'<p><a href="jeux-olympiques-archives.html?v=196" style="display:block;text-align:center;background:#7c3aed;color:#fff;font-weight:800;text-decoration:none;border-radius:12px;padding:16px 12px;font-size:1.1rem">🗄️ Ouvrir les Archives · 61 éditions</a></p>'
      :'';
     det.innerHTML=boutonArchives+d.passes.filter(p=>!titresBlocs.some(t=>t&&p[0]&&t.indexOf(p[0].split(' · ')[0])>=0)).map(p=>'<details class="tournoi-passe"><summary>'+esc(p[0])+'</summary>'+formaterPasse(p[1])+'</details>').join('');
    }
@@ -2038,7 +2038,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function charger(){
   if(window.KAYA_COORDS){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
   var s=document.createElement('script');
-  s.src='coordonnees-clubs.js?v=195';var s2=document.createElement('script');s2.src='logos-clubs.js?v=195';s2.onload=poser;document.head.appendChild(s2);
+  s.src='coordonnees-clubs.js?v=196';var s2=document.createElement('script');s2.src='logos-clubs.js?v=196';s2.onload=poser;document.head.appendChild(s2);
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2310,7 +2310,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  function planifier(){clearTimeout(minuteur);minuteur=setTimeout(poser,250)}
  function charger(){
   if(window.KAYA_DRAPEAUX){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true});return}
-  var s=document.createElement('script');s.src='drapeaux.js?v=195';
+  var s=document.createElement('script');s.src='drapeaux.js?v=196';
   s.onload=function(){poser();if(window.MutationObserver)new MutationObserver(planifier).observe(document.body,{childList:true,subtree:true})};
   document.head.appendChild(s);
  }
@@ -2322,7 +2322,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
 (function(){
  if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-   navigator.serviceWorker.register('sw.js?v=195').catch(function(){});
+   navigator.serviceWorker.register('sw.js?v=196').catch(function(){});
   });
  }
  var invite=null;
@@ -2588,7 +2588,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   var nav=document.querySelector('.nav-sport');if(!nav)return;
   var a=document.createElement('a');
   a.className='btn-archives';
-  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=195':'archives.html?v=195#'+id);
+  a.href=(id==='jeux-olympiques'?'jeux-olympiques-archives.html?v=196':'archives.html?v=196#'+id);
   a.textContent='🗄️ Archives';
   a.setAttribute('aria-label','Archives de ce sport');
   nav.appendChild(a);
@@ -3013,18 +3013,43 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
  }
  function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
  function favoris(){
-  var sports=[],clubs=[];
+  var sports=[],clubs=[],noms=[];
   try{sports=JSON.parse(localStorage.getItem('sports-favoris-accueil')||'[]')}catch(e){}
   try{clubs=JSON.parse(localStorage.getItem('clubs-favoris-accueil')||'[]')}catch(e){}
-  return {sports:Array.isArray(sports)?sports:[],clubs:Array.isArray(clubs)?clubs:[]};
+  if(!Array.isArray(clubs))clubs=[];
+  clubs.forEach(function(c){if(c&&c.nom)noms.push(c.nom)});
+  /* Favoris choisis dans chaque onglet/sport (clés fav-*) : leur
+     résultat doit aussi se reconnaître sur l'accueil (Ben,
+     1er janv. 2027), pas seulement les clubs épinglés accueil. */
+  try{
+   for(var i=0;i<localStorage.length;i++){
+    var cle=localStorage.key(i);
+    if(!cle||cle.indexOf('fav-')!==0)continue;
+    var v=localStorage.getItem(cle);
+    if(!v)continue;
+    try{
+     var j=JSON.parse(v);
+     if(j&&typeof j==='object'){if(j.equipe)noms.push(j.equipe);if(j.nom)noms.push(j.nom);continue}
+    }catch(e2){}
+    if(!/^\d+$/.test(v))noms.push(v);
+   }
+   /* Défauts demandés par Ben : Spurs/Wembanyama tant qu'aucun
+      choix contraire n'est enregistré. */
+   if(localStorage.getItem('fav-nba')===null)noms.push('San Antonio Spurs');
+  }catch(e){}
+  return {sports:Array.isArray(sports)?sports:[],clubs:clubs,noms:noms};
  }
  var SPORT_ID={'Rugby':'rugby','Foot':'foot','Basket':'nba','Tennis':'tennis','Handball':'handball'};
+ function estNomFavori(nom,fav){
+  var n=norm(nom);
+  if(!n)return false;
+  return fav.noms.some(function(f){
+   var c=norm(f);
+   return c.length>=3&&(n===c||n.indexOf(c)>=0||c.indexOf(n)>=0);
+  });
+ }
  function rangFavori(m,fav){
-  var noms=[norm(m.e1),norm(m.e2)];
-  for(var i=0;i<fav.clubs.length;i++){
-   var c=norm(fav.clubs[i].nom);
-   if(c&&noms.some(function(n){return n===c||n.indexOf(c)>=0||c.indexOf(n)>=0}))return 0;
-  }
+  if(estNomFavori(m.e1,fav)||estNomFavori(m.e2,fav))return 0;
   if(fav.sports.indexOf(SPORT_ID[m.sport])>=0)return 1;
   return 2;
  }
@@ -3080,23 +3105,44 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
   if(isNaN(a)||isNaN(b)||a===b)return ['draw','draw'];
   return a>b?['win','loss']:['loss','win'];
  }
- function ligne(m,auj){
+ function ligne(m,auj,fav){
   var iso=jourParis(new Date(m.date));
   var heure='<span class="match-date">'+esc(etiquette(iso))+'</span><span class="match-h">'+esc(m.enCours?'🔴 '+(m.detail||'En direct'):fmtT(new Date(m.date)))+'</span>';
   var cls=classesScore(m);
+  /* Résultat d'un favori reconnaissable au premier coup d'œil sur
+     l'accueil (Ben, 1er janv. 2027) : ligne bordée/surlignée
+     orange, badge ⭐ MON FAVORI, nom et score du favori renforcés,
+     badge VICTOIRE/DÉFAITE/NUL si terminé. Codes couleurs gardés :
+     violet pour les terminés, vert/rouge/orange pour les scores. */
+  var fav1=estNomFavori(m.e1,fav),fav2=estNomFavori(m.e2,fav);
+  var estFav=fav1||fav2;
   var logo=function(src,nom){
    return src?'<img class="logo-club logo-club-petit" src="'+esc(src)+'" alt="" loading="lazy" onerror="this.remove()">':'';
   };
   var badge=m.enCours?' <b class="loss badge">EN DIRECT</b>':(m.termine?' <b class="draw badge">TERMINÉ</b>':'');
+  var badgeFav='';
+  if(estFav){
+   badgeFav=' <b class="badge badge-mon-favori">⭐ MON FAVORI</b>';
+   if(m.termine&&m.s1!==null&&m.s1!==undefined){
+    var sf=parseFloat(fav1?m.s1:m.s2),sa=parseFloat(fav1?m.s2:m.s1);
+    if(!isNaN(sf)&&!isNaN(sa)){
+     var r=sf>sa?['VICTOIRE','win']:sf<sa?['DÉFAITE','loss']:['NUL','draw'];
+     badgeFav+=' <b class="'+r[1]+' badge">'+r[0]+'</b>';
+    }
+   }
+  }
+  var nomEquipe=function(nom,estF){
+   return estF?'<span class="nom-mon-favori">⭐ '+esc(nom)+'</span>':esc(nom);
+  };
   var sous=m.emoji+' '+esc(m.sport)+' · '+esc(m.competition)
    +(m.chaine?'<br><span class="chan">📺 '+esc(m.chaine)+'</span>':'')
-   +' <a class="direct-retour" href="'+m.page+'?v=195">Voir le sport →</a>';
-  return '<div class="row match-compact" data-jour="'+iso+'" data-compact="1">'
+   +' <a class="direct-retour" href="'+m.page+'?v=196">Voir le sport →</a>';
+  return '<div class="row match-compact'+(estFav?' match-mon-favori':'')+(m.termine?' match-termine':'')+'" data-jour="'+iso+'" data-compact="1"'+(estFav?' aria-label="Résultat de mon favori"':'')+'>'
    +'<span class="match-heure">'+heure+'</span>'
-   +'<span class="match-equipes"><span class="match-equipe">'+logo(m.logo1,m.e1)+esc(m.e1)+'</span>'
-   +'<span class="match-equipe">'+logo(m.logo2,m.e2)+esc(m.e2)+badge+'</span>'
+   +'<span class="match-equipes"><span class="match-equipe'+(fav1?' equipe-mon-favori':'')+'">'+logo(m.logo1,m.e1)+nomEquipe(m.e1,fav1)+(fav1?badgeFav:'')+'</span>'
+   +'<span class="match-equipe'+(fav2?' equipe-mon-favori':'')+'">'+logo(m.logo2,m.e2)+nomEquipe(m.e2,fav2)+(fav2?badgeFav:'')+badge+'</span>'
    +'<span class="match-sous">'+sous+'</span></span>'
-   +'<span class="match-scores">'+(m.s1!==null&&m.s1!==undefined?'<span><b class="'+cls[0]+'">'+esc(m.s1)+'</b></span><span><b class="'+cls[1]+'">'+esc(m.s2)+'</b></span>':'')
+   +'<span class="match-scores">'+(m.s1!==null&&m.s1!==undefined?'<span'+(fav1?' class="score-mon-favori"':'')+'><b class="'+cls[0]+'">'+esc(m.s1)+'</b></span><span'+(fav2?' class="score-mon-favori"':'')+'><b class="'+cls[1]+'">'+esc(m.s2)+'</b></span>':'')
    +'</span></div>';
  }
  var jourChoisi=null,tous=[],section=null,barre=null,zone=null,msg=null,signature='';
@@ -3121,7 +3167,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
     ||a.date.localeCompare(b.date)
     ||a.sport.localeCompare(b.sport);
   });
-  var sig=jourChoisi+'|'+listeJours.join(',')+'|'+visibles.map(function(m){return m.date+m.e1+m.e2+m.s1+'-'+m.s2+m.enCours}).join('~');
+  var sig=jourChoisi+'|'+listeJours.join(',')+'|'+fav.noms.join(',')+'|'+visibles.map(function(m){return m.date+m.e1+m.e2+m.s1+'-'+m.s2+m.enCours}).join('~');
   if(sig===signature)return;
   signature=sig;
   var hier=isoPlus(auj,-1),demain=isoPlus(auj,1);
@@ -3135,7 +3181,7 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    b.classList.toggle('actif',actif);
    b.setAttribute('aria-pressed',actif?'true':'false');
   });
-  zone.innerHTML=visibles.map(function(m){return ligne(m,auj)}).join('');
+  zone.innerHTML=visibles.map(function(m){return ligne(m,auj,fav)}).join('');
   if(!visibles.length){
    msg.hidden=false;
    msg.textContent=jourChoisi==='tous'
@@ -3177,6 +3223,12 @@ const ARENA_COUPES={"coupe-du-monde-lutte-2027-09-11-championnats-du-monde-senio
    if(!b)return;
    jourChoisi=b.dataset.jour;
    rendre();
+  });
+  /* Ajout/retrait d'un favori sur l'accueil : le surlignage des
+     résultats suit aussitôt, sans recharger la page. */
+  document.addEventListener('click',function(e){
+   if(e.target.closest&&e.target.closest('.bouton-favori-club,.etoile,.retirer-club-favori'))
+    setTimeout(rendre,60);
   });
   var favorisSection=document.getElementById('section-favoris');
   var intro=main.querySelector('.intro-accueil');
