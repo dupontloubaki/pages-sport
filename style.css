@@ -664,3 +664,7 @@ td .ligne-nom-coords,li .ligne-nom-coords{width:100%}
 .bouton-choix-favori-accueil{display:inline-flex;align-items:center;min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid #f59e0b;border-radius:999px;background:rgba(245,158,11,.12);color:#fbbf24;font-weight:700;text-decoration:none;overflow-wrap:break-word}
 .bouton-choix-favori-accueil:active,.bouton-choix-favori-accueil:focus{border-color:#f2762e}
 #selection-favoris{scroll-margin-top:12px}
+
+/* Titre Prochain match jamais masqué par la barre collante (Ben, 1er janv. 2027) */
+.tournois-ordre{scroll-margin-top:20px}
+.tournois-ordre>h2{margin-top:14px}
